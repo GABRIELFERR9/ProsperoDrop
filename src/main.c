@@ -1,5 +1,6 @@
 #include "alldebrid.h"
 #include "catch.h"
+#include "cover.h"
 #include "dl.h"
 #include "easysetup.h"
 #include "exhistory.h"
@@ -203,6 +204,7 @@ int main(void)
     if (!dl_init(STATE_DIR)) log_line("main: the download queue did not start");
     if (!pkg_init(STATE_DIR)) log_line("main: the package installer did not start");
     if (!tb_init(STATE_DIR)) log_line("main: TorBox did not start");
+    if (!cover_init(STATE_DIR)) log_line("main: the pictures of the TorBox packages will not show");
     if (!rd_init(STATE_DIR)) log_line("main: Real-Debrid did not start");
     if (!ad_init(STATE_DIR)) log_line("main: AllDebrid did not start");
     if (!tor_init(STATE_DIR, dl_speed)) log_line("main: native torrents did not start");
@@ -264,6 +266,7 @@ int main(void)
     easysetup_stop();
     stream_stop();
     tor_stop();
+    cover_stop();
     tb_stop();
     rd_stop();
     ad_stop();

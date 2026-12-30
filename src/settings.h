@@ -140,10 +140,4 @@ void settings_set_cd_torrent(int sec);
 /* Sets countdown in seconds (0 = disabled, max 30) for post-download auto-install/extract/delete prompts. */
 void settings_set_cd_action(int sec);
 
-/* 1 when the page should ask for support: after `downloads` finished downloads, and not before the date last set. now in seconds. */
-int settings_support_due(int downloads, long long now);
-
-/* The user closed the support balloon (supported = 0) or opened the ways to support (1): it waits 7 or 30 days. */
-void settings_support_answered(int supported, long long now);
-
 #endif /* SETTINGS_H */

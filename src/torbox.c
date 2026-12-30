@@ -466,6 +466,26 @@ static int probe_ready_link(int web, int torrent_id, int file_id, const char *ke
     return ok;
 }
 
+int tb_item_key(const char *url, char *out, size_t n)
+{
+    size_t base = strlen(api_base());
+    int item = 0, file = 0;
+    out[0] = 0;
+    if (strncmp(url, api_base(), base)) return 0;
+    if (sscanf(url + base, "/webdl/requestdl?web_id=%d&file_id=%d", &item, &file) == 2) snprintf(out, n, "webdl-%d-%d", item, file);
+    else if (sscanf(url + base, "/torrents/requestdl?torrent_id=%d&file_id=%d", &item, &file) == 2) snprintf(out, n, "torrent-%d-%d", item, file);
+    return out[0] != 0;
+}
+
+int tb_item_url(const char *key, char *out, size_t n)
+{
+    int item = 0, file = 0;
+    if (sscanf(key, "webdl-%d-%d", &item, &file) == 2) snprintf(out, n, "%s/webdl/requestdl?web_id=%d&file_id=%d", api_base(), item, file);
+    else if (sscanf(key, "torrent-%d-%d", &item, &file) == 2) snprintf(out, n, "%s/torrents/requestdl?torrent_id=%d&file_id=%d", api_base(), item, file);
+    else return 0;
+    return 1;
+}
+
 int tb_file_link(const char *url, char *out, size_t n, char *err, size_t errn)
 {
     char prefix[256], web[256], key[SETTINGS_KEY_MAX];

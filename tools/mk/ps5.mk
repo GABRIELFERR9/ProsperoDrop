@@ -22,7 +22,7 @@ CFLAGS    += -DPSDM_VERSION='"$(VERSION)"' -DPSDM_BUILD=$(BUILD_NUM)
 CFLAGS    += $(DEPS_INC) -DHAVE_CONFIG_H -D__LIBARCHIVE_BUILD
 LDLIBS    += -lSceHttp -lSceSsl -lSceNet -lSceSystemService -lSceAppInstUtil
 
-SRCS := src/util.c src/log.c src/json.c src/ui_text.c src/platform_ps5.c src/http.c src/tls.c src/pair.c src/fs.c src/history.c src/saved.c src/update.c src/exhistory.c src/settings.c src/resolve.c src/torbox.c src/realdebrid.c src/alldebrid.c src/tor_rules.c src/dl.c src/arc.c src/arc_rar.c src/arc_7z.c src/arc_zip.c src/extract.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/web.c src/launcher.c src/main.c
+SRCS := src/util.c src/log.c src/json.c src/ui_text.c src/platform_ps5.c src/http.c src/tls.c src/pair.c src/fs.c src/history.c src/saved.c src/update.c src/exhistory.c src/settings.c src/resolve.c src/torbox.c src/realdebrid.c src/alldebrid.c src/tor_rules.c src/dl.c src/arc.c src/arc_rar.c src/arc_7z.c src/arc_zip.c src/extract.c src/pkg.c src/stream.c src/precheck.c src/cover.c src/easysetup.c src/catch.c src/web.c src/launcher.c src/main.c
 
 OBJS := $(patsubst src/%.c,$(BUILD)/%.o,$(SRCS)) $(BUILD)/torrent.o
 HEADERS := $(wildcard src/*.h)
@@ -50,18 +50,7 @@ $(GEN)/web_index.h: web/index.html tools/embed_web.py
 $(GEN)/web_start.h: web/start.html tools/embed_web.py
 	@mkdir -p $(GEN)
 	python3 tools/embed_web.py $< $@ HTML_START
-# The themes' art, one picture each: web/art/sky.jpg gives art_sky_jpg.h with ART_sky and ART_SKY_LEN
-ART_H := $(patsubst web/art/%,$(GEN)/art_%.h,$(subst .,_,$(wildcard web/art/*)))
-$(GEN)/art_%_jpg.h: web/art/%.jpg tools/embed_web.py
-	@mkdir -p $(GEN)
-	python3 tools/embed_web.py $< $@ ART_$*
-$(GEN)/art_%_png.h: web/art/%.png tools/embed_web.py
-	@mkdir -p $(GEN)
-	python3 tools/embed_web.py $< $@ ART_$*
-$(GEN)/art_%_ttf.h: web/art/%.ttf tools/embed_web.py
-	@mkdir -p $(@D)
-	python3 tools/embed_web.py $< $@ ART_$*
-$(BUILD)/web.o: $(GEN)/web_index.h $(GEN)/web_start.h $(ART_H)
+$(BUILD)/web.o: $(GEN)/web_index.h $(GEN)/web_start.h
 
 $(GEN)/launcher_icon.h: assets/launcher/icon0.png tools/embed_web.py
 	@mkdir -p $(GEN)

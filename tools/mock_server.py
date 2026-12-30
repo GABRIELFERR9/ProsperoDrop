@@ -95,8 +95,17 @@ SETTINGS = {"limit": 0, "favorites": ["/data/games"], "torbox": False}
 UPDATE = {"current": VERSION, "latest": "1.3.0", "available": True, "state": "idle", "error": "",
           "loaded": 0, "total": -1}
 UPDATE_AT = 0
-SUPPORT = True              # the support balloon is due until the page answers it
-TB_LIBRARY = []  # what is in the TorBox account; each listing moves it on
+TB_LIBRARY = [  # what is in the TorBox account; each listing moves it on
+    {"id": i + 1, "kind": k, "name": n, "state": "cached", "size": int(size * GB), "progress": p, "seeds": 0, "peers": 0, "ready": p >= 1,
+     "files": [{"id": j, "size": int(size * GB / len(fs)), "name": f} for j, f in enumerate(fs)]}
+    for i, (k, n, size, p, fs) in enumerate([
+        ("webdl", "Space.Runner.v1.02.PS5-DEMO.pkg", 21.4, 1, ["Space.Runner.v1.02.PS5-DEMO.pkg"]),
+        ("torrent", "Forest Tale [PPSA00002] (EUR)", 38.2, 1, ["Forest Tale.part1.rar", "Forest Tale.part2.rar", "Forest Tale.part3.rar"]),
+        ("webdl", "Night_Racer_v1.10.pkg", 12.7, 1, ["Night_Racer_v1.10.pkg", "Night_Racer_DLC.pkg"]),
+        ("torrent", "Deep Blue Stories", 55.0, 0.02, []),
+        ("webdl", "Pixel.Garden.zip", 1.3, 1, ["Pixel.Garden.zip"]),
+        ("torrent", "The Very Long Title Of A Game About Trains v2.0", 9.9, 1, ["trains.7z"])])]
+COVER_ASKED = {}  # a cover is ready the second time it is asked for
 TORBOX = []  # magnet links waiting for TorBox: adding, waiting (progress grows), then choose
 TORRENTS = []
 TOR_ENGINE = {"running": True, "accepted": True, "down": 0, "up": 0, "port": 51413, "open": "open", "dht": 142, "up_limit": 2097152, "ratio": 100, "awake": False, "map_port": True, "error": ""}
@@ -263,8 +272,6 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/start":
                 return self.send(200, (ROOT / "web" / "start.html").read_bytes(), "text/html; charset=utf-8")
-            if u.path.startswith("/art/") and "/" not in u.path[5:] and (ROOT / "web" / "art" / u.path[5:]).is_file():
-                return self.send(200, (ROOT / "web" / "art" / u.path[5:]).read_bytes(), {"jpg": "image/jpeg", "ttf": "font/ttf"}.get(u.path.rsplit(".", 1)[-1], "image/png"))
             if u.path == "/ping":
                 return self.send(200, "ps5dm-ok", "text/plain", {"Access-Control-Allow-Origin": "*"})
             if u.path == "/ping.gif":
@@ -273,7 +280,7 @@ class H(BaseHTTPRequestHandler):
                 if any(x in (self.headers.get("User-Agent") or "") for x in ("iPhone", "Android", "Mobile")):
                     PHONE = time.time()
                 return self.send(200, {"version": VERSION, "build": BUILD, "firmware": "9.60", "lang": "pt", "uptime": int(time.time() - START),
-                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "paired": len(PAIRED), "pin": PIN if self.on_tv() else "", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "support": SUPPORT, "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
+                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "paired": len(PAIRED), "pin": PIN if self.on_tv() else "", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
             if u.path == "/api/log":
                 text = "\n".join(LOG) + "\n"
                 return self.send(200, text, "text/plain", {"X-Log-Offset": str(len(text))})
@@ -290,6 +297,12 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"extractions": EXTRACTIONS})
             if u.path == "/api/pkg/games":
                 return self.send(200, {"games": GAMES.get(q.get("dir", [""])[0], [])})
+            if u.path == "/api/torbox/cover":
+                key = q.get("key", [""])[0]
+                COVER_ASKED[key] = COVER_ASKED.get(key, 0) + 1
+                if key.startswith("webdl-") and COVER_ASKED[key] > 1:
+                    return self.send(200, ICON.read_bytes(), "image/png")
+                return self.send(202, "wait", "text/plain") if COVER_ASKED[key] < 2 else self.send(404, "no picture", "text/plain")
             if u.path == "/api/pkg/icon":
                 path = q.get("path", [""])[0]
                 if any(f["path"] == path and f["icon"] for f in FOUND) or any(g["path"] == path for gs in GAMES.values() for g in gs):
@@ -317,7 +330,7 @@ class H(BaseHTTPRequestHandler):
         self.send(200, {"ok": True})
 
     def do_POST(self):
-        global NEXT_ID, JOB, SCANNED, CATCH, SAVED_NEXT, UPDATE_AT, SUPPORT
+        global NEXT_ID, JOB, SCANNED, CATCH, SAVED_NEXT, UPDATE_AT
         u = urlparse(self.path)
         b = self.body()
         if u.path == "/api/pair":
@@ -433,6 +446,20 @@ class H(BaseHTTPRequestHandler):
                                       "progress": 0.1, "seeds": 0, "peers": 0, "ready": False, "files": [{"id": 1, "size": 3 * GB, "name": name}]})
                 NEXT_ID += 1
                 return self.send(200, {"ok": True})
+            if u.path == "/api/torbox/library/download":
+                it = next((x for x in TB_LIBRARY if x["id"] == b.get("id")), None)
+                if not it:
+                    return self.send(400, {"ok": False, "error": "it is no longer in the TorBox account"})
+                picked = [f for f in it["files"] if f["id"] in b.get("files", [y["id"] for y in it["files"]])]
+                for f in picked:
+                    DOWNLOADS.append({"id": NEXT_ID, "name": f["name"], "host": "api.torbox.app", "dir": b.get("dir", "/data"), "state": "running", "size": f["size"],
+                                      "done": f["size"] // 3, "speed": 30 << 20, "avg": 30 << 20, "eta": 600, "conns": 8, "active": 8, "accepted": 8, "refused": 0,
+                                      "ranges": True, "insecure": False, "cert_error": False, "error": "", "cover": f"{it['kind']}-{it['id']}-{f['id']}"})
+                    NEXT_ID += 1
+                return self.send(200, {"ok": True, "added": len(picked)})
+            if u.path == "/api/torbox/library/delete":
+                TB_LIBRARY[:] = [x for x in TB_LIBRARY if x["id"] != b.get("id")]
+                return self.send(200, {"ok": True})
             if u.path == "/api/torbox/pick":
                 j = next((x for x in TORBOX if x["id"] == b.get("id")), None)
                 for f in (j["files"] if j else []):
@@ -468,11 +495,6 @@ class H(BaseHTTPRequestHandler):
                     t["sub"], t["state"] = "", "downloading"
                 elif act == "seed":
                     t["state"] = "seeding" if b.get("on") else "finished"
-                return self.send(200, {"ok": True})
-            if u.path == "/api/support":
-                if b.get("action") not in ("closed", "opened"):
-                    return self.send(400, {"ok": False, "error": "action must be closed or opened"})
-                SUPPORT = False
                 return self.send(200, {"ok": True})
             if u.path == "/api/settings":
                 SETTINGS["limit"] = b["limit"]

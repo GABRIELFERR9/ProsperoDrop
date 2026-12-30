@@ -2977,6 +2977,8 @@ void dl_state_json(jb_t *b)
         jb_str(b, d->dir);
         jb_printf(b, ",\"provider\":");
         jb_str(b, d->provider[0] ? d->provider : (is_torbox_host(d->url) ? "torbox" : (strstr(d->url, "real-debrid.com") ? "realdebrid" : (strstr(d->url, "alldebrid.com") ? "alldebrid" : "direct"))));
+        char key[48];
+        if (tb_item_key(d->url, key, sizeof(key))) jb_printf(b, ",\"cover\":\"%s\"", key);
         jb_printf(b, ",\"has_orig\":%s,\"managed\":%s", d->orig_url[0] ? "true" : "false", d->managed ? "true" : "false");
         jb_printf(b,
                   ",\"state\":\"%s\",\"size\":%lld,\"done\":%lld,\"speed\":%.0f,\"write_speed\":%.0f,\"avg\":%.0f,\"eta\":%lld,\"conns\":%d,\"auto_conns\":%s,"

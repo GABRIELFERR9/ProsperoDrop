@@ -10,9 +10,6 @@
 #include <sys/stat.h>
 
 #define FAV_MAX 16
-#define SUPPORT_DOWNLOADS 2               /* finished downloads before the page asks for support */
-#define SUPPORT_CLOSED_S  (7 * 86400LL)   /* closed: asked again a week later (maintainer, 18 Dec) */
-#define SUPPORT_OPENED_S  (30 * 86400LL)  /* opened the ways to support: a month later */
 
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static char g_file[FS_PATH_MAX];
@@ -50,7 +47,6 @@ static int g_cd_debrid = 3;           /* seconds before auto-picking Debrid serv
 static int g_cd_mode = 5;             /* seconds before auto-picking install mode (0 = disabled) */
 static int g_cd_torrent = 3;          /* seconds before auto-starting torrent download (0 = disabled) */
 static int g_cd_action = 3;           /* seconds before auto-install/extract/delete prompt (0 = disabled) */
-static long long g_support_after;     /* seconds: the support balloon waits until then */
 
 static int clamp_cd(int v)
 {
@@ -97,7 +93,7 @@ static void body_locked(jb_t *b, int secret)
         jb_str(b, g_ad_key);
     }
     if (secret) {
-        jb_printf(b, ",\"torbox_default\":%s,\"rd_default\":%s,\"ad_default\":%s,\"history_days\":%d,\"pkg_auto_delete\":%s,\"pkg_auto_install\":%s,\"arc_auto_extract\":%s,\"arc_auto_delete\":%s,\"pkg_stream_install\":%s,\"auto_update_check\":%s,\"beta_updates\":%s,\"cd_debrid\":%d,\"cd_mode\":%d,\"cd_torrent\":%d,\"cd_action\":%d,\"support_after\":%lld",
+        jb_printf(b, ",\"torbox_default\":%s,\"rd_default\":%s,\"ad_default\":%s,\"history_days\":%d,\"pkg_auto_delete\":%s,\"pkg_auto_install\":%s,\"arc_auto_extract\":%s,\"arc_auto_delete\":%s,\"pkg_stream_install\":%s,\"auto_update_check\":%s,\"beta_updates\":%s,\"cd_debrid\":%d,\"cd_mode\":%d,\"cd_torrent\":%d,\"cd_action\":%d",
                   (g_key[0] && g_tb_default) ? "true" : "false",
                   (g_rd_token[0] && g_rd_default) ? "true" : "false",
                   (g_ad_key[0] && g_ad_default) ? "true" : "false",
@@ -106,7 +102,7 @@ static void body_locked(jb_t *b, int secret)
                   g_pkg_auto_install ? "true" : "false", g_arc_auto_extract ? "true" : "false",
                   g_arc_auto_delete ? "true" : "false", g_pkg_stream_install ? "true" : "false",
                   g_auto_update_check ? "true" : "false", g_beta_updates ? "true" : "false",
-                  g_cd_debrid, g_cd_mode, g_cd_torrent, g_cd_action, g_support_after);
+                  g_cd_debrid, g_cd_mode, g_cd_torrent, g_cd_action);
     } else {
         jb_printf(b, ",\"torbox\":%s,\"torbox_default\":%s,\"torbox_licensed\":%s,\"torbox_days\":%d,\"torbox_plan\":",
                   g_key[0] ? "true" : "false",
@@ -196,7 +192,6 @@ void settings_init(const char *state_dir)
     g_cd_mode = 5;
     g_cd_torrent = 3;
     g_cd_action = 3;
-    g_support_after = 0;
     FILE *f = fopen(g_file, "rb");
     if (f) {
         size_t n = fread(buf, 1, sizeof(buf) - 1, f);
@@ -227,7 +222,6 @@ void settings_init(const char *state_dir)
         g_cd_mode = clamp_cd((int)json_num(buf, "cd_mode", 5));
         g_cd_torrent = clamp_cd((int)json_num(buf, "cd_torrent", 3));
         g_cd_action = clamp_cd((int)json_num(buf, "cd_action", 3));
-        g_support_after = json_num(buf, "support_after", 0);
         for (p = json_get(buf, "favorites"); p && g_nfav < FAV_MAX && (p = json_next(p, &item)) != NULL;)
             if (json_str_at(item, g_fav[g_nfav], FS_PATH_MAX)) g_nfav++;
     }
@@ -669,23 +663,6 @@ void settings_set_cd_action(int sec)
     int saved = g_cd_action;
     pthread_mutex_unlock(&g_lock);
     log_line("settings: countdown post-action = %ds", saved);
-}
-
-int settings_support_due(int downloads, long long now)
-{
-    pthread_mutex_lock(&g_lock);
-    int due = downloads >= SUPPORT_DOWNLOADS && now >= g_support_after;
-    pthread_mutex_unlock(&g_lock);
-    return due;
-}
-
-void settings_support_answered(int supported, long long now)
-{
-    pthread_mutex_lock(&g_lock);
-    g_support_after = now + (supported ? SUPPORT_OPENED_S : SUPPORT_CLOSED_S);
-    save_locked();
-    pthread_mutex_unlock(&g_lock);
-    log_line("settings: support balloon %s, back in %d days", supported ? "opened" : "closed", supported ? 30 : 7);
 }
 
 void settings_json(jb_t *b)

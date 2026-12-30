@@ -116,6 +116,13 @@ int tb_library_delete(const char *kind, int item_id, char *err, size_t errn);
  * -1 with err set when TorBox did not give it, 0 for any other link. */
 int tb_file_link(const char *url, char *out, size_t n, char *err, size_t errn);
 
+/* A short name for one file of the account, "torrent-<item>-<file>" or "webdl-<item>-<file>", from its API link. 0 with
+ * out empty when url is not one. */
+int tb_item_key(const char *url, char *out, size_t n);
+
+/* The API link tb_item_key's name stands for. 0 when key is not one. */
+int tb_item_url(const char *key, char *out, size_t n);
+
 /* Synchronously resolves a web hoster link through TorBox (instant/cached check) into a direct CDN URL.
  * Returns 1 with out_url/out_size set, or 0 with err set. */
 int tb_resolve_direct(const char *link, const char *password, char *out_url, size_t un, long long *out_size,

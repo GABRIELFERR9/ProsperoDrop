@@ -29,7 +29,6 @@ test: $(DEPS_O)
 	@mkdir -p $(GEN)
 	python3 tools/embed_web.py web/index.html $(GEN)/web_index.h HTML_INDEX
 	python3 tools/embed_web.py web/start.html $(GEN)/web_start.h HTML_START
-	for f in web/art/*; do n=$$(basename $$f); python3 tools/embed_web.py $$f $(GEN)/art_$${n%.*}_$${n##*.}.h ART_$${n%.*}; done
 	$(CC_HOST) $(HFLAGS) src/tls.c tests/test_tls.c -o $(BUILD)/test_tls
 	./$(BUILD)/test_tls
 	$(CC_HOST) $(HFLAGS) $(HDEPS) src/util.c src/log.c src/json.c src/pair.c tests/test_pair.c $(DEPS_O) -lpthread -o $(BUILD)/test_pair
@@ -44,7 +43,7 @@ test: $(DEPS_O)
 	$(CC_HOST) $(HFLAGS) $(CORE) tests/stub_stream.c tests/test_dl_local.c -lpthread -o $(BUILD)/test_dl_local
 	./$(BUILD)/test_dl_local > $(BUILD)/test_dl_local.out || (grep -E "FAIL|checks" $(BUILD)/test_dl_local.out; false)
 	grep checks $(BUILD)/test_dl_local.out
-	$(CC_HOST) $(HFLAGS) $(HDEPS) $(CORE) $(ARC) src/platform_ps5.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/saved.c src/update.c src/pair.c src/web.c src/launcher.c src/main.c tests/stub_torrent.c $(DEPS_O) -lpthread -o $(BUILD)/ps5dm_host
+	$(CC_HOST) $(HFLAGS) $(HDEPS) $(CORE) $(ARC) src/platform_ps5.c src/pkg.c src/stream.c src/precheck.c src/cover.c src/easysetup.c src/catch.c src/saved.c src/update.c src/pair.c src/web.c src/launcher.c src/main.c tests/stub_torrent.c $(DEPS_O) -lpthread -o $(BUILD)/ps5dm_host
 	$(CC_HOST) $(HFLAGS) $(HDEPS) $(CORE) $(ARC) src/pkg.c tests/stub_stream.c tests/test_extract.c $(DEPS_O) -lpthread -o $(BUILD)/test_extract
 ifdef SKIP_ARCHIVES
 	@echo 'test_extract: SKIPPED, SKIP_ARCHIVES is set'
@@ -60,6 +59,8 @@ endif
 	./$(BUILD)/test_catch
 	$(CC_HOST) $(HFLAGS) $(CORE) tests/stub_stream.c tests/test_torbox.c -lpthread -o $(BUILD)/test_torbox
 	./$(BUILD)/test_torbox
+	$(CC_HOST) $(HFLAGS) $(CORE) src/cover.c tests/stub_stream.c tests/test_cover.c -lpthread -o $(BUILD)/test_cover
+	./$(BUILD)/test_cover
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/http.c src/fs.c src/saved.c tests/test_saved.c -lpthread -o $(BUILD)/test_saved
 	./$(BUILD)/test_saved
 	$(CC_HOST) $(HFLAGS) $(HDEPS) src/util.c src/log.c src/json.c src/ui_text.c src/http.c src/fs.c src/update.c tests/test_update.c $(DEPS_O) -lpthread -o $(BUILD)/test_update

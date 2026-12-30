@@ -5,18 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuestDrop</title>
 <style>
-:root { --bg: #2b1b4d; --accent: #ffd84d; color-scheme: dark; }
-[data-theme="prospero"] { --bg: #070b14; --accent: #38bdf8; }
-[data-theme="cartucho"] { --bg: #101909; --accent: #d5f66d; }
-[data-theme="sky"] { --bg: #062434; --accent: #67e7ff; }
-[data-theme="akira"] { --bg: #190f10; --accent: #ff8177; }
-[data-theme="arcade"] { --bg: #180e36; --accent: #ffea44; }
-[data-theme="neko"] { --bg: #120c2b; --accent: #56f4ff; }
-[data-theme="turbo"] { --bg: #111115; --accent: #ffcf21; }
+:root { --bg: #dfe6ff; --ink: #141a3c; --accent: #2f45e0; color-scheme: light; }
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; display: flex; align-items: center;
-  background: var(--bg); color: #f7f9ff; font: 1.5vw/1.45 system-ui, sans-serif;
+  background: var(--bg); color: var(--ink); font: 1.5vw/1.45 system-ui, sans-serif;
 }
 main { position: relative; width: 100%; padding: 5vw 8vw; }
 header { display: flex; align-items: center; gap: 1.2vw; font-size: 2vw; font-weight: 700; }
@@ -25,16 +18,12 @@ header { display: flex; align-items: center; gap: 1.2vw; font-size: 2vw; font-we
 ol { list-style: none; counter-reset: step; padding: 0; margin: 0; }
 li { counter-increment: step; display: flex; gap: 1em; margin: .8em 0; overflow-wrap: anywhere; }
 li::before { content: "0" counter(step); color: var(--accent); font: bold 1em/1.45 monospace; }
-.hint { color: #d1d9e8; font-size: .94em; margin: 2vw 0; }
-.btn { display: inline-block; background: var(--accent); color: var(--bg); padding: .65em 1.5em;
+.hint { color: #4a5280; font-size: .94em; margin: 2vw 0; }
+.btn { display: inline-block; background: var(--accent); color: #fff; padding: .65em 1.5em;
   font-weight: 750; text-decoration: none; border-radius: .4em; }
-.btn:focus { outline: 2px solid white; outline-offset: 5px; }
+.btn:focus { outline: 3px solid var(--ink); outline-offset: 5px; }
 .spin { height: .4em; width: 9em; background: var(--accent); margin-top: 3vw; }
 [hidden] { display: none !important; }
-  background: linear-gradient(transparent 95%, #103963 95%) bottom / 100% 100% no-repeat, var(--bg);
-}
-  display: block; position: absolute; width: 25%; right: 7%; top: 30%; image-rendering: pixelated;
-}
 @media (max-width: 900px) {
   body { font-size: 17px; }
   main { padding: 32px 7vw; }
@@ -42,8 +31,6 @@ li::before { content: "0" counter(step); color: var(--accent); font: bold 1em/1.
   .logo { width: 48px; height: 48px; }
   .m { font-size: 32px; margin: 32px 0 24px; }
   .hint { margin: 24px 0; }
-}
-@media (max-width: 680px) {
 }
 </style>
 </head>
@@ -106,9 +93,6 @@ const I18N = {
  * HearBridge); the first answer opens the page itself. */
 const PAGE = "http://127.0.0.1:8145/", PING = "http://127.0.0.1:8145/ping";
 let lang = "";
-let theme = "pixel";
-try { theme = localStorage.getItem("pdrop.look") || theme; } catch (e) {}
-document.documentElement.dataset.theme = theme;
 try { lang = localStorage.getItem("ps5dm.lang") || ""; } catch (e) { lang = ""; }
 if (!I18N[lang]) lang = I18N[(navigator.language || "").slice(0, 2)] ? navigator.language.slice(0, 2) : "en";
 document.documentElement.lang = lang;

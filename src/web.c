@@ -14,6 +14,7 @@
 #include "pair.h"
 #include "pkg.h"
 #include "platform.h"
+#include "cover.h"
 #include "precheck.h"
 #include "settings.h"
 #include "stream.h"
@@ -26,15 +27,6 @@
 #include "version.h"
 #include "web_index.h"  /* generated from web/index.html by tools/embed_web.py */
 #include "web_start.h"  /* generated from web/start.html */
-/* The themes' art, generated from web/art/ */
-#include "art_akira_jpg.h"
-#include "art_arcade_jpg.h"
-#include "art_cartucho_jpg.h"
-#include "art_prospero_jpg.h"
-#include "art_neko_jpg.h"
-#include "art_jersey10_ttf.h"
-#include "art_sky_jpg.h"
-#include "art_turbo_jpg.h"
 
 #include <errno.h>
 #include <netinet/in.h>
@@ -101,37 +93,10 @@ static void send_manifest(int fd)
 
 static void respond(int fd, int code, const char *type, const char *extra, const void *body, size_t len);
 
-/* One theme's picture, or the Pixel Quest lettering. Logged: in CSS as data URIs the themes' art never showed on the PS5 (PS5, 18 Dec).
- * The page asks for it with the build in the address, so the browser may keep it for a year. */
-static void send_art(int fd, const char *name)
-{
-    static const struct {
-        const char *name, *data;
-        size_t len;
-    } art[] = {
-        { "akira.jpg", ART_akira, ART_AKIRA_LEN },
-        { "arcade.jpg", ART_arcade, ART_ARCADE_LEN },
-        { "cartucho.jpg", ART_cartucho, ART_CARTUCHO_LEN },
-        { "prospero.jpg", ART_prospero, ART_PROSPERO_LEN },
-        { "neko.jpg", ART_neko, ART_NEKO_LEN },
-        { "sky.jpg", ART_sky, ART_SKY_LEN },
-        { "turbo.jpg", ART_turbo, ART_TURBO_LEN },
-        { "jersey10.ttf", ART_jersey10, ART_JERSEY10_LEN },
-    };
-    for (size_t i = 0; i < sizeof(art) / sizeof(art[0]); i++)
-        if (!strcmp(name, art[i].name)) {
-            log_line("web: art %s asked", name);
-            respond_cacheable(fd, strstr(name, ".ttf") ? "font/ttf" : strstr(name, ".png") ? "image/png" : "image/jpeg", "Cache-Control: max-age=31536000\r\n",
-                              art[i].data, art[i].len);
-            return;
-        }
-    respond(fd, 404, "text/plain", NULL, "not found", 9);
-}
-
 static void respond(int fd, int code, const char *type, const char *extra, const void *body, size_t len)
 {
     char hdr[512];
-    const char *text = code == 200 ? "OK" : code == 401 ? "Unauthorized" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 409 ? "Conflict" : "Bad Request";
+    const char *text = code == 200 ? "OK" : code == 202 ? "Accepted" : code == 401 ? "Unauthorized" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 409 ? "Conflict" : "Bad Request";
     int n = snprintf(hdr, sizeof(hdr),
                      "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\nCache-Control: no-store\r\n"
                      "%sConnection: close\r\n\r\n",
@@ -237,8 +202,7 @@ static void send_state(int fd, const char *head, int local)
     stream_json(&b);
     jb_printf(&b, ",");
     easysetup_json(&b);
-    jb_printf(&b, ",\"pkg_active\":%s,\"support\":%s}", pkg_is_active() ? "true" : "false",
-              settings_support_due(history_done_count(), (long long)time(NULL)) ? "true" : "false");
+    jb_printf(&b, ",\"pkg_active\":%s}", pkg_is_active() ? "true" : "false");
     respond_json(fd, 200, &b);
     jb_free(&b);
 }
@@ -491,6 +455,20 @@ static void send_icon(int fd, const char *query)
     if (query_get(query, "title_id", tid, sizeof(tid)) && tid[0]) png = pkg_title_icon(tid, &len);
     else if (query_get(query, "path", path, sizeof(path))) png = pkg_icon(path, &len);
     if (png) respond_cacheable(fd, "image/png", "Cache-Control: max-age=86400\r\n", png, len);
+    else respond(fd, 404, "text/plain", NULL, "no picture", 10);
+    free(png);
+}
+
+/* A package's picture out of the TorBox account: 202 while it is being fetched */
+static void send_cover(int fd, const char *query)
+{
+    char key[64] = "";
+    size_t len = 0;
+    int wait = 0;
+    query_get(query, "key", key, sizeof(key));
+    unsigned char *png = cover_get(key, &len, &wait);
+    if (png) respond_cacheable(fd, "image/png", "Cache-Control: max-age=86400\r\n", png, len);
+    else if (wait) respond(fd, 202, "text/plain", NULL, "wait", 4);
     else respond(fd, 404, "text/plain", NULL, "no picture", 10);
     free(png);
 }
@@ -1106,8 +1084,6 @@ static void handle(int fd)
         respond(fd, 200, "text/html; charset=utf-8", NULL, HTML_INDEX, HTML_INDEX_LEN);
     } else if (!strcmp(target, "/start")) {
         respond_cacheable(fd, "text/html; charset=utf-8", NULL, HTML_START, HTML_START_LEN);
-    } else if (!strncmp(target, "/art/", 5)) {
-        send_art(fd, target + 5);
     } else if (!strcmp(target, "/questdrop.appcache")) {
         send_manifest(fd);
     } else if (!strcmp(target, "/ping")) {
@@ -1148,6 +1124,8 @@ static void handle(int fd)
         respond_result(fd, exhist_remove(atoi(target + 17)), "no such record");
     } else if (!strcmp(target, "/api/pkg/icon") && !strcmp(method, "GET")) {
         send_icon(fd, query);
+    } else if (!strcmp(target, "/api/torbox/cover") && !strcmp(method, "GET")) {
+        send_cover(fd, query);
     } else if (!strcmp(target, "/api/pkg/installed") && !strcmp(method, "GET")) {
         jb_t b;
         jb_init(&b);
@@ -1313,12 +1291,6 @@ static void handle(int fd)
             }
         }
         respond_result(fd, has_limit || has_del || has_inst || has_aex || has_adel || has_strm || has_upd || has_beta || has_cd_deb || has_cd_mode || has_cd_tor || has_cd_act || has_hdays, "setting is required");
-    } else if (!strcmp(target, "/api/support") && !strcmp(method, "POST")) {
-        char action[16] = "";
-        json_str(body, "action", action, sizeof(action));
-        int ok = !strcmp(action, "closed") || !strcmp(action, "opened");
-        if (ok) settings_support_answered(!strcmp(action, "opened"), (long long)time(NULL));
-        respond_result(fd, ok, "action must be closed or opened");
     } else if (!strcmp(target, "/api/update/check") && !strcmp(method, "POST")) {
         char err[128] = "";
         respond_result(fd, upd_check_now(err, sizeof(err)), err);

@@ -2669,6 +2669,8 @@ void stream_json(jb_t *b)
               g_st.target_workers, g_st.auto_conns ? "true" : "false", g_st.active_workers, g_st.refused_429,
               buf_mb, buf_ready_mb, buf_fetch_mb, g_st.source_chunks);
     jb_str(b, g_st.source_kind);
+    char key[48];
+    if (tb_item_key(g_st.orig_url, key, sizeof(key))) jb_printf(b, ",\"cover\":\"%s\"", key);
     jb_printf(b, ",\"source_host\":");
     jb_str(b, g_st.source_host);
     jb_printf(b, ",\"source_origin\":");
