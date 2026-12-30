@@ -608,6 +608,13 @@ static void api_torbox(int fd, const char *method, const char *rest, const char 
         respond_result(fd, ok && tb_add_mode(magnet, dir, (int)json_num(body, "connections", 0), pw, sm, err, sizeof(err)), err[0] ? err : "link and dir are required");
         memset(magnet, 0, sizeof(magnet));
         memset(pw, 0, sizeof(pw));
+    } else if (!strcmp(rest, "/keep") && !strcmp(method, "POST")) {
+        char pw[256] = "";
+        int ok = json_str(body, "link", magnet, sizeof(magnet));
+        json_str(body, "password", pw, sizeof(pw));
+        respond_result(fd, ok && tb_keep(magnet, pw, err, sizeof(err)), err[0] ? err : "link is required");
+        memset(magnet, 0, sizeof(magnet));
+        memset(pw, 0, sizeof(pw));
     } else if (!strcmp(rest, "/torrent") && !strcmp(method, "POST")) {
         char name[256] = "upload.torrent";
         unsigned char *raw = NULL;

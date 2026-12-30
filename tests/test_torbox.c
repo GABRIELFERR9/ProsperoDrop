@@ -208,6 +208,20 @@ static void test_tb_is_not_cached_detects_cache_race(void)
     check(!tb_is_not_cached(other) && !tb_is_not_cached(NULL), "other errors and NULL return 0");
 }
 
+static void test_tb_keep_refuses_what_torbox_cannot_take(void)
+{
+    /* arrange */
+    char bad[192] = "", magnet[192] = "", no_key[192] = "";
+    /* act */
+    int a = tb_keep("ftp://example.org/a.zip", "", bad, sizeof(bad));
+    int b = tb_keep("magnet:?dn=nothing", "", magnet, sizeof(magnet));
+    int c = tb_keep("https://example.org/a.zip", "", no_key, sizeof(no_key));
+    /* assert */
+    check(!a && strstr(bad, "http://"), "keep: a link that is not of the web is refused");
+    check(!b && strstr(magnet, "not complete"), "keep: a magnet link without a hash is refused");
+    check(!c && strstr(no_key, "key"), "keep: without a key nothing is sent");
+}
+
 int main(void)
 {
     test_tb_parse_created_cached_and_queued_give_id_or_hash();
@@ -222,6 +236,7 @@ int main(void)
     test_tb_parse_device_token_handles_pending_and_token();
     test_tb_normalize_web_link_rewrites_vikingfile_mirror();
     test_tb_is_not_cached_detects_cache_race();
+    test_tb_keep_refuses_what_torbox_cannot_take();
     printf("test_torbox: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures != 0;
 }

@@ -793,6 +793,55 @@ static int add_files(int id, int web, const char *dir, int conns, int stream_mod
 
 /* ---------- following them ---------- */
 
+/* The form that gives TorBox a link. Returns its length, or 0 when it does not fit. */
+static size_t create_form(char *out, size_t n, int web, const char *link, const char *password)
+{
+    int len = snprintf(out, n, "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n", web ? "link" : "magnet", link);
+    if (len > 0 && (size_t)len < n && web && password && password[0])
+        len += snprintf(out + len, n - (size_t)len, "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\n%s\r\n", password);
+    if (len > 0 && (size_t)len < n) len += snprintf(out + len, n - (size_t)len, "--" BOUNDARY "--\r\n");
+    return len > 0 && (size_t)len < n ? (size_t)len : 0;
+}
+
+int tb_keep(const char *link, const char *password, char *err, size_t errn)
+{
+    int web = link && !strncasecmp(link, "magnet:", 7) ? 0 : 1, status = 0, created = 0;
+    char key[SETTINGS_KEY_MAX], hash[64];
+    if (!link || (!web && !tb_magnet_ok(link))) {
+        snprintf(err, errn, "this magnet link is not complete");
+        return 0;
+    }
+    if (web && !tb_web_link_ok(link)) {
+        snprintf(err, errn, "the link must start with http:// or https://");
+        return 0;
+    }
+    if (!settings_torbox_key(key, sizeof(key))) {
+        snprintf(err, errn, "TorBox needs your key: save it in the TorBox box");
+        return 0;
+    }
+    char *to = malloc(MAGNET_MAX), *form = malloc(MAGNET_MAX + 1024), *ans = malloc(SMALL_MAX);
+    int ok = 0;
+    if (!to || !form || !ans) {
+        snprintf(err, errn, "out of memory");
+    } else {
+        if (web) tb_normalize_web_link(link, to, MAGNET_MAX);
+        else snprintf(to, MAGNET_MAX, "%s", link);
+        size_t len = create_form(form, MAGNET_MAX + 1024, web, to, password);
+        if (!len) snprintf(err, errn, "the link is too long");
+        ok = len > 0 &&
+             call("POST", web ? "/webdl/createwebdownload" : "/torrents/createtorrent", key, "multipart/form-data; boundary=" BOUNDARY,
+                  form, len, ans, SMALL_MAX, &status, err, errn) &&
+             tb_parse_created(ans, status, &created, hash, sizeof(hash), err, errn);
+        memset(form, 0, MAGNET_MAX + 1024);
+    }
+    free(to);
+    free(form);
+    free(ans);
+    memset(key, 0, sizeof(key));
+    if (ok) log_line("torbox: %s kept in the account (%d%s)", web ? "a site's link" : "a magnet link", created, created ? "" : ", queued");
+    return ok;
+}
+
 static void step_add(int id, const char *key)
 {
     static char body[MAGNET_MAX + 1024], ans[SMALL_MAX], hash[64];
@@ -809,17 +858,7 @@ static void step_add(int id, const char *key)
         snprintf(orig, sizeof(orig), "%s", j->orig_link);
         snprintf(pw, sizeof(pw), "%s", j->password);
         memset(j->password, 0, sizeof(j->password));
-        if (web && pw[0]) {
-            len = snprintf(body, sizeof(body),
-                           "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"link\"\r\n\r\n%s\r\n"
-                           "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\n%s\r\n"
-                           "--" BOUNDARY "--\r\n",
-                           j->link, pw);
-        } else {
-            len = snprintf(body, sizeof(body),
-                           "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n--" BOUNDARY "--\r\n",
-                           web ? "link" : "magnet", j->link);
-        }
+        len = (int)create_form(body, sizeof(body), web, j->link, pw);
     }
     pthread_mutex_unlock(&g_lock);
     if (!j) {

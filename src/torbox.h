@@ -64,6 +64,10 @@ void tb_hosters_json(jb_t *b, int force_refresh);
 int tb_add_torrent_file(const char *name, const unsigned char *data, size_t len, const char *dir, int conns,
                         int stream_mode, char *err, size_t errn);
 
+/* Hands link (a magnet, or a site's link with an optional password) to TorBox and leaves it there: nothing goes to
+ * the PS5 until the user picks it in the library. Returns 0 with err set. */
+int tb_keep(const char *link, const char *password, char *err, size_t errn);
+
 /* Asks TorBox whether key works. Returns 0 with err set. */
 int tb_check_key(const char *key, char *err, size_t errn);
 

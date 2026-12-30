@@ -123,6 +123,7 @@ Nothing is ever sent automatically — diagnostics are **100% voluntary** and **
    - **Install Mode Picker (5s auto-countdown):** for `.pkg`/`.fpkg` files, compare **Direct Install (`1× space`, streaming)** vs **Traditional Download (`2× space`, full speed to SSD then install)** with instant **time-to-playable** and SSD capacity calculations — or wait **5 seconds** to auto-select the fastest viable option.
    - **Pause & Resume on Direct Streaming:** click **Pause** anytime (or restart the payload) to free RAM and preserve state in `stream.json`. Click **Resume** later to fetch a fresh TorBox/Real-Debrid link and continue seamlessly.
    - **Classic Archive Pipeline:** `.rar`, `.7z`, `.zip`, and split-part archives automatically use download → extract → auto-install PKG.
+   - **Keep in TorBox, download later:** sends a link or magnet to TorBox only. TorBox downloads it on its side, and you get it on the PS5 whenever you want from the **TorBox Library**, which shows the progress.
    - **My Files (TorBox & Real-Debrid Libraries):** browse completed cloud items, search, install/download in one click, check torrent seeds/peers, and **delete directly from your account** with inline confirmation (`Delete from account?`). Real-Debrid duplicates sharing the same original hoster link are automatically collapsed (`×N`) and cleaned together on delete.
 
 ### Using Direct Links Without Debrid

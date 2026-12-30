@@ -96,6 +96,7 @@ UPDATE = {"current": VERSION, "latest": "1.3.0", "available": True, "state": "id
           "loaded": 0, "total": -1}
 UPDATE_AT = 0
 SUPPORT = True              # the support balloon is due until the page answers it
+TB_LIBRARY = []  # what is in the TorBox account; each listing moves it on
 TORBOX = []  # magnet links waiting for TorBox: adding, waiting (progress grows), then choose
 TORRENTS = []
 TOR_ENGINE = {"running": True, "accepted": True, "down": 0, "up": 0, "port": 51413, "open": "open", "dht": 142, "up_limit": 2097152, "ratio": 100, "awake": False, "map_port": True, "error": ""}
@@ -278,6 +279,11 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, text, "text/plain", {"X-Log-Offset": str(len(text))})
             if u.path == "/api/history":
                 return self.send(200, {"history": HISTORY})
+            if u.path == "/api/torbox/library":
+                for x in TB_LIBRARY:
+                    x["progress"] = min(1, x["progress"] + 0.3)
+                    x["ready"] = x["progress"] >= 1
+                return self.send(200, {"ok": True, "items": TB_LIBRARY})
             if u.path == "/api/saved":
                 return self.send(200, {"saved": SAVED})
             if u.path == "/api/extractions":
@@ -419,6 +425,12 @@ class H(BaseHTTPRequestHandler):
                 link = b.get("link") or b.get("magnet", "")
                 name = parse_qs(urlparse(link).query).get("dn", [""])[0] or link.rsplit("/", 1)[-1]
                 TORBOX.append({"id": NEXT_ID, "name": name, "state": "adding", "progress": 0, "size": 0, "speed": 0, "error": "", "files": []})
+                NEXT_ID += 1
+                return self.send(200, {"ok": True})
+            if u.path == "/api/torbox/keep":
+                name = parse_qs(urlparse(b["link"]).query).get("dn", [""])[0] or b["link"].rsplit("/", 1)[-1]
+                TB_LIBRARY.insert(0, {"id": NEXT_ID, "kind": "torrent" if b["link"].startswith("magnet:") else "webdl", "name": name, "state": "downloading", "size": 3 * GB,
+                                      "progress": 0.1, "seeds": 0, "peers": 0, "ready": False, "files": [{"id": 1, "size": 3 * GB, "name": name}]})
                 NEXT_ID += 1
                 return self.send(200, {"ok": True})
             if u.path == "/api/torbox/pick":
