@@ -89,11 +89,11 @@ static void test_settings_pkg_auto_install_and_delete_survive_restart(void)
     snprintf(fresh, sizeof(fresh), "%s/fresh", g_root);
     mkdir(fresh, 0777);
     settings_init(fresh);
-    /* assert: all auto options default to on for a fresh install */
+    /* assert: the auto options default to on for a fresh install, except deleting archives */
     check(settings_say("\"pkg_auto_install\":true"), "pkg auto-install defaults to on");
     check(settings_say("\"pkg_auto_delete\":true"), "pkg auto-delete defaults to on");
     check(settings_say("\"arc_auto_extract\":true"), "archive auto-extract defaults to on");
-    check(settings_say("\"arc_auto_delete\":true"), "archive auto-delete defaults to on");
+    check(settings_say("\"arc_auto_delete\":false"), "archive auto-delete defaults to off");
     check(settings_say("\"pkg_stream_install\":true"), "pkg stream install defaults to on");
     /* act */
     settings_set_pkg_auto_install(0);
