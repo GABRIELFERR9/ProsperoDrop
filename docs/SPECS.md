@@ -125,7 +125,7 @@ The "Saved" tab keeps links to download later, each with a description (maintain
 - Up to 500 links, and 500 characters of description.
 - Download first asks for the folder, starting at the one on the Downloads tab, which stays as it is (maintainer, 20 Dec: a saved link keeps only the link and its description, and the folder is confirmed when it is downloaded). Then it sends the link to the queue, or to TorBox for a magnet link, with the connections picked on the Downloads tab. Closing the window downloads nothing. The link stays in the list, marked downloaded with its date, so it can be downloaded again.
 - Delete asks first. Edit changes the link and the description.
-- The log has the host and path only. A report counts the saved links and sends none of them.
+- The log has the host and path only.
 
 ### Updates
 
@@ -146,14 +146,17 @@ What the PC cannot check: that the loader has elfldr on 9021, and that the hand-
 
 The tile opens `/start` (`web/start.html`), not the page. Its AppCache manifest (`/ps5dm.appcache`, changed with the page) lets the console's browser keep it, so the tile shows something when the payload is not running: the start page asks `/ping` (XHR) and `/ping.gif` (an image), opens the page on the first answer, or says how to start PS5 Download Manager and asks again every 4 s. The browser only has the copy after the tile was opened once with the payload running. Taken from BlueBird, which got it from HearBridge. A tile installed with the old link `/` is removed and installed again to take the new one, as `launcher.c` does whenever `param.json` changes. The removal deletes the tile's folder, so it comes before the files are written: in b33 it came after, and the tile showed only on the next start.
 
-### Reports
+### Covers
 
-"Send report" (in the page's footer) sends what the maintainer needs to look into a problem to OmniPad's diagnostics API (`omnipad-diagnostics` on Cloudflare Workers, its `CONTRACT.md`), with `"app": "ps5dm"` (maintainer, 10 Dec). People still wrote about a bug fixed in 1.1.0, and nothing said which version they ran.
+Downloads, the history and "My games" are shown by their cover (maintainer, 30 Dec). `cover.c` reads a package that is still in the TorBox account: the header, the entry table and `icon0.png`, with range requests to the link TorBox gives, a few hundred KB in all. It runs in its own thread, one cover at a time, because the page's server answers one request at a time.
 
-- The page sends it directly from the browser with `fetch`, to `https://omnipad-diagnostics.omnipad-diagnostics.workers.dev/v1/reports`. The payload sends nothing.
-- The button opens a dialog that says what goes, with an optional message. Nothing leaves until the user presses Send in it.
-- A report holds the end of the log (up to 200 KB, read in `/api/log` pages), a diagnostics text the page builds, the version, build, firmware and the message. The text has the downloads (host and path, never the query), the file job, the TorBox list, the settings (whether a TorBox key is saved, never the key), the last finished downloads and the browser's user agent.
-- A body too big is sent again with half the log. The answer's 4-character code is shown to copy. 429 and 503 say to try later; when the request fails, the page says to send it from a phone on the same network, or to copy the diagnostics into an issue.
+- A picture is kept in `covers/` of the state folder for 30 days.
+- Archives (`.rar`, `.zip`, `.7z`) have no picture until they are extracted: the page draws a plain cover with the name. Pictures are never looked for on another site.
+- A cover is asked for only when it comes on screen.
+
+### My games
+
+The TorBox account as a shelf of covers (`/api/torbox/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
 
 ### PKGs
 
@@ -230,8 +233,6 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `GET /` | The page |
 | `GET /ping` | `ps5dm-ok`, with `Access-Control-Allow-Origin: *` |
 | `GET /ping.gif` | A 1×1 GIF, for the start page's image check |
-| `GET /art/<theme>.jpg?b=<build>`, `GET /art/cartucho.png?b=<build>` | One theme's art, from `web/art/`, sent with `max-age` of a year: the build in the address makes a new build fetch it again. Each ask is logged. As data URIs in the page's CSS they never showed on the PS5 (18 Dec) |
-| `GET /art/jersey10.ttf` | The lettering of the Pixel Quest theme, with the same `max-age`. |
 | `GET /start`, `GET /ps5dm.appcache` | The tile's start page and its AppCache manifest, sent without `no-store` |
 | `GET /api/state` | Version, build, firmware, console language, uptime, downloads (id, name, folder, size, done, speed, connections, state, error), settings (with `torbox`: whether a key is saved), running file job, `catch`: null or `{state, download, left, error, host, files}`, and `torbox`: the magnet links waiting (`id`, `name`, `state` `adding`, `waiting`, `choose` or `failed`, `progress`, `size`, `error`, and `files` while it asks) |
 | `POST /api/downloads` | `{url, dir, name?, connections?, insecure?, cookie?, auth?, referer?, agent?}` (`insecure` defaults to true). Returns the new id. `400` when the URL is not http/https or the folder is outside the roots. |
@@ -270,7 +271,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `POST /api/fs/extract` | `{path, to, password?, subfolder?, delete?}` (`subfolder` defaults to true). Starts a job; `path` may be any part. The job's `code` says why it failed: `need_password`, `wrong_password`, `missing` (a part), `space`, `damaged`, `unsupported`, `unsafe`, `busy`, `write`, `exists` (without `subfolder`: a name is taken, and `error` is that name). |
 | `POST /api/fs/job/cancel` | Cancel the running job |
 | `POST /api/settings` | `{limit}` in bytes a second, 0 for none. `/api/state` has it in `settings`. |
-| `POST /api/support` | `{action}`: `closed` (the user closed the support balloon) or `opened` (the user opened the ways to support from it). `/api/state` has `support`: true while the balloon is due. |
+| `GET /api/torbox/cover?key=<kind>-<item>-<file>` | The picture inside a package of the TorBox account: `200` with the PNG, `202` while it is read, `404` when it has none. `/api/state` gives the key of a TorBox download in `cover`. |
 | `POST /api/update` | Download the newer release now and start it. `400` with `error` `busy` while the console works, or when there is none. `/api/state` has `update`: `current`, `latest`, `available`, `state` (`idle`, `checking`, `downloading`, `launching`, `manual`, `error`), `error`, `loaded`, `total` |
 | `POST /api/favorites` | `{path, on}`. `/api/state` lists them in `settings`. |
 | `GET /api/log[?since=N]` | Up to 32 KB of the log: the end, or from `since` on. `X-Log-Offset` says where the next read starts. |
@@ -280,7 +281,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 
 Notifications: started (with the address), the PIN (not logged), stopped (not when a newer copy replaces it: that "stopped" came after the new copy's "started", PS5 10 Dec), updating, update downloaded but not started, download started (also on resume), download finished, download failed, extraction finished, extraction failed (not when it only needs the password), package installed, package not installed, link found on an open page.
 
-The console draws its notifications and closes them by itself. On the page, the card of a file job and the card of a link search get a close button once they end; a closed card comes back only with the next job or search. A file job that worked goes by itself after 8 s; one that failed stays until it is closed, so its reason is not missed. The update and support balloons have their own close button.
+The console draws its notifications and closes them by itself. On the page, the card of a file job and the card of a link search get a close button once they end; a closed card comes back only with the next job or search. A file job that worked goes by itself after 8 s; one that failed stays until it is closed, so its reason is not missed. The update balloon has its own close button.
 
 The page shows a QR code of `http://<PS5_IP>:8130` (`address` in `/api/state`) on screens wider than a phone, so the user can open it on the phone and paste links there. On the TV the code also has the PIN, after `#`, which browsers do not send: scanning it pairs the phone, and the page takes it out of the address. On the TV (the page at `127.0.0.1`, or a PlayStation browser) the code and the address are the main thing, and the link box is behind "Type with the controller": people typed links by hand (maintainer, 3 Dec). `phone` in `/api/state` is true while a phone has the page open, and the TV says so. Every open page asks `/api/state` each second, visible or not, so the PS5 and the phone show the same progress.
 
@@ -313,6 +314,7 @@ GitHub releases on `jpemendonca/PS5-Download-Manager`. Asset: `PS5-Download-Mana
 
 ## Decisions
 
+- **2026-12-30: one light look built on covers, and nothing of the original project's channels** (maintainer). The themes, the Telegram community, the donations and the report sent to the original maintainer are gone from the page; the credits and the licence stay. The Help tab still copies a report. The page has four places: Download, My games, Files and Settings.
 - **2026-12-30: account keys only over a checked connection, and a PIN for phones and PCs.** The debrid APIs went on without checking the certificate after one failure, so anyone between the console and the internet could read the keys; and anyone on the home network could use the page, with the user's accounts and files. OpenSSL was already in the ELF, so checking costs no new dependency.
 
 - **2026-12-20: files on exFAT and FAT32 are written in order** (maintainer, after issue 7). Downloads to a USB drive crawled and could not be paused or cancelled, and the space was taken by the `.part` file. Writing the parts where they go made the drive fill the file with zeros first. Connections now fetch 4 MiB chunks in order and wait to write them; the internal drive keeps the segments. This costs up to 4 MiB of memory per connection on those drives, against 1 MiB elsewhere.

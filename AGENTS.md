@@ -67,13 +67,13 @@ The gate never runs on a PS5. It does not prove that a download is fast on the c
 - **The file manager only works inside the allowed roots** listed in `docs/SPECS.md`. Every path is resolved and checked before any operation. System folders are never written to or deleted.
 - **Nothing is deleted without the user confirming it on the page.** There is no recycle bin on the PS5.
 - Never inject into or patch system processes, and never read one's memory outside "Link of an open page". Never stop or kill another app's process: the payload replaces only its own running copy, found by its pid file.
-- Never send anything to a host the user did not paste. Four exceptions: links found on a page that a link of the user opened on the PS5, as `docs/SPECS.md` says in "Link of an open page"; `api.torbox.app` with the file links it gives, only after the user saved a TorBox key on the page, as `docs/SPECS.md` says in "TorBox"; the report the user sends from the page to the maintainer's diagnostics API, only when they confirm it, as `docs/SPECS.md` says in "Reports"; and the payload's own updates from this repository's latest GitHub release, as `docs/SPECS.md` says in "Updates". No telemetry.
+- Never send anything to a host the user did not paste. Three exceptions: links found on a page that a link of the user opened on the PS5, as `docs/SPECS.md` says in "Link of an open page"; `api.torbox.app` with the file links it gives, only after the user saved a TorBox key on the page, as `docs/SPECS.md` says in "TorBox"; and the payload's own updates from this repository's latest GitHub release, as `docs/SPECS.md` says in "Updates". No telemetry.
 - No warnings in the payload build. Fix the code, don't suppress the warning.
 - Never bypass the gate, and never commit with it red.
 - No new dependency or vendored code without the maintainer asking for it. Vendored code keeps its licence and is listed in `docs/THIRD_PARTY.md`.
 - Nothing goes in without a caller. A function or route that production code never calls is not done. A test does not count as a caller.
 - Never add `Co-Authored-By` or any other AI authorship line to commits, PRs or releases.
-- Never alter `assets/launcher/icon0.png` or the header `.logo` icon when generating new GitHub banners or promotional images, unless the maintainer explicitly asks to change the app icon.
+- Never alter `assets/launcher/icon0.png` when generating new GitHub banners or promotional images, unless the maintainer explicitly asks to change the app icon.
 - Do not change files you were not asked to change. If a change outside the scope looks necessary, say so first.
 
 ## Code style
@@ -87,7 +87,7 @@ Only rules you can check by reading a diff.
 - Comments only when the why is not obvious. When the console forced a decision, say what was seen and when: `/* ... (PS5, 3 Dec) */`.
 - Logging: `log_line("<module>: ...")`. Log what happened and the values that explain it. Never log full URLs with query strings: they often carry tokens. Log the host and path only.
 - Errors: functions return `0`/`1` (or `-1`/`0`) and log the cause where it happened. A failed download or file job ends in an error state the page shows, never silently.
-- Dashboard (`web/index.html`): one self-contained file, no external requests, no build step. Every visible string in each language of `I18N` (`tools/check_i18n.py` checks them against `I18N.en`). Works in light and dark theme, at phone width, and on the PS5 browser.
+- Dashboard (`web/index.html`): one self-contained file, no external requests, no build step. Every visible string in each language of `I18N` (`tools/check_i18n.py` checks them against `I18N.en`). Works at phone width and on the PS5 browser.
 - Tests: plain C, a `main` that prints `<name>: N checks, M failures` and returns non-zero on failure, added to the `host-test` target. Name `test_<function>_<scenario>_<behaviour>`, with `/* arrange */`, `/* act */`, `/* assert */` comments.
 - Git: Conventional Commits in English (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), one logical change per commit.
 

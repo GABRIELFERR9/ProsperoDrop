@@ -8,7 +8,6 @@
   <img src="https://img.shields.io/badge/Easy_Setup-Base_%E2%86%92_Update_%E2%86%92_DLC-38bdf8?style=flat-square" alt="Easy Setup">
   <img src="https://img.shields.io/badge/Direct_Stream-1%C3%97_Space-38bdf8?style=flat-square" alt="1x Direct Streaming">
   <img src="https://img.shields.io/badge/Languages-7-38bdf8?style=flat-square" alt="7 Languages">
-  <a href="https://t.me/ProsperoDrop"><img src="https://img.shields.io/badge/Telegram-Community-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Community"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-34d399?style=flat-square" alt="GPL-3.0-or-later"></a>
 </p>
 
@@ -18,12 +17,9 @@
 
 <p align="center">
   <a href="https://github.com/GABRIELFERR9/ProsperoDrop/releases/latest"><strong>Download Latest Release (<code>QuestDrop-v2.2.6.elf</code>)</strong></a> ·
-  <a href="https://t.me/ProsperoDrop"><strong>Telegram Community</strong></a> ·
   <a href="#whats-new-in-v226">What's New in v2.2.6</a> ·
-  <a href="#telegram-community--automated-support-pd-xxxx">Telegram &amp; Support Bot</a> ·
   <a href="#changes-from-upstream-v211-to-questdrop-v226">Full Changelog vs v2.1.1</a> ·
-  <a href="#step-by-step-installation--setup">Installation Guide</a> ·
-  <a href="#support">Support</a>
+  <a href="#step-by-step-installation--setup">Installation Guide</a>
 </p>
 
 > **GPL-3.0 Fork Notice:** QuestDrop is a modified fork of [ProsperoDrop PS5](https://github.com/G8Faelz/ProsperoDrop) (`v2.2.6`) by **G8Faelz**, itself a modified fork of [PS5 Download Manager](https://github.com/jpemendonca/PS5-Download-Manager) (`v2.1.1`) by **jpemendonca**. All are under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)). QuestDrop adds verified certificates for the debrid accounts, a PIN for phones and PCs, the Pixel Quest theme and fixes to resumed downloads (2026). It is not made or supported by the authors of those projects. **The console tests and live-tested firmwares listed below were made with ProsperoDrop PS5; QuestDrop itself has not been validated on a PS5 yet.**
@@ -49,30 +45,6 @@ Compiled with updated [`ps5-payload-sdk`](https://github.com/ps5-payload-dev/sdk
 
 ---
 
-## Telegram Community & Automated Support (`PD-XXXX`)
-
-These are the channels of the original project. Join the official **ProsperoDrop PS5** Telegram community at **[t.me/ProsperoDrop](https://t.me/ProsperoDrop)** for release announcements, setup help, firmware reports, and instant automated ticket tracking in **English, Portuguese, and Spanish**.
-
-### Community Topics
-- **`📢 Novidades / Releases`** — Official releases, changelogs, and direct `.elf` download links.
-- **`🇺🇸 English`** · **`🇧🇷 Português`** · **`🇪🇸 Español`** — Language-specific support and chat topics, all monitored by **`@ProsperoDropBot`**.
-
-### How to Report an Issue & Track Your Ticket (`PD-XXXX`)
-Nothing is ever sent automatically — diagnostics are **100% voluntary** and **passwords, tokens, and API keys are stripped automatically** before sending:
-
-1. **Open the report dialog:** click **Diagnostics / Report** in the QuestDrop footer (from your phone, PC, or PS5 TV browser).
-2. **Describe what happened (optional):** add a short note about the link, game, or error you hit and confirm **Send to Support**.
-3. **Save your ticket ID (`PD-XXXX`):** QuestDrop immediately displays your unique tracking code (for example, **`PD-4821`**).
-4. **Track your report in Telegram:** open **[t.me/ProsperoDrop](https://t.me/ProsperoDrop)**, enter your language topic (`🇺🇸 English`, `🇧🇷 Português`, or `🇪🇸 Español`), and simply type your code — e.g. **`PD-4821`** (or **`/status PD-4821`**).
-5. **Instant automated reply:** **`@ProsperoDropBot`** checks the live Cloudflare ticket database and replies right in your language with:
-   - Whether your report is **Open / Under Investigation** or **Fixed** (and which release version includes the fix),
-   - Any developer notes or workarounds attached to your ticket, and
-   - A direct download link when a fix is live.
-
-> **Bot commands available in any topic:** type `PD-XXXX` or `/status PD-XXXX` to check a ticket · `/ajuda` / `/help` / `/ayuda` to see the quick guide · `/versao` / `/version` to get the latest release download link.
-
----
-
 ## Changes from Upstream (`v2.1.1`) to QuestDrop (`v2.2.6`)
 
 | Area | Upstream `v2.1.1` | QuestDrop `v2.2.6` |
@@ -84,9 +56,9 @@ Nothing is ever sent automatically — diagnostics are **100% voluntary** and **
 | **Native BitTorrent** | Not available | **Built-in `libtorrent-rasterbar 2.1.3` + OpenSSL 3.5.10** — download magnets & `.torrent` files directly on PS5 with **no Debrid required**, UPnP/NAT-PMP (`28135`), **live Mbps speed limit**, **real-time 60s speed graph**, auto-stop seeding & hands-free PKG auto-install/auto-delete |
 | **Safe Archive Extraction** | Basic libarchive | **Pinned archive format detection (`arc_format`)**, **`< 90%` completeness safety guard** (prevents silent data loss on truncated/multi-part archives), and **auto-delete archives OFF by default** |
 | **Cloud Libraries ("My Files")** | Not available | Browse **TorBox, Real-Debrid & AllDebrid Libraries**, search, 1-click install, **inline-confirmed delete** (with persistent AllDebrid hidden filter), and **Real-Debrid duplicate collapsing (`×N`)** |
-| **TV Mode & DualSense** | Basic browser view | **Dedicated PS5 TV Mode** with **DualSense bottom shortcut dock** (`×` Select, `○` Back, `△` Settings, `□` Theme, `L1/R1` Tabs), **Gamepad API spatial navigation**, theme-colored focus ring, **Telegram Community QR card**, and enlarged IP access badge |
-| **Diagnostics & Telegram Support** | Basic local log | **One-click sanitized report to Telegram Support** returning a trackable **`PD-XXXX`** ticket ID, **`@ProsperoDropBot`** automated status lookup in EN/PT/ES, **GitHub Diagnostics** (`< 65,536` chars), **Stable + opt-in Beta update channel**, and SHA-256 verification |
-| **Identity & Themes** | PS5 Download Manager (`:8130`) | **QuestDrop** (`:8145`, `/data/questdrop`, tile `QDRP00001`), glowing hexagon app icon, **8 themes** (`Pixel Quest`, whose robot walks as the bytes arrive, `Prospero`, `Vice VI`, `Astro Sky`, `Yotei Blade`, `GT Apex`, `Neon Web`, `Last Outbreak`), squared modern UI, and default `/data/homebrew` folder |
+| **TV Mode & DualSense** | Basic browser view | **Dedicated PS5 TV Mode** with **DualSense bottom shortcut dock** (`×` Select, `○` Back, `△` Settings, `L1/R1` Tabs), **Gamepad API spatial navigation**, and **My games**: the TorBox account as a shelf of covers, downloaded with the controller alone |
+| **Diagnostics** | Basic local log | **A sanitized report to copy** from the Help tab (nothing is sent anywhere), **Stable + opt-in Beta update channel**, and SHA-256 verification |
+| **Identity & Look** | PS5 Download Manager (`:8130`) | **QuestDrop** (`:8145`, `/data/questdrop`, tile `QDRP00001`), a light page built around game covers with four places (Download, My games, Files, Settings), and default `/data/homebrew` folder |
 
 ---
 
@@ -144,13 +116,11 @@ Starting with **`v2.2.3`**, you can control both automatic checks and Beta parti
 
 ## What's new in `v2.2.6`
 
-- **Official Telegram Community & Automated Support Bot (`@ProsperoDropBot`):** one-click sanitized diagnostics now return a trackable **`PD-XXXX`** ticket ID directly inside QuestDrop. Type `PD-XXXX` in any language topic on **[t.me/ProsperoDrop](https://t.me/ProsperoDrop)** (`🇺🇸 English`, `🇧🇷 Português`, `🇪🇸 Español`) to get live ticket status, fix notes, and release links automatically.
 - **Safe Multi-Part Archive Extraction (PR #2 Fix + Completeness Guard):** pins the detected libarchive format via `arc_format(a)` instead of enabling all readers, adds a **`< 90%` extraction completeness safety guard** before deleting source archives, and sets **auto-delete archives after extraction to OFF by default** so archives are never lost on interrupted or multi-part runs.
 - **Universal 15s Debrid Stall Recovery:** Real-Debrid and AllDebrid streams now detect stalled sockets after `15 s`, reset stale Keep-Alive sessions (`sess_gen`), re-resolve fresh upstream CDN links (`resolve_upstream()`), proactively refresh links every 20 minutes, and use a safer `8 → 16` auto worker cap.
 - **Live Mbps Speed Limit Across All Engines:** adjust speed limits in real time on **Direct Streaming (`1×`)**, **Disk Downloads (`2×`)**, **Easy Setup**, and **Native BitTorrent**, with a fixed amber **Speed Limit Active** alert banner and 1-click remove button so a forgotten cap never looks like a slow server.
-- **Real-Time 60-Second Dual-Line Speed Graph:** smooth HiDPI Canvas chart showing live **Download** (theme color), **Write** (emerald green), and **Peak Mbps** across Direct Streaming, Disk Downloads, and Native BitTorrent.
-- **7 Exclusive Custom PS5 Themes & Visual Overhaul:** brand-new glowing hexagon app icon (`assets/launcher/icon0.png` & header `.logo`), 7 exclusive themes (**Prospero**, **Vice VI**, **Astro Sky**, **Yotei Blade**, **GT Apex**, **Neon Web**, **Last Outbreak**) with per-theme progress bar effects (preserved even when paused), unified modern squared corners (`7–10px`), theme-colored Technical Details & modal highlights, and standardized bordered error boxes.
-- **PS5 TV Mode Upgrade & DualSense Navigation:** fixed bottom DualSense shortcut dock (`×`, `○`, `△`, `□`, `L1/R1`) with full Gamepad API spatial navigation, compact top-right **Telegram Community QR card**, enlarged standalone IP access badge, opaque Support popup with dual LivePix + Ko-fi QR codes (`25s` countdown), and no more forced tab jump to *Install PKG* during automatic installs.
+- **Real-Time 60-Second Dual-Line Speed Graph:** smooth HiDPI Canvas chart showing live **Download**, **Write** (emerald green), and **Peak Mbps** across Direct Streaming, Disk Downloads, and Native BitTorrent.
+- **PS5 TV Mode Upgrade & DualSense Navigation:** fixed bottom DualSense shortcut dock (`×`, `○`, `△`, `L1/R1`) with full Gamepad API spatial navigation, and no more forced tab jump to *Install PKG* during automatic installs.
 - **Hoster Password Prompt & Mobile Polish:** optional password prompt when pasting hoster links that commonly require passwords, 3-Debrid promo card (`TorBox · Real-Debrid · AllDebrid`), and smooth mobile nav swipe-peek hint.
 
 ## What's new in `v2.2.5`
@@ -221,7 +191,8 @@ Tested and validated live on **PS5 Firmware `14.42`** using **TorBox** and **Rea
 - **PKGs:** scans `/data` and external drives, shows game icons and installation order (base game → update → DLC), checks console free space, installs via `sceAppInstUtilInstallByPackage`, and optionally auto-deletes the `.pkg` after confirmation.
 - **File Manager:** browse, create folders, rename, copy, move, and delete inside `/data`, `/mnt/usb0`–`/mnt/usb7`, `/mnt/ext0`, and `/mnt/ext1`. Manual deletes always ask first.
 - **7 Languages:** English, Portuguese, Spanish, French, German, Russian, and Japanese (follows console language with a manual selector).
-- **Themes:** **Pixel Quest** (default, a platform level whose robot walks as the download advances), **Prospero**, **Vice VI**, **Astro Sky**, **Yotei Blade**, **GT Apex**, **Neon Web**, and **Last Outbreak**.
+- **Covers:** a `.pkg` shows the picture it carries, also while it is still in the TorBox account; a name with a Title ID shows the installed game's picture; anything else (archives) gets a plain cover with its name. No picture comes from another site.
+- **My games:** the files of the TorBox account as covers, on the phone and on the TV. Pick one with the controller and it downloads to the PS5, no phone needed.
 
 ---
 
@@ -231,22 +202,10 @@ Tested and validated live on **PS5 Firmware `14.42`** using **TorBox** and **Rea
 - **Can't open the page on your phone or PC?** Make sure the address starts with **`http://`** (not `https://`), verify the port is **`:8145`**, keep both devices on the same network/subnet (disable **Guest Wi-Fi / AP isolation**), turn off any **VPN**, and allow **Local Network** permission on iOS browsers.
 - **Account keys:** requests to TorBox, Real-Debrid and AllDebrid always check the site's certificate and stop if it is not valid. If they fail with a certificate message, check the PS5's date and time.
 - **Self-update:** checks `https://api.github.com/repos/GABRIELFERR9/ProsperoDrop/releases/latest` (or `/releases?per_page=10` when **Download beta / test versions** is enabled) at startup and every 6 hours, matches `QuestDrop*.elf`, verifies SHA-256 against the GitHub release digest, saves to `/data/questdrop/update/QuestDrop.elf`, and hands over via `elfldr` (port `9021`).
-- **Diagnostics & Support Reports:** clicking **Diagnostics** in the footer lets you either copy scrubbed diagnostics locally or voluntarily send a sanitized report to **[t.me/ProsperoDrop](https://t.me/ProsperoDrop)** support and receive a trackable **`PD-XXXX`** ticket ID. Nothing is ever sent automatically — passwords, query strings, tokens, and API keys are stripped before sending.
+- **Diagnostics:** the Help tab copies a report with passwords, query strings, tokens and API keys stripped. QuestDrop sends it nowhere.
 - **Log file:** stored at `/data/questdrop/questdrop.txt` and viewable under the Help tab.
 
 ---
-
-## Support
-
-QuestDrop is built on ProsperoDrop PS5. To support its author, **G8Faelz**:
-
-- **Pix (Brazil):** [livepix.gg/g8faelz](https://livepix.gg/g8faelz)
-- **International (Card / PayPal):** [ko-fi.com/g8faelz](https://ko-fi.com/g8faelz)
-
-Please also consider supporting the original creator of *PS5 Download Manager*, **jpemendonca**.
-
----
-
 ## Building
 
 Fetch the extraction libraries once with `bash tools/get-deps.sh`. In Linux/WSL with [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) in `/opt/ps5-payload-sdk`:
