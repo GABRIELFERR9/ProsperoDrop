@@ -43,6 +43,8 @@ static struct {
     int http_reqs;       /* HTTP requests served */
     long long sent;      /* body bytes sent in total */
     int leaked, right;   /* requests to the other host with the login, and as they should be */
+    int stall_left;      /* file responses still to go silent after 16 KB, until the client leaves */
+    int redirects;       /* requests to /redirect */
     int loops;           /* requests to /loop-a and /loop-b, which redirect to each other */
 } S = { .lock = PTHREAD_MUTEX_INITIALIZER, .ranges = 1 };
 
@@ -141,6 +143,9 @@ static void *serve_one(void *arg)
             send_all(fd, hdr, (size_t)n);
             keep = 0;
         } else if (!strncmp(path, "/redirect", 9)) {
+            pthread_mutex_lock(&S.lock);
+            S.redirects++;
+            pthread_mutex_unlock(&S.lock);
             int n = snprintf(hdr, sizeof(hdr), "HTTP/1.1 302 Found\r\nLocation: /files/game.bin?sig=abc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             send_all(fd, hdr, (size_t)n);
             keep = 0;
@@ -184,10 +189,21 @@ static void *serve_one(void *arg)
             }
             char buf[4096];
             long long sent = 0;
-            int send_ok = 1;
+            int send_ok = 1, stall = 0;
+            pthread_mutex_lock(&S.lock);
+            if (S.stall_left > 0 && end > 0) {
+                S.stall_left--;
+                stall = 1;
+            }
+            pthread_mutex_unlock(&S.lock);
             for (long long i = start; i <= end;) {
                 size_t k = 0;
                 while (k < sizeof(buf) && i <= end) buf[k++] = (char)byte_at(i++, seed);
+                if (stall && sent >= 16384) {
+                    recv(fd, req, 1, 0);
+                    send_ok = 0;
+                    break;
+                }
                 if (cut >= 0 && sent + (long long)k > cut) { send_ok = 0; break; }
                 ssize_t w = send(fd, buf, k, MSG_NOSIGNAL);
                 if (w <= 0) { send_ok = 0; break; }
@@ -1054,6 +1070,89 @@ static void test_dl_auto_pause_restart_resume_keeps_mode(void)
     remove_file("game.bin");
 }
 
+/* A download whose first responses go silent. Returns how long it took, in ms. */
+static long long run_stalled(const char *path, int stalls, int in_order, view_t *v, int *id)
+{
+    if (in_order) {
+        setenv("PS5DM_IN_ORDER", "1", 1);
+        setenv("PS5DM_CHUNK", "65536", 1);
+    }
+    setenv("PS5DM_AUTO_MS", "200", 1);
+    server(1, 0, 0, 0);
+    pthread_mutex_lock(&S.lock);
+    S.stall_left = stalls;
+    S.redirects = 0;
+    pthread_mutex_unlock(&S.lock);
+    long long t0 = now_ms();
+    *id = add(path, DL_CONNS_AUTO);
+    *v = wait_for(*id, 0);
+    long long took = now_ms() - t0;
+    unsetenv("PS5DM_AUTO_MS");
+    unsetenv("PS5DM_CHUNK");
+    unsetenv("PS5DM_IN_ORDER");
+    pthread_mutex_lock(&S.lock);
+    S.stall_left = 0;
+    pthread_mutex_unlock(&S.lock);
+    return took;
+}
+
+static void test_dl_auto_silent_connections_are_opened_again(void)
+{
+    for (int in_order = 0; in_order < 2; in_order++) {
+        /* arrange, act */
+        view_t v;
+        int id;
+        long long took = run_stalled("/files/game.bin", 8, in_order, &v, &id);
+        /* assert */
+        check(!strcmp(v.state, "done") && file_matches("game.bin", 0), "auto silent: done and bytes match");
+        check(took < 15000, "auto silent: goes on by itself, without waiting for the connections to time out");
+        dl_remove(id);
+        remove_file("game.bin");
+    }
+}
+
+static void test_dl_auto_silent_for_long_asks_for_the_link_again(void)
+{
+    /* arrange, act: 8 go silent, then 8, then 4: only the third try gets past them */
+    view_t v;
+    int id;
+    long long took = run_stalled("/redirect", 20, 0, &v, &id);
+    pthread_mutex_lock(&S.lock);
+    int redirects = S.redirects;
+    pthread_mutex_unlock(&S.lock);
+    /* assert */
+    check(!strcmp(v.state, "done") && file_matches("game.bin", 0), "auto silent link: done and bytes match");
+    check(redirects >= 2 && took < 20000, "auto silent link: the link was asked for again");
+    dl_remove(id);
+    remove_file("game.bin");
+}
+
+static void test_dl_auto_server_limit_lifted_grows_again(void)
+{
+    /* arrange: the server takes 2 at once, and any number half a second later */
+    setenv("PS5DM_IN_ORDER", "1", 1);
+    setenv("PS5DM_CHUNK", "65536", 1);
+    setenv("PS5DM_AUTO_MS", "100", 1);
+    server(1, 2, 0, 7000);
+    int id = add("/files/game.bin", DL_CONNS_AUTO);
+    wait_state(id, "running");
+    sleep_ms(500);
+    view_t held = view(id);
+    pthread_mutex_lock(&S.lock);
+    S.max_conns = 0;
+    pthread_mutex_unlock(&S.lock);
+    /* act */
+    view_t v = wait_for(id, 0);
+    unsetenv("PS5DM_AUTO_MS");
+    unsetenv("PS5DM_CHUNK");
+    unsetenv("PS5DM_IN_ORDER");
+    /* assert */
+    check(!strcmp(v.state, "done") && file_matches("game.bin", 0), "auto limit lifted: done and bytes match");
+    check(held.accepted <= 2 && v.accepted > 2, "auto limit lifted: more connections than the old limit");
+    dl_remove(id);
+    remove_file("game.bin");
+}
+
 static void test_dl_auto_torbox_url_starts_at_eight_and_caps_at_sixteen(void)
 {
     /* arrange: pause scheduler before adding so no external request is ever made */
@@ -1149,6 +1248,9 @@ int main(void)
     test_dl_auto_server_limit_scales_down_and_caps();
     test_dl_auto_manual_option_stays_fixed();
     test_dl_auto_pause_restart_resume_keeps_mode();
+    test_dl_auto_silent_connections_are_opened_again();
+    test_dl_auto_silent_for_long_asks_for_the_link_again();
+    test_dl_auto_server_limit_lifted_grows_again();
     test_dl_auto_torbox_url_starts_at_eight_and_caps_at_sixteen();
     test_dl_in_order_keep_alive_reuses_sockets();
     test_dl_in_order_head_hedge_rescues_slow_chunk();

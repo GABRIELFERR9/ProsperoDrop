@@ -60,6 +60,12 @@
 #define AUTO_STEADY_DROP  80                /* < 80% of best in steady state triggers strike */
 #define AUTO_DROP_STRIKES 2                 /* consecutive steady drop windows before reducing */
 #define AUTO_FAST_MS      1000              /* fast reaction window for refused connections */
+#define AUTO_STALL_MS     15000             /* nothing received for this long: the connections are opened again */
+#define AUTO_STALL_CLEAR  (32LL * 1024 * 1024) /* received after a stall for it to count as over */
+#define AUTO_SLOW_PCT     25                /* < 25% of best: the connections are opened again and measured anew */
+#define AUTO_REFILL_MS    10000             /* connections that gave up are replaced after this */
+#define AUTO_FORGIVE_MS   300000            /* 5 min without a refusal raise the server's limit one step */
+#define AUTO_IDLE_ROUNDS  6                 /* rounds without progress before failing, when stalls ended them */
 #define MAX_REFRESH       3                 /* new links asked for in a run without progress */
 #define OPTS_MSG          "the cookie and the other headers must be one line each"
 
@@ -116,6 +122,9 @@ typedef struct {
     long long win_writes, win_write_ms, win_wait_ms, win_idle_ms;
     long long win_refused, win_errs, last_refused;
     int eval_ms, settle_ms, cooldown_ms, cooldown_max_ms;
+    int stall_ms, refill_ms, forgive_ms;
+    int max_cap, stalls, slow;
+    long long seen_recv, seen_at, stall_recv, short_since, refused_at;
 } auto_t;
 
 struct dl {
@@ -1708,6 +1717,10 @@ static void auto_init(auto_t *a, dl_t *d, long long now)
     a->settle_ms = AUTO_SETTLE_MS;
     a->cooldown_ms = AUTO_COOLDOWN_MS;
     a->cooldown_max_ms = AUTO_COOLDOWN_MAX_MS;
+    a->stall_ms = AUTO_STALL_MS;
+    a->refill_ms = AUTO_REFILL_MS;
+    a->forgive_ms = AUTO_FORGIVE_MS;
+    a->max_cap = a->cap;
 #ifndef __PROSPERO__
     if (getenv("PS5DM_AUTO_MS")) {
         int v = atoi(getenv("PS5DM_AUTO_MS"));
@@ -1716,12 +1729,17 @@ static void auto_init(auto_t *a, dl_t *d, long long now)
             a->settle_ms = v / 4;
             a->cooldown_ms = v * 4;
             a->cooldown_max_ms = v * 16;
+            a->stall_ms = v * 4;
+            a->refill_ms = v * 2;
+            a->forgive_ms = v * 40;
         }
     }
 #endif
     a->settling = 1;
     a->changed_at = now;
+    a->seen_at = now;
     pthread_mutex_lock(&g_lock);
+    a->seen_recv = d->recv;
     d->conns = a->target;
     d->target_conns = a->target;
     d->auto_cap = a->cap;
@@ -1740,13 +1758,81 @@ static int auto_can_probe(const dl_t *d, int next)
     return left >= need;
 }
 
+static void abort_conns_locked(dl_t *d)
+{
+    for (int i = 0; i < DL_MAX_CONNS; i++)
+        if (d->w[i].conn) http_abort(d->w[i].conn);
+}
+
+/* What the measures of auto_tick cannot see, because nothing arrives or a connection is gone. Without this the
+ * user had to change the number by hand for a stuck download to go on (PS5 14.42, 30 Dec). Returns how many
+ * connections there must be now, 0 to leave them, or -1 when the file's link must be asked for again. */
+static int auto_watch(auto_t *a, dl_t *d, int alive, long long now)
+{
+    if (!a->enabled || d->stop) return 0;
+    pthread_mutex_lock(&g_lock);
+    long long recv = d->recv;
+    int on_drive = d->window && !d->idle_since;  /* the drive has blocks to write: not the network's fault */
+    if (recv != a->seen_recv || on_drive) {
+        a->seen_recv = recv;
+        a->seen_at = now;
+        if (a->stalls && recv - a->stall_recv >= AUTO_STALL_CLEAR) a->stalls = 0;
+    }
+    int stalled = now - a->seen_at >= a->stall_ms, slow = a->slow, next = a->target;
+    a->slow = 0;
+    if (!stalled && !slow) {
+        int missing = alive < a->target && auto_can_probe(d, a->target);
+        pthread_mutex_unlock(&g_lock);
+        if (!missing) {
+            a->short_since = 0;
+        } else if (!a->short_since) {
+            a->short_since = now;
+        } else if (now - a->short_since >= a->refill_ms) {
+            a->short_since = 0;
+            log_line("dl %d: auto: %d of %d connections left, opening the others again", d->id, alive, a->target);
+            return a->target;
+        }
+        return 0;
+    }
+    if (stalled) {
+        a->stalls++;
+        a->stall_recv = recv;
+        /* The same number first, then another one, then another link */
+        if (a->stalls % 3 == 2) next = a->target > 2 ? auto_step_down(a->target) : AUTO_START_CONNS;
+        if (next > a->cap) next = a->cap;
+    }
+    abort_conns_locked(d);
+    d->conns = next;
+    g_dirty = 1;
+    pthread_mutex_unlock(&g_lock);
+    if (stalled) log_line("dl %d: auto: nothing received for %lld s (%d in a row), %s with %d connection(s)", d->id,
+                          (now - a->seen_at) / 1000, a->stalls, a->stalls % 3 ? "opening them again" : "asking for the link again", next);
+    else log_line("dl %d: auto: much slower than before, opening the %d connection(s) again", d->id, next);
+    a->target = next;
+    a->probing = 0;
+    a->best_speed = 0;
+    a->drop_strikes = 0;
+    a->cooldown_until = now;
+    a->settling = 1;
+    a->changed_at = a->seen_at = now;
+    a->short_since = 0;
+    return stalled && a->stalls % 3 == 0 ? -1 : next;
+}
+
 /* Evaluates b65 useful speed, write time, wait time, writer idle, refusals and server errors.
  * Returns the new target connection count when it should change, or 0 to stay. */
 static int auto_tick(auto_t *a, dl_t *d, int alive, long long now, const char **why_out)
 {
     if (!a->enabled || d->stop) return 0;
     pthread_mutex_lock(&g_lock);
-    if (d->auto_cap > 0 && d->auto_cap < a->cap) a->cap = d->auto_cap;
+    if (d->auto_cap > 0 && d->auto_cap < a->cap) a->cap = a->max_cap = d->auto_cap;  /* no memory for more */
+    /* A server that was busy for a moment must not hold the rest of the file back */
+    if (a->refused_at && now - a->refused_at >= a->forgive_ms) {
+        int up = auto_step_up(a->cap);
+        a->cap = up < a->max_cap ? up : a->max_cap;
+        a->refused_at = a->cap < a->max_cap ? now : 0;
+        d->auto_cap = a->cap;
+    }
     long long done = d->done, recv = d->recv;
     long long writes = d->writes, write_ms = d->write_ms, wait_ms = d->wait_ms;
     long long idle_ms = total_idle_locked(d, now);
@@ -1758,6 +1844,7 @@ static int auto_tick(auto_t *a, dl_t *d, int alive, long long now, const char **
     /* Fast reaction when asking for more connections than the server accepts (HTTP 403/429/503/509) */
     if (refused > a->last_refused && accepted > 0 && accepted < a->target && now - a->changed_at >= AUTO_FAST_MS) {
         a->last_refused = refused;
+        a->refused_at = now;
         int prev = a->target;
         int new_cap = auto_step_floor(accepted);
         if (new_cap < 1) new_cap = 1;
@@ -1845,6 +1932,7 @@ static int auto_tick(auto_t *a, dl_t *d, int alive, long long now, const char **
             if (rcap < a->cap) a->cap = rcap;
             next = prev > a->cap ? a->cap : auto_step_down(prev);
             if (next < a->cap) a->cap = next;
+            a->refused_at = now;
             why = "refused";
         } else {
             next = a->probing ? a->prev_conns : auto_step_down(prev);
@@ -1893,7 +1981,14 @@ static int auto_tick(auto_t *a, dl_t *d, int alive, long long now, const char **
             }
         } else if (!disk_busy && useful < a->best_speed * ((double)AUTO_STEADY_DROP / 100.0)) {
             a->drop_strikes++;
-            if (a->drop_strikes >= AUTO_DROP_STRIKES && prev > a->min_steady && alive >= prev) {
+            if (a->drop_strikes >= AUTO_DROP_STRIKES && useful < a->best_speed * ((double)AUTO_SLOW_PCT / 100.0)) {
+                a->slow = 1;
+            } else if (a->drop_strikes >= AUTO_DROP_STRIKES && prev <= a->min_steady) {
+                /* No fewer to go to: this is the speed now, and more connections are tried from it */
+                a->best_speed = 0;
+                a->drop_strikes = 0;
+                a->cooldown_until = now;
+            } else if (a->drop_strikes >= AUTO_DROP_STRIKES && alive >= prev) {
                 next = auto_step_down(prev);
                 a->best_speed = 0;
                 a->drop_strikes = 0;
@@ -2139,7 +2234,7 @@ static void run(dl_t *d)
     auto_t ac;
     auto_init(&ac, d, last_save);
     long long samples_t[8], samples_b[8], samples_w[8];
-    int ns = 0, rounds_idle = 0, refreshed = 0, nworkers = ranges ? d->conns : 1;
+    int ns = 0, rounds_idle = 0, refreshed = 0, relink = 0, nworkers = ranges ? d->conns : 1;
     for (;;) {
         long long round_start_done = d->done;
         pthread_mutex_lock(&g_lock);
@@ -2162,11 +2257,12 @@ static void run(dl_t *d)
             for (int i = 0; i < DL_MAX_CONNS; i++)
                 if (d->w[i].joinable && !__atomic_load_n(&d->w[i].finished, __ATOMIC_ACQUIRE)) alive++;
             pthread_mutex_lock(&g_lock);
-            if (d->stop) {
+            if (relink)
+                for (int i = 0; i < DL_MAX_CONNS; i++) d->w[i].retire = 1;
+            if (d->stop || relink) {
                 pthread_cond_broadcast(&g_space);
                 pthread_cond_signal(&g_ready);
-                for (int i = 0; i < DL_MAX_CONNS; i++)
-                    if (d->w[i].conn) http_abort(d->w[i].conn);
+                abort_conns_locked(d);
             }
             if (ns == 8) {
                 memmove(samples_t, samples_t + 1, sizeof(samples_t[0]) * 7);
@@ -2193,7 +2289,7 @@ static void run(dl_t *d)
                 minute_write_ms = d->write_ms;
                 minute_idle_ms = idle_total;
             }
-            int req_c = d->req_conns;
+            int req_c = relink ? -1 : d->req_conns;
             if (req_c >= 0) d->req_conns = -1;
             pthread_mutex_unlock(&g_lock);
             if (req_c >= 0 && alive > 0 && !d->stop && d->ranges) {
@@ -2204,9 +2300,11 @@ static void run(dl_t *d)
                     scale_workers(d, req_c);
                     nworkers = req_c;
                 }
-            } else if (ac.enabled && alive > 0 && !d->stop) {
+            } else if (ac.enabled && alive > 0 && !d->stop && !relink) {
                 const char *why = NULL;
-                int next = auto_tick(&ac, d, alive, now, &why);
+                int next = auto_watch(&ac, d, alive, now);
+                if (next < 0) relink = 1;
+                else if (!next) next = auto_tick(&ac, d, alive, now, &why);
                 if (next > 0) {
                     scale_workers(d, next);
                     nworkers = next;
@@ -2249,19 +2347,22 @@ static void run(dl_t *d)
         pthread_mutex_unlock(&g_lock);
         if (complete || d->stop) break;
         rounds_idle = d->done > round_start_done ? 0 : rounds_idle + 1;
+        if (!rounds_idle) refreshed = 0;
         /* A link the site gives at each start lasts some hours (TorBox: 3): a new one is asked for */
-        if (rounds_idle && refreshed < MAX_REFRESH && strcmp(d->url, d->link) && refresh_link(d)) {
+        if ((rounds_idle || relink) && refreshed < MAX_REFRESH &&
+            (strcmp(d->url, d->link) || (relink && strcmp(d->url, d->final_url))) && refresh_link(d)) {
             refreshed++;
             rounds_idle = 0;
         }
-        if (rounds_idle >= MAX_ROUNDS) break;
+        if (rounds_idle >= (relink ? AUTO_IDLE_ROUNDS : MAX_ROUNDS)) break;
+        relink = 0;
         nworkers = ranges ? (accepted > 0 ? accepted : 1) : 1;
         if (ac.enabled && nworkers > ac.cap) nworkers = ac.cap;
         if (nworkers > d->conns) nworkers = d->conns;
         if (ac.enabled) {
             ac.target = nworkers;
             ac.settling = 1;
-            ac.changed_at = now_ms();
+            ac.changed_at = ac.seen_at = now_ms();
         }
         log_line("dl %d: round ended with work left (%s); again with %d connection(s)", d->id,
                  d->werr[0] ? d->werr : "no error", nworkers);
