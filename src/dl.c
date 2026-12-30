@@ -783,7 +783,8 @@ static int work_segment(worker_t *w, http_sess_t *sess, int si, char *buf, size_
         size_t fill = 0;
         int ended = 0, broken = 0, seg_done = 0, give_way = 0, superseded = 0, eof_ok = 0;
         while (!seg_done) {
-            if (d->stop) break;
+            /* What a stopped connection already holds is still written below: up to 4 MiB each */
+            if (d->stop && (d->window || !fill)) break;
             if (d->window) {
                 pthread_mutex_lock(&g_lock);
                 for (int bi = 0; bi < d->window->count; bi++) {
@@ -843,6 +844,11 @@ static int work_segment(worker_t *w, http_sess_t *sess, int si, char *buf, size_
                     d->wait_ms += ready - start;
                     d->write_ms += finished - ready;
                     d->writes++;
+                    /* Another connection may have split this segment while it was being written. What is past
+                     * the new end belongs to that one: counted here, the progress would not fit its segments
+                     * and the resume would be refused. */
+                    e = d->seg[si].end;
+                    if (e >= 0 && at + k - 1 > e) k = e - at + 1;
                     d->seg[si].pos = at + k;
                     d->done += k;
                     if (d->in_order && at + k > d->written) {

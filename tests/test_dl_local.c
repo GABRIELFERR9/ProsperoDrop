@@ -1034,7 +1034,9 @@ static void test_dl_auto_pause_restart_resume_keeps_mode(void)
     setenv("PS5DM_AUTO_MS", "300", 1);
     server(1, 0, 0, 4000);
     int id = add("/files/game.bin", DL_CONNS_AUTO);
-    wait_for(id, FILE_SIZE / 3);
+    /* paused with every connection still filling its first buffer: what they hold is kept */
+    wait_state(id, "running");
+    sleep_ms(800);
     dl_pause(id);
     wait_state(id, "paused");
     /* act */
