@@ -96,7 +96,7 @@ UPDATE = {"current": VERSION, "latest": "1.3.0", "available": True, "state": "id
           "loaded": 0, "total": -1}
 UPDATE_AT = 0
 TB_LIBRARY = [  # what is in the TorBox account; each listing moves it on
-    {"id": i + 1, "kind": k, "name": n, "state": "cached", "size": int(size * GB), "progress": p, "seeds": 0, "peers": 0, "ready": p >= 1,
+    {"id": i + 1, "kind": k, "name": n, "state": "cached", "size": int(size * GB), "progress": p, "seeds": 0, "peers": 0, "ready": p >= 1, "created": "2026-12-%02dT10:00:00Z" % (28 - i),
      "files": [{"id": j, "size": int(size * GB / len(fs)), "name": f} for j, f in enumerate(fs)]}
     for i, (k, n, size, p, fs) in enumerate([
         ("webdl", "Space.Runner.v1.02.PS5-DEMO.pkg", 21.4, 1, ["Space.Runner.v1.02.PS5-DEMO.pkg"]),
@@ -107,8 +107,10 @@ TB_LIBRARY = [  # what is in the TorBox account; each listing moves it on
         ("torrent", "The Very Long Title Of A Game About Trains v2.0", 9.9, 1, ["trains.7z"]),
         ("webdl", "store.pkg", 0.05, 1, ["store.pkg"]),
         ("webdl", "Space Runner DLC [PPSA00001].pkg", 0.5, 1, ["Space Runner DLC [PPSA00001].pkg"]),
+        ("webdl", "Space.Runner.Update.v1.04.pkg", 3.5, 1, ["Space.Runner.Update.v1.04.pkg"]),
         ("torrent", "Some.Series.S01E02.1080p", 2.1, 1, ["Some.Series.S01E02.1080p.mkv", "Some.Series.S01E02.srt"]),
         ("torrent", "Some.Series.S01E03", 2.1, 0.02, [])])]
+NIGHT = {"night": False, "waiting": 0, "installed": 0, "failed": 0}
 COVER_ASKED = {}  # a cover is ready the second time it is asked for
 TORBOX = []  # magnet links waiting for TorBox: adding, waiting (progress grows), then choose
 TORRENTS = []
@@ -284,7 +286,7 @@ class H(BaseHTTPRequestHandler):
                 if any(x in (self.headers.get("User-Agent") or "") for x in ("iPhone", "Android", "Mobile")):
                     PHONE = time.time()
                 return self.send(200, {"version": VERSION, "build": BUILD, "firmware": "9.60", "lang": "pt", "uptime": int(time.time() - START),
-                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "paired": len(PAIRED), "pin": PIN if self.on_tv() else "", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
+                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "paired": len(PAIRED), "pin": PIN if self.on_tv() else "", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "auto": NIGHT, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
             if u.path == "/api/log":
                 text = "\n".join(LOG) + "\n"
                 return self.send(200, text, "text/plain", {"X-Log-Offset": str(len(text))})
@@ -301,6 +303,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"extractions": EXTRACTIONS})
             if u.path == "/api/pkg/games":
                 return self.send(200, {"games": GAMES.get(q.get("dir", [""])[0], [])})
+            if u.path == "/api/torbox/cover" and q.get("saved"):
+                return self.send(404, "no picture", "text/plain")
             if u.path == "/api/torbox/cover":
                 key = q.get("key", [""])[0]
                 COVER_ASKED[key] = COVER_ASKED.get(key, 0) + 1
@@ -319,6 +323,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"installs": INSTALLS, "free": PKG_FREE, "margin": 512 * 1024 ** 2, "scanning": False, "scanned": SCANNED, "found": FOUND if SCANNED else []})
             if u.path == "/api/fs/roots":
                 return self.send(200, {"roots": roots()})
+            if u.path.startswith("/api/fs/file/"):
+                return self.send(200, "Read me first.\nHello.", "text/plain; charset=utf-8")
             if u.path == "/api/fs/list":
                 data = listing(q.get("path", [""])[0])
                 return self.send(200, data) if data else self.send(409, {"ok": False, "error": "folder outside the allowed drives"})
@@ -502,6 +508,9 @@ class H(BaseHTTPRequestHandler):
                     t["sub"], t["state"] = "", "downloading"
                 elif act == "seed":
                     t["state"] = "seeding" if b.get("on") else "finished"
+                return self.send(200, {"ok": True})
+            if u.path == "/api/night":
+                NIGHT.update(night=b.get("on", False), waiting=2 if b.get("on") else 0, installed=1)
                 return self.send(200, {"ok": True})
             if u.path == "/api/settings":
                 SETTINGS["limit"] = b["limit"]

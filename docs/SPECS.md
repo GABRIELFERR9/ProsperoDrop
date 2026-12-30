@@ -56,6 +56,7 @@ One process, with these threads:
 | pkg, pkg scan | `pkg.c` | Hands packages to the PS5's installer one at a time; looks for packages when asked |
 | catch | `catch.c` | Only while a site's page is open for a download: looks for its link |
 | torbox | `torbox.c` | Only while a magnet link is in the list: sends it to TorBox and follows it until its files can be downloaded |
+| auto | `auto.c` | Every 2 s: extracts and installs what was downloaded, without the page |
 
 Shared state goes through small mutex-guarded structs. No thread holds a lock while doing network or disk I/O.
 
@@ -150,15 +151,34 @@ The tile opens `/start` (`web/start.html`), not the page. Its AppCache manifest 
 
 Downloads, the history and "My games" are shown by their cover (maintainer, 30 Dec). `cover.c` reads a package that is still in the TorBox account: the header, the entry table and `icon0.png`, with range requests to the link TorBox gives, a few hundred KB in all. It runs in its own thread, one cover at a time, because the page's server answers one request at a time.
 
-- A picture is kept in `covers/` of the state folder for 30 days.
-- Archives (`.rar`, `.zip`, `.7z`) have no picture until they are extracted: the page draws a plain cover with the name. Pictures are never looked for on another site.
+- A picture is kept in `covers/` of the state folder for 30 days, or for as long as it is still looked at.
+- Archives (`.rar`, `.zip`, `.7z`) have no picture until they are extracted: the page draws a plain cover with the name. The picture of the first package that comes out of an archive of the TorBox account is then kept as the archive's own. Pictures are never looked for on another site.
 - A cover is asked for only when it comes on screen.
 
 ### My games
 
-The TorBox account as a shelf of covers (`/api/torbox/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
+The TorBox, Real-Debrid and AllDebrid accounts that are connected, as one shelf of covers (`/api/<account>/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
 
 Films and series in the account are hidden (an item is video when most of its bytes are); a button shows them. A badge says when a game is installed (by Title ID, or by the same name) or when all its files were downloaded. Updates and DLC never get "Installed" from the game itself.
+
+Updates and DLC in the account go under the cover of their game, found by Title ID or, when one of them has none in its name, by the same name before "Update" or "DLC". One button downloads them all and `auto.c` installs them in order. Two different Title IDs are never joined: an update of another region does not install.
+
+The window says when the drive may not hold it, counting the download, archives once more for what comes out of them, and the copy the PS5 installs. "Free up space" lists the files QuestDrop downloaded to that drive, first those already extracted or installed, and deletes the picked ones after the usual confirmation.
+
+### Night mode
+
+Countdowns on the page only run while a browser has it open. With the night mode on, `auto.c` takes every download that finishes from then on: it extracts archives (all the parts there, none being downloaded in the folder), installs the packages that come out and those downloaded as such, and turns the mode off once nothing is left, with a notification. The TV shows a black screen with the progress after a minute without a button; the first button only lights it up.
+
+- A game is installed at once. An update or a DLC waits until its game is installed, and is given up when nothing that could bring the game is left.
+- Each file is tried once. One that fails does not stop the others, and the page says which and why.
+- `settings.json` decides whether archives and packages are deleted afterwards, as with the page.
+- What is left is kept in `auto.json`. An extraction cut by a restart starts over.
+- Easy Setup's own downloads are left to it. Torrents downloaded by the PS5 itself are left to the page: they go on being sent, and need their files.
+- An archive with a password is not extracted here: passwords are never saved on the PS5.
+
+### Homebrew
+
+A short list, in the page, of free apps published by their authors on GitHub, with source and licence and without files of any console. Pressing Install asks `api.github.com` for that project's latest release, from the browser, which checks the certificate. The payload downloads the zip like any other link and opens it only if its SHA-256 is the one in that answer. It goes to `/data/homebrew`, in the folder the zip brings, where homebrew launchers look; the zip is deleted then, as the window says. An app that is there already is not offered again.
 
 A window that deletes or cancels opens with the way back selected, so two presses of × never delete (maintainer, 30 Dec).
 
@@ -222,6 +242,7 @@ A window that deletes or cancels opens with the way back selected, so two presse
 | `/data/ps5dm/extractions.json` | Past extractions |
 | `/data/ps5dm/pkg.json` | Packages waiting, being installed, and done |
 | `/data/ps5dm/settings.json` | Speed limit, favourite folders and the TorBox key |
+| `/data/ps5dm/auto.json` | The night mode, and what is left to extract and install |
 | `/data/ps5dm/pair.json` | SHA-256 of the paired devices' tokens |
 | `/data/ps5dm/torbox.json` | Magnet links waiting for TorBox |
 | `/user/app/PSDM00001/sce_sys/` | Media tab tile: `param.json` (`deeplinkUri` `http://127.0.0.1:8130/start`) and `icon0.png` |
@@ -239,7 +260,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `GET /ping.gif` | A 1×1 GIF, for the start page's image check |
 | `GET /start`, `GET /ps5dm.appcache` | The tile's start page and its AppCache manifest, sent without `no-store` |
 | `GET /api/state` | Version, build, firmware, console language, uptime, downloads (id, name, folder, size, done, speed, connections, state, error), settings (with `torbox`: whether a key is saved), running file job, `catch`: null or `{state, download, left, error, host, files}`, and `torbox`: the magnet links waiting (`id`, `name`, `state` `adding`, `waiting`, `choose` or `failed`, `progress`, `size`, `error`, and `files` while it asks) |
-| `POST /api/downloads` | `{url, dir, name?, connections?, insecure?, cookie?, auth?, referer?, agent?}` (`insecure` defaults to true). Returns the new id. `400` when the URL is not http/https or the folder is outside the roots. |
+| `POST /api/downloads` | `{url, dir, name?, connections?, insecure?, cookie?, auth?, referer?, agent?}` (`insecure` defaults to true). Returns the new id. `400` when the URL is not http/https or the folder is outside the roots. With `homebrew` and `sha256`, `auto.c` opens the zip when its sum is that one. |
 | `POST /api/downloads/<id>/pause`, `/resume`, `/retry` | Change a download's state |
 | `POST /api/downloads/<id>/url` | `{url, cookie?, auth?, referer?, agent?}`: a new link for a paused or failed download. It resumes only if the size (and ETag or Last-Modified, when sent) match the part file. |
 | `DELETE /api/downloads/<id>` | Cancel: stops it if running, deletes its part file and state, and removes it from the list. A finished download only leaves the list; its file stays. |
@@ -268,6 +289,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `DELETE /api/torbox/<id>` | Take a magnet link off the list. It stays in the TorBox account. |
 | `GET /api/fs/roots` | Mounted roots with free and total space |
 | `GET /api/fs/list?path=` | Entries: name, type, size, modified time |
+| `GET /api/fs/file/<name>?path=` | A document or picture up to 32 MB, for the browser to show: `pdf`, plain text (`txt`, `nfo`, `md`, `log`, `ini`, `json`), `png`, `jpg`. Never a page |
 | `POST /api/fs/mkdir` | `{path}` |
 | `POST /api/fs/rename` | `{path, name}` |
 | `POST /api/fs/paste` | `{op: "copy"|"move", from: [paths], to}`. Starts a job. |
@@ -276,6 +298,9 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `POST /api/fs/job/cancel` | Cancel the running job |
 | `POST /api/settings` | `{limit}` in bytes a second, 0 for none. `/api/state` has it in `settings`. |
 | `GET /api/torbox/cover?key=<kind>-<item>-<file>` | The picture inside a package of the TorBox account: `200` with the PNG, `202` while it is read, `404` when it has none. `/api/state` gives the key of a TorBox download in `cover`. |
+| `GET /api/torbox/cover?saved=1&key=` | The same, only if it is here already: for archives |
+| `POST /api/<torbox, realdebrid or alldebrid>/library/download` | `{kind, id, dir, connections?, files?, stream?, auto?}`. With `auto`, `auto.c` extracts and installs it |
+| `POST /api/night` | `{on}`. `/api/state` has `auto`: `night`, `waiting`, `installed`, `failed`, and `last`, null or the newest failure's `{name, error}` |
 | `POST /api/update` | Download the newer release now and start it. `400` with `error` `busy` while the console works, or when there is none. `/api/state` has `update`: `current`, `latest`, `available`, `state` (`idle`, `checking`, `downloading`, `launching`, `manual`, `error`), `error`, `loaded`, `total` |
 | `POST /api/favorites` | `{path, on}`. `/api/state` lists them in `settings`. |
 | `GET /api/log[?since=N]` | Up to 32 KB of the log: the end, or from `since` on. `X-Log-Offset` says where the next read starts. |
@@ -298,6 +323,7 @@ The policy is to test the main path only.
 - File manager operations are tested on a temporary folder on the host.
 - `tests/test_pkg.c` covers what packages say about themselves, the order of installation and the extraction history, over a stand-in installer. `tests/test_catch.c` covers finding links in bytes and telling files from the rest. Reading the browser and the real installer exist only on the PS5.
 - `tests/test_pair.c` covers the PIN, the tokens and the wait after wrong ones; `tests/test_tls.c` the answers and addresses of `tls.c`. `make test-tls` (needs the system's OpenSSL) runs `tls.c` against servers with a good, an expired, a stranger's and another name's certificate.
+- `tests/test_auto.c` covers the order of installation, waiting for parts, failures, the end of the night mode and the sum of a homebrew, over stand-ins.
 - `tests/test_resolve.c` covers the page links, `tests/test_settings.c` the settings, and `tests/test_curl.js` the cURL reader (run where node is installed).
 - Seen on the maintainer's PS5 (13.60): a MediaFire page link, extracting a zip, downloading to an external drive (up to b13, 2 Dec); an open page of VikingFile, whose link was found 31 s after it opened, and the installation of a 3.4 GB game (b16, 3 Dec).
 - Speed, HTTPS, and behaviour on exFAT and in rest mode are validated by the maintainer on a PS5. Commit messages and release notes say which parts were validated where.
@@ -318,6 +344,7 @@ GitHub releases on `jpemendonca/PS5-Download-Manager`. Asset: `PS5-Download-Mana
 
 ## Decisions
 
+- **2026-12-30: extraction and installation without the page, one button for a game with its updates and DLC, and a list of free homebrew** (maintainer). The page's countdowns stop when the browser is closed, so the work moved to the payload. Only free apps published by their authors are listed. The homebrew zip is checked by its SHA-256 because the PS5 does not verify HTTPS with the embedded roots.
 - **2026-12-30: one light look built on covers, and nothing of the original project's channels** (maintainer). The themes, the Telegram community, the donations and the report sent to the original maintainer are gone from the page; the credits and the licence stay. The Help tab still copies a report. The page has four places: Download, My games, Files and Settings.
 - **2026-12-30: account keys only over a checked connection, and a PIN for phones and PCs.** The debrid APIs went on without checking the certificate after one failure, so anyone between the console and the internet could read the keys; and anyone on the home network could use the page, with the user's accounts and files. OpenSSL was already in the ELF, so checking costs no new dependency.
 

@@ -114,6 +114,15 @@ Starting with **`v2.2.3`**, you can control both automatic checks and Beta parti
 
 ---
 
+## Coming next (on the way, not in a release yet)
+
+- **Night mode:** what you download is extracted and installed with the page closed, behind a dark screen with the progress.
+- **A game with its updates and DLC:** one cover, one button, installed in the right order.
+- **Space:** a warning that counts extraction and installation, and a list of downloads that can go.
+- **My games** also shows Real-Debrid and AllDebrid, sorts by date, name or size, and keeps the real cover of an archive once it was extracted.
+- **Files** opens PDF, text and pictures.
+- **Homebrew:** free apps from their authors' GitHub releases, checked by SHA-256.
+
 ## What's new in `v2.3.0`
 
 - **A new look built on game covers**, with four places: Download, My games, Files and Settings.

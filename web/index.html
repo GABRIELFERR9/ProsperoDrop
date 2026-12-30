@@ -1459,6 +1459,18 @@ html.shelf {
 .gal-empty { grid-column: 1 / -1; margin: 0; padding: 40px 0; text-align: center; color: var(--ink-dim); }
 .gal-empty p { margin: 0 0 16px; }
 .gal-item { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+#night { position: fixed; inset: 0; z-index: 999; background: #000; color: #8b8f9c; display: flex; align-items: center; justify-content: center; text-align: center; }
+#night[hidden] { display: none; }
+.night-in { width: min(720px, 84vw); }
+.night-in p { margin: 0 0 14px; }
+.night-clock { font-size: 3.4em; font-weight: 800; }
+.night-what { overflow-wrap: anywhere; }
+.night-bar { height: 8px; margin: 0 0 14px; border-radius: 99px; background: #22242c; overflow: hidden; }
+.night-bar i { display: block; height: 100%; width: 0; background: #5b6cc4; }
+.night-back { font-size: .8em; color: #7a7e8a; }
+.file-pic { display: block; max-width: 100%; margin: 0 auto; }
+.file-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.gal-parts { margin: 0 0 12px; }
 .gal-file { margin: 0 0 6px; overflow-wrap: anywhere; font-weight: 600; }
 
 /* The download on the way: its cover beside the numbers */
@@ -1527,7 +1539,7 @@ html.shelf {
   .tile small { font-size: .76em; }
   .gal-head input { flex: 1 1 100%; }
   .gal-head h2 { flex: 1 1 100%; }
-  .gal-head .btn { flex: 1 1 0; }
+  .gal-head .btn { flex: 1 1 auto; padding: 8px 12px; font-size: .9em; }
   .gal-item, .shelf .set-grid { grid-template-columns: minmax(0, 1fr); }
   .gal-item .cv { width: 150px; }
   .shelf .dl.with-cover { display: block; }
@@ -1537,6 +1549,15 @@ html.shelf {
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="ico-tb" viewBox="0 0 765.5 883.92"><polygon fill="#00444D" points="382.74,441.95 382.74,883.92 0,662.93 0,220.97"/><polygon fill="#34BA90" points="765.5,220.97 765.5,662.93 382.74,883.92 382.74,441.95 505.62,371.01 589.46,322.62"/><polygon fill="#52A153" points="765.5,220.97 382.74,441.95 0,220.97 382.74,0"/><polygon fill="#FFFFFF" points="675.79,431.32 591.41,749.04 585.15,543.8 472.46,607.35 505.62,371.01 589.46,322.62 564.56,491.17"/></symbol><symbol id="ico-rd" viewBox="0 0 90 90"><g fill="none"><path fill="#B8D995" d="M45.155.025c-.033.034-1.094.1-2.34.167-1.245.05-2.49.134-2.776.168-.27.05-1.077.167-1.767.267-3.282.468-7.49 1.656-10.738 3.043A45.53 45.53 0 0 0 3.787 27.014C1.867 31.28.52 36.462.117 41.027-.1 43.57 0 48.97.304 50.56c.033.167.117.736.168 1.237.084.753.522 2.793 1.027 4.766.05.184.134.585.185.87.05.3.151.552.219.552.067 0 .134.1.134.234 0 .518.943 3.093 1.111 2.993.1-.05.118-.017.067.067-.151.25.286 1.254.472 1.103.067-.083.084-.033.016.084-.084.134.085.72.421 1.421.572 1.238 2.541 4.816 2.844 5.184.101.117.489.686.859 1.271.64 1.003 2.827 3.78 3.787 4.833 6.547 7.04 14.39 11.655 23.293 13.729 1.161.267 2.474.535 2.911.602.455.05.993.133 1.178.184 2.188.418 11.075.418 12.74-.017.136-.05.523-.117.842-.167 2.794-.435 7.204-1.64 9.257-2.525.32-.15.74-.318.926-.385.185-.067 1.094-.485 2.02-.92 7.304-3.444 13.598-8.88 18.193-15.735 1.8-2.659 2.912-4.816 4.207-8.16.556-1.422 1.549-4.633 1.7-5.469.034-.234.135-.685.22-1.003.083-.318.201-.853.252-1.17.05-.318.117-.77.168-1.004.505-2.642.64-8.31.27-11.12-.203-1.555-.809-4.348-1.01-4.732-.068-.117-.455.953-.876 2.458-.404 1.455-.757 2.642-.774 2.625s-.084-.485-.135-1.02c-.185-1.923-.269-2.525-.673-4.515-.437-2.19-1.313-5.05-2.053-6.772-.572-1.304-1.767-3.512-1.902-3.512-.067 0-.118 1.305-.118 2.876-.05 8.78-1.144 16.455-3.231 22.558-1.094 3.228-3.333 8.01-4.965 10.652-3.905 6.271-9.863 11.187-16.763 13.846-1.464.552-4.746 1.472-5.975 1.656-4.948.769-8.87.685-13.33-.268-12.942-2.76-23.377-13.36-25.868-26.32-.387-1.99-.42-2.174-.555-3.997-.168-2.408-.084-5.802.202-7.124.034-.217.118-.685.168-1.02s.286-1.354.522-2.257c.236-.92.438-1.773.471-1.906.354-1.505 2.44-5.987 3.67-7.943 2.558-4.014 6.479-7.927 10.586-10.552 3.786-2.408 9.054-4.33 13.784-5.017 1.211-.167 6.361-.217 7.657-.05 3.3.385 3.753.452 5.89.836 7.71 1.405 15.4 4.716 24.455 10.569 1.212.802 2.222 1.354 2.222 1.237 0-.334-1.633-3.06-2.66-4.448-1.834-2.508-4.291-5.033-6.832-7.023-.808-.652-1.448-1.187-1.38-1.187.05 0 .387.1.723.234 1.515.568 4.46 1.455 4.612 1.404.1-.033-.522-.769-1.397-1.622-4.208-4.197-9.678-7.441-15.905-9.43C56.465 1.63 53.587.91 52.325.726c-.37-.066-1.28-.2-2.02-.317-.757-.117-2.154-.234-3.113-.268-.976-.017-1.801-.067-1.868-.117-.05-.033-.135-.033-.169 0Z"/><path fill="#9FD3EE" d="m44.845 89.975.048-.012.296-.031.676-.048 1.32-.076 1.47-.073 1.167-.08.14-.015.195-.033.803-.122.768-.112c3.282-.468 7.49-1.656 10.738-3.043a45.53 45.53 0 0 0 23.747-23.344c1.92-4.265 3.266-9.448 3.67-14.013q.035-.416.06-.92l.027-.699.019-.751.01-.788c-.01-1.452-.079-2.806-.21-3.8l-.056-.396-.068-.432-.08-.456-.133-.708-.192-.926-.143-.634-.09-.372-.084-.319-.075-.254a2 2 0 0 0-.089-.236q-.019-.032-.066.05l-.054.104-.066.153-.119.314-.138.404-.154.483-.164.55-.606 2.13-.222.731-.056.16q-.003.005-.004.004l-.014-.051-.021-.128-.041-.302-.045-.395-.116-1.16-.065-.567-.069-.521-.079-.516-.045-.267-.106-.579-.207-1.049c-.437-2.19-1.313-5.05-2.053-6.772l-.142-.316-.245-.515-.178-.358-.368-.716-.27-.502-.248-.44-.144-.246-.124-.196c-.092-.141-.157-.223-.183-.223q-.014 0-.026.07l-.017.12-.015.173-.026.486-.023.822-.01.993v.212c-.051 8.78-1.145 16.455-3.232 22.558a45 45 0 0 1-1.008 2.655l-.403.954c-1.108 2.57-2.466 5.282-3.554 7.043-3.905 6.271-9.863 11.187-16.763 13.846l-.233.086-.536.184-.297.097-.638.2-.678.201-.346.1-.694.193-.34.091-.657.17-.603.144c-.38.087-.707.153-.953.19-4.767.74-8.58.69-12.841-.167l-.862-.122-.822-.132-.938-.164-.365-.065c-7.708-1.405-15.4-4.716-24.454-10.569l-.505-.327-.466-.29-.412-.244-.346-.191-.186-.095-.078-.036-.125-.051q-.102-.035-.104-.003c0 .048.033.144.094.279l.109.229.145.277.175.318.309.536.35.58.374.6.382.59.25.373.243.35.228.316c1.72 2.351 3.987 4.718 6.358 6.644l.616.493.734.603.336.289.107.098q.084.082.062.083l-.072-.014-.14-.04-.185-.06-.214-.076-.274-.104-.536-.19-.59-.2-.823-.265-.993-.305-.833-.238-.369-.095-.174-.038-.106-.015-.026.002c-.028.009 0 .072.074.178l.11.145.149.18.185.211.218.237.247.257.27.273.144.14c4.067 4.058 9.314 7.225 15.285 9.229l.62.203q.298.098.625.198l.673.2.702.198.714.191.356.092.696.173.662.155.61.133.538.106q.249.046.449.076l.584.095 1.436.222.245.035.58.068q.315.033.656.062l.68.052c.337.023.664.04.952.05l.53.014.745.033.327.025.153.018.092.019.021.009c.05.033.135.033.169 0"/></g></symbol><symbol id="ico-ad" viewBox="0 0 16 16"><clipPath id="ad-clip"><rect width="16" height="16" rx="3.5"/></clipPath><image clip-path="url(#ad-clip)" width="16" height="16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACPklEQVR42m2RXWhSYRjHzy7CG8VvRcyPmyAsCBybItE2ERb0AUn5wS6E8sKb8Ma7KIQkGNQgQytXROCOlDfB0QaCqGszR4WDDYvWRkiUlYSEH+97zqHTo6f2hQ8PB973PL//+3//L4HfzaCqH1ev7Gk/9Nrz0/nE5OJ9Bzl7qpK6gNf8/X7rIXrtZq/b6XXbO839YSuvVxQKhUwmg69AIAiHw7DZH/v9lejtL4QQy7Jer1cul+t0Or1eL5FI4vE4x3H8wEEAfmSzWRDWarVGoxEAOCeVSg0HMMadTsdut0ulUqvV6nQ61Wq1UqnMZDLDAdglSRIkwUYikQgEAmBMpVLl8/khAE3TrVYLhAGwWCztdtvj8YA3OKRYLO4CqJ7ekY9Go2AG5GOxGCzdbjcPlEolHkDbCQIv29D3JYZhms2m2WwGDzabrdFodLtdl8vFA4VCAQD05QVePjmCtmIj38hDJ+bnHr6MRCJCoVAyKAgAHKJBJZNJx7iE3QhyWj+B14PM5uzPwhmT6ShECXq8KyhYGgwGODNPPcDlCfTpHq5eJvDSKFoP3b4xIxaLIRCfzwfvkMvlKIqCq2s0GnBVeDSFa9fxRgiG+8CPxdHjpiPqQdVqNe5/wWVEIpHxsHghdpV5fw0m/wHUnWPnpwyXzo7dCjl+vQmyLAu+IdZ0Or26MP2Bukhv3YWxXYDvTnGcrT9BZQfanOODZj7exKvn2Ppj/GpsCABNV6ZRnewHXX+GtudxeRJ9fopXJvbO/AWkktpuwgZDJQAAAABJRU5ErkJggg==" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACPklEQVR42m2RXWhSYRjHzy7CG8VvRcyPmyAsCBybItE2ERb0AUn5wS6E8sKb8Ma7KIQkGNQgQytXROCOlDfB0QaCqGszR4WDDYvWRkiUlYSEH+97zqHTo6f2hQ8PB973PL//+3//L4HfzaCqH1ev7Gk/9Nrz0/nE5OJ9Bzl7qpK6gNf8/X7rIXrtZq/b6XXbO839YSuvVxQKhUwmg69AIAiHw7DZH/v9lejtL4QQy7Jer1cul+t0Or1eL5FI4vE4x3H8wEEAfmSzWRDWarVGoxEAOCeVSg0HMMadTsdut0ulUqvV6nQ61Wq1UqnMZDLDAdglSRIkwUYikQgEAmBMpVLl8/khAE3TrVYLhAGwWCztdtvj8YA3OKRYLO4CqJ7ekY9Go2AG5GOxGCzdbjcPlEolHkDbCQIv29D3JYZhms2m2WwGDzabrdFodLtdl8vFA4VCAQD05QVePjmCtmIj38hDJ+bnHr6MRCJCoVAyKAgAHKJBJZNJx7iE3QhyWj+B14PM5uzPwhmT6ShECXq8KyhYGgwGODNPPcDlCfTpHq5eJvDSKFoP3b4xIxaLIRCfzwfvkMvlKIqCq2s0GnBVeDSFa9fxRgiG+8CPxdHjpiPqQdVqNe5/wWVEIpHxsHghdpV5fw0m/wHUnWPnpwyXzo7dCjl+vQmyLAu+IdZ0Or26MP2Bukhv3YWxXYDvTnGcrT9BZQfanOODZj7exKvn2Ppj/GpsCABNV6ZRnewHXX+GtudxeRJ9fopXJvbO/AWkktpuwgZDJQAAAABJRU5ErkJggg==" preserveAspectRatio="xMidYMid slice"/></symbol></svg>
+<div id="night" hidden>
+  <div class="night-in" id="night-in">
+    <p class="night-clock" id="night-clock"></p>
+    <p class="night-what" id="night-what"></p>
+    <div class="night-bar" id="night-bar"><i id="night-fill"></i></div>
+    <p id="night-line"></p>
+    <p class="night-back" data-t="night_back"></p>
+  </div>
+</div>
 <header>
   <div class="head-inner">
     <div class="brand">
@@ -1687,12 +1708,14 @@ html.shelf {
           <div class="tb-head-row">
             <h2 data-t="downloads"></h2>
             <div class="tb-head-btns">
+              <button type="button" class="btn small" data-night></button>
               <button type="button" class="btn small" id="rd-lib-top" hidden><svg class="db-ico sm" aria-hidden="true"><use href="#ico-rd"/></svg><span data-t="rd_lib_btn"></span></button>
               <button type="button" class="btn small" id="ad-lib-top" hidden><svg class="db-ico sm" aria-hidden="true"><use href="#ico-ad"/></svg><span data-t="ad_lib_btn"></span></button>
             </div>
           </div>
           <div class="limit-alert" id="limit-alert-dl" hidden></div>
           <p class="rest-hint" id="rest-hint" data-t="rest_hint" hidden></p>
+          <p class="msg bad" id="auto-msg" hidden></p>
           <div id="es-box"></div>
           <div id="stream-box"></div>
           <div id="tb-list"></div>
@@ -1716,10 +1739,13 @@ html.shelf {
 
   <section id="page-tb" hidden>
     <div class="gal-head">
-      <h2 data-t="gal_t"></h2>
+      <h2 data-t="nav_tb"></h2>
       <input type="text" id="gal-q" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="gal-sort" hidden></button>
       <button type="button" class="btn" id="gal-all" hidden></button>
       <button type="button" class="btn" id="gal-refresh" data-t="tb_lib_refresh"></button>
+      <button type="button" class="btn" id="gal-hb" data-t="hb_t"></button>
+      <button type="button" class="btn" data-night></button>
     </div>
     <p class="msg" id="gal-msg" hidden></p>
     <div class="gal" id="gal"></div>
@@ -1912,7 +1938,10 @@ html.shelf {
 "use strict";
 const I18N = {
   en: {
-    gal_all: "Show all (+{n} videos)", gal_games: "Games only", gal_no_games: "No games here: only videos in the account.", gal_installed: "Installed", gal_have: "Downloaded", dl_new: "New link", nav_dl: "Download", nav_tb: "My games", nav_set: "Settings", gal_t: "My games in TorBox", set_accounts: "Accounts", set_lang: "Language", gal_connect: "Connect your TorBox account to see your games here.", gal_connect_btn: "Connect TorBox", gal_empty: "Your TorBox account is empty. Paste a link in Download and send it to TorBox.", gal_go: "Go to My games",
+    file_open: "Open", file_pdf_tv: "The PS5's browser cannot show a PDF. Open QuestDrop on your phone or PC and tap this file there.",
+    auto_failed: "{name} was left out: {error}", auto_no_game: "its game is not on the PS5", auto_not_genuine: "it is not the file its author published",
+    night_btn: "Night mode", night_on: "Night mode: on", night_t: "Night mode", night_ask: "What you download from now on is extracted and installed by itself, even with this page closed. It turns off when everything is done. Do not put the PS5 in rest mode.", night_start: "Turn on", night_stop: "Turn off", night_wait: "Waiting for downloads", night_left: "{n} left to extract or install", night_sum: "{ok} installed, {bad} failed", night_end: "All done", night_back: "Press any button to light up the screen", night_dl: "Downloading", night_ex: "Extracting", night_inst: "Installing", pack_n: "+{n} update/DLC", pack_go: "Download and install", pack_hint: "The game is installed first, then the updates and the DLC, even with this page closed.", space_why: "This counts the extraction and the installation.", space_btn: "Free up space", space_t: "Free up space", space_hint: "Files that QuestDrop downloaded to this drive. Installed games are removed on the PS5, in Settings > Storage.", space_none: "QuestDrop has no downloaded files on this drive.", space_done: "no longer needed", sort_new: "Sort: recent", sort_name: "Sort: name", sort_size: "Sort: size", hb_t: "Homebrew", hb_hint: "Free apps published by their authors on GitHub. They go to /data/homebrew and open from the websrv homebrew launcher.", hb_get: "Install", hb_have: "On the PS5", hb_zip: "The .zip is deleted after it is extracted.", hb_fail: "GitHub did not answer. Try again in a moment.", hb_multi: "Many consoles", hb_adv: "Point-and-click adventures", hb_arcade: "Arcade", hb_video: "Video player", hb_files: "File transfer over the network",
+    gal_all: "Show all (+{n} videos)", gal_games: "Games only", gal_no_games: "No games here: only videos in the account.", gal_installed: "Installed", gal_have: "Downloaded", dl_new: "New link", nav_dl: "Download", nav_tb: "My games", nav_set: "Settings", set_accounts: "Accounts", set_lang: "Language", gal_connect: "Connect your TorBox account to see your games here.", gal_connect_btn: "Connect TorBox", gal_empty: "Your TorBox account is empty. Paste a link in Download and send it to TorBox.", gal_go: "Go to My games",
     tab_downloads: "Downloads", tab_files: "Files", tab_log: "Log",
     new_download: "New download", link: "Paste your link here",
     folder: "Save to", choose: "Choose", connections: "Connections",
@@ -2261,7 +2290,10 @@ const I18N = {
     lang_name: "English",
   },
   pt: {
-    gal_all: "Mostrar tudo (+{n} vídeos)", gal_games: "Só jogos", gal_no_games: "Nenhum jogo aqui: a conta só tem vídeos.", gal_installed: "Instalado", gal_have: "Baixado", dl_new: "Novo link", nav_dl: "Baixar", nav_tb: "Meus jogos", nav_set: "Ajustes", gal_t: "Meus jogos no TorBox", set_accounts: "Contas", set_lang: "Idioma", gal_connect: "Conecte sua conta TorBox para ver seus jogos aqui.", gal_connect_btn: "Conectar TorBox", gal_empty: "Sua conta TorBox está vazia. Cole um link em Baixar e mande para o TorBox.", gal_go: "Ver meus jogos",
+    file_open: "Abrir", file_pdf_tv: "O navegador do PS5 não mostra PDF. Abra o QuestDrop no celular ou PC e toque neste arquivo por lá.",
+    auto_failed: "{name} ficou de fora: {error}", auto_no_game: "o jogo dele não está no PS5", auto_not_genuine: "não é o arquivo que o autor publicou",
+    night_btn: "Modo noite", night_on: "Modo noite: ligado", night_t: "Modo noite", night_ask: "O que você baixar a partir de agora será extraído e instalado sozinho, mesmo com esta página fechada. Ele desliga quando tudo terminar. Não coloque o PS5 em repouso.", night_start: "Ligar", night_stop: "Desligar", night_wait: "Esperando downloads", night_left: "Faltam {n} para extrair ou instalar", night_sum: "{ok} instalado(s), {bad} com falha", night_end: "Tudo pronto", night_back: "Aperte qualquer botão para acender a tela", night_dl: "Baixando", night_ex: "Extraindo", night_inst: "Instalando", pack_n: "+{n} atualização/DLC", pack_go: "Baixar e instalar", pack_hint: "O jogo é instalado primeiro, depois as atualizações e as DLCs, mesmo com esta página fechada.", space_why: "A conta inclui a extração e a instalação.", space_btn: "Liberar espaço", space_t: "Liberar espaço", space_hint: "Arquivos que o QuestDrop baixou neste disco. Jogos instalados são apagados no PS5, em Configurações > Armazenamento.", space_none: "O QuestDrop não tem arquivos baixados neste disco.", space_done: "não precisa mais", sort_new: "Ordem: recentes", sort_name: "Ordem: nome", sort_size: "Ordem: tamanho", hb_t: "Homebrew", hb_hint: "Apps gratuitos publicados pelos próprios autores no GitHub. Vão para /data/homebrew e abrem pelo lançador de homebrew websrv.", hb_get: "Instalar", hb_have: "No PS5", hb_zip: "O .zip é apagado depois de extraído.", hb_fail: "O GitHub não respondeu. Tente de novo daqui a pouco.", hb_multi: "Vários consoles", hb_adv: "Aventuras de apontar e clicar", hb_arcade: "Fliperama", hb_video: "Reprodutor de vídeo", hb_files: "Transferência de arquivos pela rede",
+    gal_all: "Mostrar tudo (+{n} vídeos)", gal_games: "Só jogos", gal_no_games: "Nenhum jogo aqui: a conta só tem vídeos.", gal_installed: "Instalado", gal_have: "Baixado", dl_new: "Novo link", nav_dl: "Baixar", nav_tb: "Meus jogos", nav_set: "Ajustes", set_accounts: "Contas", set_lang: "Idioma", gal_connect: "Conecte sua conta TorBox para ver seus jogos aqui.", gal_connect_btn: "Conectar TorBox", gal_empty: "Sua conta TorBox está vazia. Cole um link em Baixar e mande para o TorBox.", gal_go: "Ver meus jogos",
     tab_downloads: "Downloads", tab_files: "Arquivos", tab_log: "Log",
     new_download: "Novo download", link: "Cole seu link aqui",
     folder: "Salvar em", choose: "Escolher", connections: "Conexões",
@@ -2610,7 +2642,10 @@ const I18N = {
     lang_name: "Português",
   },
   es: {
-    gal_all: "Mostrar todo (+{n} vídeos)", gal_games: "Solo juegos", gal_no_games: "No hay juegos: la cuenta solo tiene vídeos.", gal_installed: "Instalado", gal_have: "Descargado", dl_new: "Nuevo enlace", nav_dl: "Descargar", nav_tb: "Mis juegos", nav_set: "Ajustes", gal_t: "Mis juegos en TorBox", set_accounts: "Cuentas", set_lang: "Idioma", gal_connect: "Conecta tu cuenta de TorBox para ver tus juegos aquí.", gal_connect_btn: "Conectar TorBox", gal_empty: "Tu cuenta de TorBox está vacía. Pega un enlace en Descargar y envíalo a TorBox.", gal_go: "Ver mis juegos",
+    file_open: "Abrir", file_pdf_tv: "El navegador de la PS5 no muestra PDF. Abre QuestDrop en el móvil o PC y toca este archivo allí.",
+    auto_failed: "{name} quedó fuera: {error}", auto_no_game: "su juego no está en la PS5", auto_not_genuine: "no es el archivo que publicó su autor",
+    night_btn: "Modo noche", night_on: "Modo noche: activado", night_t: "Modo noche", night_ask: "Lo que descargues a partir de ahora se extrae y se instala solo, incluso con esta página cerrada. Se apaga cuando todo termina. No pongas la PS5 en reposo.", night_start: "Activar", night_stop: "Desactivar", night_wait: "Esperando descargas", night_left: "Quedan {n} por extraer o instalar", night_sum: "{ok} instalado(s), {bad} con error", night_end: "Todo listo", night_back: "Pulsa cualquier botón para encender la pantalla", night_dl: "Descargando", night_ex: "Extrayendo", night_inst: "Instalando", pack_n: "+{n} actualización/DLC", pack_go: "Descargar e instalar", pack_hint: "Primero se instala el juego, luego las actualizaciones y los DLC, incluso con esta página cerrada.", space_why: "Incluye la extracción y la instalación.", space_btn: "Liberar espacio", space_t: "Liberar espacio", space_hint: "Archivos que QuestDrop descargó en esta unidad. Los juegos instalados se borran en la PS5, en Ajustes > Almacenamiento.", space_none: "QuestDrop no tiene archivos descargados en esta unidad.", space_done: "ya no hace falta", sort_new: "Orden: recientes", sort_name: "Orden: nombre", sort_size: "Orden: tamaño", hb_t: "Homebrew", hb_hint: "Apps gratuitas publicadas por sus autores en GitHub. Van a /data/homebrew y se abren desde el lanzador de homebrew websrv.", hb_get: "Instalar", hb_have: "En la PS5", hb_zip: "El .zip se borra después de extraerlo.", hb_fail: "GitHub no respondió. Inténtalo de nuevo en un momento.", hb_multi: "Varias consolas", hb_adv: "Aventuras gráficas", hb_arcade: "Arcade", hb_video: "Reproductor de vídeo", hb_files: "Transferencia de archivos por la red",
+    gal_all: "Mostrar todo (+{n} vídeos)", gal_games: "Solo juegos", gal_no_games: "No hay juegos: la cuenta solo tiene vídeos.", gal_installed: "Instalado", gal_have: "Descargado", dl_new: "Nuevo enlace", nav_dl: "Descargar", nav_tb: "Mis juegos", nav_set: "Ajustes", set_accounts: "Cuentas", set_lang: "Idioma", gal_connect: "Conecta tu cuenta de TorBox para ver tus juegos aquí.", gal_connect_btn: "Conectar TorBox", gal_empty: "Tu cuenta de TorBox está vacía. Pega un enlace en Descargar y envíalo a TorBox.", gal_go: "Ver mis juegos",
     tab_downloads: "Descargas", tab_files: "Archivos", tab_log: "Log",
     new_download: "Nueva descarga", link: "Pega tu enlace aquí",
     folder: "Guardar en", choose: "Elegir", connections: "Conexiones",
@@ -2959,7 +2994,10 @@ const I18N = {
     lang_name: "Español",
   },
   fr: {
-    gal_all: "Tout afficher (+{n} vidéos)", gal_games: "Jeux seulement", gal_no_games: "Aucun jeu : le compte ne contient que des vidéos.", gal_installed: "Installé", gal_have: "Téléchargé", dl_new: "Nouveau lien", nav_dl: "Télécharger", nav_tb: "Mes jeux", nav_set: "Réglages", gal_t: "Mes jeux dans TorBox", set_accounts: "Comptes", set_lang: "Langue", gal_connect: "Connectez votre compte TorBox pour voir vos jeux ici.", gal_connect_btn: "Connecter TorBox", gal_empty: "Votre compte TorBox est vide. Collez un lien dans Télécharger et envoyez-le à TorBox.", gal_go: "Voir mes jeux",
+    file_open: "Ouvrir", file_pdf_tv: "Le navigateur de la PS5 n'affiche pas les PDF. Ouvrez QuestDrop sur votre téléphone ou PC et touchez ce fichier.",
+    auto_failed: "{name} a été laissé de côté : {error}", auto_no_game: "son jeu n'est pas sur la PS5", auto_not_genuine: "ce n'est pas le fichier publié par son auteur",
+    night_btn: "Mode nuit", night_on: "Mode nuit : activé", night_t: "Mode nuit", night_ask: "Ce que vous téléchargez à partir de maintenant est extrait et installé tout seul, même avec cette page fermée. Il s'arrête quand tout est fini. Ne mettez pas la PS5 en mode repos.", night_start: "Activer", night_stop: "Désactiver", night_wait: "En attente de téléchargements", night_left: "Encore {n} à extraire ou à installer", night_sum: "{ok} installé(s), {bad} en échec", night_end: "Tout est prêt", night_back: "Appuyez sur une touche pour rallumer l'écran", night_dl: "Téléchargement", night_ex: "Extraction", night_inst: "Installation", pack_n: "+{n} mise à jour/DLC", pack_go: "Télécharger et installer", pack_hint: "Le jeu est installé en premier, puis les mises à jour et les DLC, même avec cette page fermée.", space_why: "Extraction et installation comprises.", space_btn: "Libérer de l'espace", space_t: "Libérer de l'espace", space_hint: "Fichiers téléchargés par QuestDrop sur ce disque. Les jeux installés se suppriment sur la PS5, dans Paramètres > Stockage.", space_none: "QuestDrop n'a aucun fichier téléchargé sur ce disque.", space_done: "plus nécessaire", sort_new: "Tri : récents", sort_name: "Tri : nom", sort_size: "Tri : taille", hb_t: "Homebrew", hb_hint: "Applications gratuites publiées par leurs auteurs sur GitHub. Elles vont dans /data/homebrew et s'ouvrent depuis le lanceur websrv.", hb_get: "Installer", hb_have: "Sur la PS5", hb_zip: "Le .zip est supprimé après l'extraction.", hb_fail: "GitHub n'a pas répondu. Réessayez dans un instant.", hb_multi: "Plusieurs consoles", hb_adv: "Jeux d'aventure", hb_arcade: "Arcade", hb_video: "Lecteur vidéo", hb_files: "Transfert de fichiers par le réseau",
+    gal_all: "Tout afficher (+{n} vidéos)", gal_games: "Jeux seulement", gal_no_games: "Aucun jeu : le compte ne contient que des vidéos.", gal_installed: "Installé", gal_have: "Téléchargé", dl_new: "Nouveau lien", nav_dl: "Télécharger", nav_tb: "Mes jeux", nav_set: "Réglages", set_accounts: "Comptes", set_lang: "Langue", gal_connect: "Connectez votre compte TorBox pour voir vos jeux ici.", gal_connect_btn: "Connecter TorBox", gal_empty: "Votre compte TorBox est vide. Collez un lien dans Télécharger et envoyez-le à TorBox.", gal_go: "Voir mes jeux",
     tab_downloads: "Téléchargements", tab_files: "Fichiers", tab_log: "Journal",
     new_download: "Nouveau téléchargement", link: "Collez votre lien ici",
     folder: "Enregistrer dans", choose: "Choisir", connections: "Connexions",
@@ -3308,7 +3346,10 @@ const I18N = {
     lang_name: "Français",
   },
   de: {
-    gal_all: "Alles zeigen (+{n} Videos)", gal_games: "Nur Spiele", gal_no_games: "Keine Spiele: Im Konto sind nur Videos.", gal_installed: "Installiert", gal_have: "Geladen", dl_new: "Neuer Link", nav_dl: "Laden", nav_tb: "Meine Spiele", nav_set: "Einstellungen", gal_t: "Meine Spiele in TorBox", set_accounts: "Konten", set_lang: "Sprache", gal_connect: "Verbinde dein TorBox-Konto, um deine Spiele hier zu sehen.", gal_connect_btn: "TorBox verbinden", gal_empty: "Dein TorBox-Konto ist leer. Füge unter Laden einen Link ein und schicke ihn an TorBox.", gal_go: "Meine Spiele ansehen",
+    file_open: "Öffnen", file_pdf_tv: "Der Browser der PS5 zeigt keine PDFs. Öffne QuestDrop auf dem Handy oder PC und tippe dort auf diese Datei.",
+    auto_failed: "{name} wurde ausgelassen: {error}", auto_no_game: "sein Spiel ist nicht auf der PS5", auto_not_genuine: "es ist nicht die Datei, die der Autor veröffentlicht hat",
+    night_btn: "Nachtmodus", night_on: "Nachtmodus: an", night_t: "Nachtmodus", night_ask: "Was du ab jetzt lädst, wird von selbst entpackt und installiert, auch wenn diese Seite geschlossen ist. Er schaltet sich ab, wenn alles fertig ist. Versetze die PS5 nicht in den Ruhemodus.", night_start: "Einschalten", night_stop: "Ausschalten", night_wait: "Warten auf Downloads", night_left: "Noch {n} zu entpacken oder installieren", night_sum: "{ok} installiert, {bad} fehlgeschlagen", night_end: "Alles fertig", night_back: "Drücke eine beliebige Taste, um den Bildschirm aufzuhellen", night_dl: "Wird geladen", night_ex: "Wird entpackt", night_inst: "Wird installiert", pack_n: "+{n} Update/DLC", pack_go: "Laden und installieren", pack_hint: "Zuerst wird das Spiel installiert, dann die Updates und DLCs, auch wenn diese Seite geschlossen ist.", space_why: "Entpacken und Installation sind eingerechnet.", space_btn: "Platz schaffen", space_t: "Platz schaffen", space_hint: "Dateien, die QuestDrop auf dieses Laufwerk geladen hat. Installierte Spiele löschst du auf der PS5 unter Einstellungen > Speicher.", space_none: "QuestDrop hat keine geladenen Dateien auf diesem Laufwerk.", space_done: "nicht mehr nötig", sort_new: "Sortierung: neu", sort_name: "Sortierung: Name", sort_size: "Sortierung: Größe", hb_t: "Homebrew", hb_hint: "Kostenlose Apps, von ihren Autoren auf GitHub veröffentlicht. Sie landen in /data/homebrew und öffnen sich im Homebrew-Starter websrv.", hb_get: "Installieren", hb_have: "Auf der PS5", hb_zip: "Die .zip wird nach dem Entpacken gelöscht.", hb_fail: "GitHub hat nicht geantwortet. Versuche es gleich noch einmal.", hb_multi: "Viele Konsolen", hb_adv: "Point-and-Click-Adventures", hb_arcade: "Arcade", hb_video: "Videoplayer", hb_files: "Dateiübertragung im Netzwerk",
+    gal_all: "Alles zeigen (+{n} Videos)", gal_games: "Nur Spiele", gal_no_games: "Keine Spiele: Im Konto sind nur Videos.", gal_installed: "Installiert", gal_have: "Geladen", dl_new: "Neuer Link", nav_dl: "Laden", nav_tb: "Meine Spiele", nav_set: "Einstellungen", set_accounts: "Konten", set_lang: "Sprache", gal_connect: "Verbinde dein TorBox-Konto, um deine Spiele hier zu sehen.", gal_connect_btn: "TorBox verbinden", gal_empty: "Dein TorBox-Konto ist leer. Füge unter Laden einen Link ein und schicke ihn an TorBox.", gal_go: "Meine Spiele ansehen",
     tab_downloads: "Downloads", tab_files: "Dateien", tab_log: "Log",
     new_download: "Neuer Download", link: "Link hier einfügen",
     folder: "Speichern in", choose: "Wählen", connections: "Verbindungen",
@@ -3657,7 +3698,10 @@ const I18N = {
     lang_name: "Deutsch",
   },
   ru: {
-    gal_all: "Показать всё (+{n} видео)", gal_games: "Только игры", gal_no_games: "Игр нет: в аккаунте только видео.", gal_installed: "Установлено", gal_have: "Скачано", dl_new: "Новая ссылка", nav_dl: "Загрузка", nav_tb: "Мои игры", nav_set: "Настройки", gal_t: "Мои игры в TorBox", set_accounts: "Аккаунты", set_lang: "Язык", gal_connect: "Подключите аккаунт TorBox, чтобы видеть здесь свои игры.", gal_connect_btn: "Подключить TorBox", gal_empty: "В аккаунте TorBox пусто. Вставьте ссылку в разделе «Загрузка» и отправьте её в TorBox.", gal_go: "Мои игры",
+    file_open: "Открыть", file_pdf_tv: "Браузер PS5 не показывает PDF. Откройте QuestDrop на телефоне или ПК и нажмите на этот файл там.",
+    auto_failed: "{name} пропущен: {error}", auto_no_game: "его игры нет на PS5", auto_not_genuine: "это не тот файл, который опубликовал автор",
+    night_btn: "Ночной режим", night_on: "Ночной режим: вкл.", night_t: "Ночной режим", night_ask: "Всё, что вы скачаете с этого момента, распакуется и установится само, даже если эта страница закрыта. Режим выключится, когда всё будет готово. Не переводите PS5 в режим покоя.", night_start: "Включить", night_stop: "Выключить", night_wait: "Ожидание загрузок", night_left: "Осталось распаковать или установить: {n}", night_sum: "Установлено: {ok}, с ошибкой: {bad}", night_end: "Всё готово", night_back: "Нажмите любую кнопку, чтобы включить экран", night_dl: "Загрузка", night_ex: "Распаковка", night_inst: "Установка", pack_n: "+{n} обновл./DLC", pack_go: "Скачать и установить", pack_hint: "Сначала устанавливается игра, затем обновления и DLC, даже если эта страница закрыта.", space_why: "С учётом распаковки и установки.", space_btn: "Освободить место", space_t: "Освободить место", space_hint: "Файлы, которые QuestDrop скачал на этот диск. Установленные игры удаляются на PS5: Настройки > Хранилище.", space_none: "На этом диске нет файлов, скачанных QuestDrop.", space_done: "больше не нужен", sort_new: "Порядок: новые", sort_name: "Порядок: имя", sort_size: "Порядок: размер", hb_t: "Homebrew", hb_hint: "Бесплатные приложения, опубликованные авторами на GitHub. Попадают в /data/homebrew и открываются из лаунчера websrv.", hb_get: "Установить", hb_have: "На PS5", hb_zip: "Файл .zip удаляется после распаковки.", hb_fail: "GitHub не ответил. Попробуйте чуть позже.", hb_multi: "Много консолей", hb_adv: "Квесты", hb_arcade: "Аркады", hb_video: "Видеоплеер", hb_files: "Передача файлов по сети",
+    gal_all: "Показать всё (+{n} видео)", gal_games: "Только игры", gal_no_games: "Игр нет: в аккаунте только видео.", gal_installed: "Установлено", gal_have: "Скачано", dl_new: "Новая ссылка", nav_dl: "Загрузка", nav_tb: "Мои игры", nav_set: "Настройки", set_accounts: "Аккаунты", set_lang: "Язык", gal_connect: "Подключите аккаунт TorBox, чтобы видеть здесь свои игры.", gal_connect_btn: "Подключить TorBox", gal_empty: "В аккаунте TorBox пусто. Вставьте ссылку в разделе «Загрузка» и отправьте её в TorBox.", gal_go: "Мои игры",
     tab_downloads: "Загрузки", tab_files: "Файлы", tab_log: "Журнал",
     new_download: "Новая загрузка", link: "Вставьте ссылку сюда",
     folder: "Сохранить в", choose: "Выбрать", connections: "Соединения",
@@ -4006,7 +4050,10 @@ const I18N = {
     lang_name: "Русский",
   },
   ja: {
-    gal_all: "すべて表示(動画 +{n})", gal_games: "ゲームのみ", gal_no_games: "ゲームはありません。動画だけです。", gal_installed: "インストール済み", gal_have: "ダウンロード済み", dl_new: "新しいリンク", nav_dl: "ダウンロード", nav_tb: "マイゲーム", nav_set: "設定", gal_t: "TorBox のマイゲーム", set_accounts: "アカウント", set_lang: "言語", gal_connect: "TorBox アカウントを接続すると、ここにゲームが表示されます。", gal_connect_btn: "TorBox を接続", gal_empty: "TorBox アカウントは空です。「ダウンロード」でリンクを貼り付けて TorBox に送ってください。", gal_go: "マイゲームを見る",
+    file_open: "開く", file_pdf_tv: "PS5 のブラウザーは PDF を表示できません。スマホか PC で QuestDrop を開き、このファイルをタップしてください。",
+    auto_failed: "{name} は処理されませんでした: {error}", auto_no_game: "ゲーム本体が PS5 にありません", auto_not_genuine: "作者が公開したファイルと一致しません",
+    night_btn: "ナイトモード", night_on: "ナイトモード: オン", night_t: "ナイトモード", night_ask: "これからダウンロードするものは、このページを閉じていても自動で展開・インストールされます。すべて終わると自動でオフになります。PS5 をレストモードにしないでください。", night_start: "オンにする", night_stop: "オフにする", night_wait: "ダウンロード待ち", night_left: "展開・インストール待ち: {n} 件", night_sum: "インストール {ok} 件、失敗 {bad} 件", night_end: "すべて完了", night_back: "いずれかのボタンで画面を明るくします", night_dl: "ダウンロード中", night_ex: "展開中", night_inst: "インストール中", pack_n: "+{n} アップデート/DLC", pack_go: "ダウンロードしてインストール", pack_hint: "このページを閉じていても、ゲーム、アップデート、DLC の順にインストールします。", space_why: "展開とインストールの分を含みます。", space_btn: "空き容量を増やす", space_t: "空き容量を増やす", space_hint: "QuestDrop がこのドライブにダウンロードしたファイルです。インストール済みのゲームは PS5 の「設定 > ストレージ」で削除します。", space_none: "このドライブに QuestDrop のダウンロードファイルはありません。", space_done: "もう不要", sort_new: "並び: 新しい順", sort_name: "並び: 名前", sort_size: "並び: サイズ", hb_t: "Homebrew", hb_hint: "作者が GitHub で公開している無料アプリです。/data/homebrew に入り、websrv ランチャーから開きます。", hb_get: "インストール", hb_have: "PS5 にあり", hb_zip: ".zip は展開後に削除されます。", hb_fail: "GitHub が応答しませんでした。少し待ってからお試しください。", hb_multi: "複数のゲーム機", hb_adv: "アドベンチャーゲーム", hb_arcade: "アーケード", hb_video: "動画プレーヤー", hb_files: "ネットワークでのファイル転送",
+    gal_all: "すべて表示(動画 +{n})", gal_games: "ゲームのみ", gal_no_games: "ゲームはありません。動画だけです。", gal_installed: "インストール済み", gal_have: "ダウンロード済み", dl_new: "新しいリンク", nav_dl: "ダウンロード", nav_tb: "マイゲーム", nav_set: "設定", set_accounts: "アカウント", set_lang: "言語", gal_connect: "TorBox アカウントを接続すると、ここにゲームが表示されます。", gal_connect_btn: "TorBox を接続", gal_empty: "TorBox アカウントは空です。「ダウンロード」でリンクを貼り付けて TorBox に送ってください。", gal_go: "マイゲームを見る",
     tab_downloads: "ダウンロード", tab_files: "ファイル", tab_log: "ログ",
     new_download: "新しいダウンロード", link: "ここにリンクを貼り付け",
     folder: "保存先", choose: "選択", connections: "接続数",
@@ -5264,7 +5311,8 @@ async function poll() {
     if (!roots.length || dlEnded || exEnded || streamEnded || Date.now() - rootsLoadedAt > 15000) loadRoots().then(renderDlSpace);
     renderPhone();
     $("page-dl").classList.toggle("busy", dlOn || !!((state.downloads || []).length));
-    renderEasySetup(); renderStream(); renderDownloads(); renderJob(); renderExNow(); renderRestHint(); renderLimitBanner(); renderSettings(); renderCatch(); renderTorbox(); renderRealDebrid(); renderAllDebrid(); renderUseTb(); renderTorrents(); renderUpdate(); renderHelpDiag();
+    renderEasySetup(); renderStream(); renderDownloads(); renderJob(); renderExNow(); renderRestHint(); renderLimitBanner(); renderSettings(); renderCatch(); renderTorbox(); renderRealDebrid(); renderAllDebrid(); renderUseTb(); renderTorrents(); renderUpdate(); renderHelpDiag(); renderNight();
+    if (exEnded) Object.keys(coverKnown).forEach(function (k) { if (k.indexOf(SAVED_COVER) === 0) delete coverKnown[k]; });
     if (!initialDlScroll) {
       initialDlScroll = true;
       if (tab === "dl" && !pkgOn && dlOn) {
@@ -7422,14 +7470,17 @@ function shortName(name) {
   const cutAt = s.search(/\s[-–]?\s*(?:\[|\(|v\d|PS[45]\b|(?:PPSA|CUSA)[-_ ]?\d{5}|(?:EUR|USA|JPN|ASIA)\b)/i);
   return (cutAt > 2 ? s.slice(0, cutAt) : s).replace(/^\s*[\[(][^\])]*[\])]\s*/, "").trim() || s.trim() || String(name || "");
 }
-/* Where the picture of something is, or "" when only the plain one is left. x is a download, a stream, a record or a TorBox item */
+const SAVED_COVER = "/api/torbox/cover?saved=1&key=";
+/* Where the picture of something is, or "" when only the plain one is left; two places when the first may not have it. x is a download, a stream, a record or a TorBox item */
 function coverSrc(x) {
-  if (x.cover && PKG.test(x.name || "")) return "/api/torbox/cover?key=" + x.cover;
   if (x.path && x.state === "done" && PKG.test(x.path)) return "/api/pkg/icon?path=" + encodeURIComponent(x.path) + "&s=" + (x.size || 0);
-  const id = TITLE_ID.exec(x.name || "");
-  return id ? "/api/pkg/icon?title_id=" + id[1].toUpperCase() + id[2] : "";
+  if (x.cover && PKG.test(x.name || "")) return "/api/torbox/cover?key=" + x.cover;
+  const id = TITLE_ID.exec(x.name || ""), icon = id ? "/api/pkg/icon?title_id=" + id[1].toUpperCase() + id[2] : "";
+  /* An archive has its picture only once it was extracted here */
+  return x.cover && firstPart(x.name || "") ? [SAVED_COVER + x.cover, icon] : icon;
 }
 async function loadCover(box, src, tries) {
+  if (coverKnown[src] === "none" && box.dataset.alt && box.dataset.alt !== src) { loadCover(box, box.dataset.alt, 0); return; }
   if (coverKnown[src] === "none" || (tries && !document.contains(box))) return;
   if (coverKnown[src] !== "ok") {
     let status = 0;
@@ -7438,7 +7489,7 @@ async function loadCover(box, src, tries) {
     else if (status === 202 || status === 0) {  /* the PS5 is reading it out of the package */
       if (tries < 30) setTimeout(function () { loadCover(box, src, tries + 1); }, 1500 + tries * 500);
       return;
-    } else { coverKnown[src] = "none"; return; }
+    } else { coverKnown[src] = "none"; if (box.dataset.alt && box.dataset.alt !== src) loadCover(box, box.dataset.alt, 0); return; }
   }
   const img = el("img");
   img.alt = "";
@@ -7460,6 +7511,7 @@ function coverBox(name, src) {
   box.appendChild(el("span", "cv-t", text));
   box.appendChild(el("i", "cv-veil"));
   setCoverPct(box, 100);
+  if (Array.isArray(src)) { box.dataset.alt = src[1]; src = src[0]; }
   if (src) {
     box.dataset.src = src;
     if (coverWatch) coverWatch.observe(box); else setTimeout(function () { loadCover(box, src, 0); }, 0);
@@ -7484,16 +7536,82 @@ function tile(name, src, pct, small, onclick) {
   return b;
 }
 
-/* ---------- the games of the TorBox account ---------- */
+/* ---------- the games of the accounts ---------- */
 let galItems = null, galLoading = false, galAt = 0, galInstalled = null;
 const VIDEO = /\.(mkv|mp4|avi|m4v|mov|wmv|webm|m2ts|srt|ass|vtt)$/i;
 /* Films and series share the account: hidden when most of the bytes are video. When in doubt it is shown */
 function isVideoItem(it) {
   const files = it.files || [];
-  if (!files.length) return VIDEO.test(it.name || "") || /\bS\d{1,2}[ ._-]?E\d{1,3}\b/i.test(it.name || "");
+  if (!files.length) return VIDEO.test(it.name || "") || /\b(S\d{1,2}([ ._-]?E\d{1,3})?|480p|720p|1080p|2160p|blu-?ray|web-?dl|webrip|hdtv|[xh][ .]?26[45]|hevc)\b/i.test(it.name || "");
   let all = 0, video = 0;
   files.forEach(function (f) { const n = Math.max(1, f.size || 0); all += n; if (VIDEO.test(f.name)) video += n; });
   return video > all / 2;
+}
+const ACCOUNTS = ["torbox", "realdebrid", "alldebrid"];
+function itemKey(it) { return it.svc + "-" + it.kind + "-" + it.id; }
+function itemText(it) { return [it.name].concat((it.files || []).map(function (f) { return f.name; })).join(" "); }
+function titleId(text) { const id = TITLE_ID.exec(text); return id ? id[1].toUpperCase() + id[2] : ""; }
+const EXTRA = /\b(dlc|update|upd|patch|backport|season pass|expansion)\b/i;
+/* What the name says it is. "Game + Update + DLC" is the game with everything */
+function itemRole(it) {
+  const name = String(it.name || "").replace(/[._]/g, " "), at = EXTRA.exec(name);
+  if (!at || /[+&]|\b(incl|including|with|all)\b/i.test(name.slice(0, at.index))) return "game";
+  return /dlc|season pass|expansion/i.test(at[0]) ? "dlc" : "update";
+}
+function gameName(it) {
+  const name = shortName(it.name).replace(/[._]/g, " "), at = EXTRA.exec(name);
+  return plainName(at && at.index > 2 ? name.slice(0, at.index) : name);
+}
+/* Updates and DLC go under the cover of their game. An ID of another region is another game to the PS5 */
+function withExtras(items) {
+  const games = items.filter(function (it) { return it.ready && itemRole(it) === "game" && !isVideoItem(it); }), under = {};
+  games.forEach(function (g) { g.extras = []; });
+  items.forEach(function (it) {
+    if (!it.ready || itemRole(it) === "game") return;
+    const id = titleId(itemText(it)), base = gameName(it);
+    const own = games.filter(function (g) {
+      const gid = titleId(itemText(g));
+      return id && gid ? id === gid : base.length > 3 && gameName(g) === base;
+    }).sort(function (a, b) { return b.size - a.size; })[0];
+    if (own) { own.extras.push(it); under[itemKey(it)] = true; }
+  });
+  games.forEach(function (g) { g.extras.sort(function (a, b) { return (itemRole(a) === "dlc") - (itemRole(b) === "dlc"); }); });
+  return items.filter(function (it) { return !under[itemKey(it)]; });
+}
+/* What a drive needs: what is downloaded, archives once more for what comes out, and the copy the PS5 installs */
+function spaceNeed(items) {
+  let all = 0, arc = 0, biggest = 0;
+  items.forEach(function (it) {
+    const size = it.size || 0;
+    all += size;
+    if (isVideoItem(it)) return;
+    if ((it.files || []).some(function (f) { return ARCHIVE.test(f.name); }) || ARCHIVE.test(it.name || "")) arc += size;
+    biggest = Math.max(biggest, size);
+  });
+  return all + arc + (/^\/(data|user)(\/|$)/.test(dlFolder) ? biggest : 0);
+}
+async function openFreeSpace() {
+  const root = rootFor(dlFolder), wrap = el("div"), picked = {};
+  let hist = [], ex = [];
+  try { hist = (await api("GET", "/api/history")).history; ex = (await api("GET", "/api/extractions")).extractions; } catch (e) { /* what was read is shown */ }
+  const files = hist.filter(function (h) { return h.state === "done" && h.size > 0 && rootFor(h.path) === root; }).map(function (h) {
+    const used = PKG.test(h.name) ? galHave({ name: h.name }) === "installed" && !EXTRA.test(h.name.replace(/[._]/g, " ")) : ex.some(function (x) { return x.state === "done" && x.name === h.name; });
+    return { path: h.path, name: h.name, size: h.size, used: used };
+  }).sort(function (a, b) { return (b.used - a.used) || (b.size - a.size); }).slice(0, 12);
+  wrap.appendChild(el("p", "hint", t("space_hint")));
+  if (!files.length) wrap.appendChild(el("p", "empty", t("space_none")));
+  files.forEach(function (f) {
+    const row = el("label", "check"), c = el("input");
+    c.type = "checkbox";
+    c.onchange = function () { picked[f.path] = c.checked; };
+    row.appendChild(c);
+    row.appendChild(el("span", "", f.name + " · " + fmtBytes(f.size) + (f.used ? " · " + t("space_done") : "")));
+    wrap.appendChild(row);
+  });
+  const go = await modal({ title: t("space_t"), node: wrap, yes: files.length ? t("delete_file") : null, no: t("close_btn"), danger: true, wide: true });
+  const paths = files.filter(function (f) { return picked[f.path]; }).map(function (f) { return f.path; });
+  if (!go || !paths.length) return;
+  if (await modal({ title: t("confirm_delete_t"), text: deleteText(paths), items: paths, yes: t("yes_delete"), danger: true })) startJob("/api/fs/delete", { paths: paths });
 }
 function plainName(name) { return shortName(name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); }
 /* "installed", "done" (every file is on the PS5) or "" */
@@ -7504,10 +7622,10 @@ function galHave(it) {
     return historyData.find(function (h) { return h.name === n && (h.state === "done" || h.state === "installed"); });
   });
   if (recs.every(function (h) { return h && h.state === "installed"; })) return "installed";
-  const text = [it.name].concat(files.map(function (f) { return f.name; })).join(" ");
+  const text = itemText({ name: it.name, files: files });
   /* An update or a DLC carries the game's own ID: having the game says nothing about them */
   if (galInstalled && !/\b(dlc|update|upd|patch|backport)\b/i.test(text.replace(/[._]/g, " "))) {
-    const id = TITLE_ID.exec(text), tid = id ? id[1].toUpperCase() + id[2] : "", plain = plainName(it.name);
+    const tid = titleId(text), plain = plainName(it.name);
     if (galInstalled.some(function (g) { return tid ? g.title_id === tid : plain.length > 3 && plainName(g.name) === plain; })) return "installed";
   }
   return recs.every(Boolean) ? "done" : "";
@@ -7516,18 +7634,37 @@ function galMsg(text, bad) { const m = $("gal-msg"); m.hidden = !text; m.textCon
 /* The biggest package is the game; the others are its updates */
 function galItemCover(it) {
   const pkgs = (it.files || []).filter(function (f) { return PKG.test(f.name); }).sort(function (a, b) { return b.size - a.size; });
-  if (it.ready && pkgs.length) return coverSrc({ name: pkgs[0].name, cover: it.kind + "-" + it.id + "-" + pkgs[0].id });
-  return coverSrc({ name: [it.name].concat((it.files || []).map(function (f) { return f.name; })).join(" ") });
+  if (it.svc === "torbox" && it.ready && pkgs.length) return coverSrc({ name: pkgs[0].name, cover: it.kind + "-" + it.id + "-" + pkgs[0].id });
+  const src = coverSrc({ name: itemText(it) }), arc = (it.files || []).find(function (f) { return firstPart(f.name); });
+  return it.svc === "torbox" && it.ready && arc ? [SAVED_COVER + it.kind + "-" + it.id + "-" + arc.id, src] : src;
 }
 async function loadGallery() {
   const s = state && state.settings;
   if (galLoading || !s) return;
-  if (!s.torbox) { galItems = null; drawGallery(); return; }
+  const on = ACCOUNTS.filter(function (a) { return s[a]; });
+  if (!on.length) { galItems = null; drawGallery(); return; }
   galLoading = true;
   $("gal-refresh").disabled = true;
   if (!galItems) drawGallery();
-  try { galItems = (await api("GET", "/api/torbox/library")).items || []; galMsg(""); }
-  catch (e) { galMsg(errText(e.message), true); if (!galItems) galItems = []; }
+  let failed = "";
+  const found = [];
+  for (let i = 0; i < on.length; i++) {
+    try {
+      ((await api("GET", "/api/" + on[i] + "/library")).items || []).forEach(function (it) {
+        it.svc = on[i];
+        if (it.ready === undefined) it.ready = true;  /* AllDebrid lists only what is ready */
+        it.at = Date.parse(it.created || "") || (it.time || 0) * 1000;
+        /* Real-Debrid and AllDebrid list the files of a torrent again as links */
+        if (it.kind === "download" && found.some(function (x) { return x.svc === it.svc && plainName(x.name) === plainName(it.name); })) return;
+        found.push(it);
+      });
+    } catch (e) {
+      failed = errText(e.message);
+      (galItems || []).forEach(function (it) { if (it.svc === on[i]) found.push(it); });
+    }
+  }
+  galItems = found;
+  galMsg(failed, true);
   if (!galInstalled) {
     try { galInstalled = (await api("GET", "/api/pkg/installed")).games || []; } catch (e) { /* no badges from it this time */ }
   }
@@ -7540,9 +7677,9 @@ function drawGallery() {
   const list = $("gal"), s = state && state.settings, term = $("gal-q").value.trim().toLowerCase();
   const on = document.activeElement, focused = on && list.contains(on) ? on.dataset.key : "";
   list.innerHTML = "";
-  $("gal-q").hidden = $("gal-refresh").hidden = !(s && s.torbox);
+  $("gal-q").hidden = $("gal-refresh").hidden = $("gal-sort").hidden = !(s && ACCOUNTS.some(function (a) { return s[a]; }));
   $("gal-all").hidden = true;
-  if (s && !s.torbox) {
+  if (s && $("gal-refresh").hidden) {
     const box = el("div", "gal-empty");
     box.appendChild(el("p", "", t("gal_connect")));
     box.appendChild(actionBtn(t("gal_connect_btn"), function () { openAccount("tb-card"); }, "primary"));
@@ -7553,13 +7690,20 @@ function drawGallery() {
   const all = store("questdrop.galAll") === "1", videos = galItems.filter(isVideoItem).length;
   $("gal-all").hidden = !videos;
   $("gal-all").textContent = all ? t("gal_games") : t("gal_all", { n: videos });
-  const shown = galItems.filter(function (it) { return (all || !isVideoItem(it)) && (!term || (it.name || "").toLowerCase().indexOf(term) >= 0); });
+  const order = store("questdrop.galSort") || "new";
+  $("gal-sort").textContent = t("sort_" + order);
+  const shown = withExtras(galItems).filter(function (it) {
+    return (all || !isVideoItem(it)) && (!term || [it].concat(it.extras || []).some(function (x) { return (x.name || "").toLowerCase().indexOf(term) >= 0; }));
+  }).sort(function (a, b) {
+    return order === "name" ? shortName(a.name).localeCompare(shortName(b.name)) : order === "size" ? (b.size || 0) - (a.size || 0) : (b.at || 0) - (a.at || 0);
+  });
   if (!shown.length) { if ($("gal-msg").hidden) list.appendChild(el("p", "gal-empty", t(term ? "tb_lib_empty" : videos ? "gal_no_games" : "gal_empty"))); return; }
   shown.forEach(function (it) {
     const pct = it.ready ? 100 : Math.min(99, (it.progress || 0) * 100);
-    const small = it.ready ? fmtBytes(it.size) : t("tb_lib_caching") + " · " + Math.floor(pct) + "%";
+    const extras = it.extras || [];
+    const small = it.ready ? fmtBytes([it].concat(extras).reduce(function (n, x) { return n + (x.size || 0); }, 0)) + (extras.length ? " · " + t("pack_n", { n: extras.length }) : "") : t("tb_lib_caching") + " · " + Math.floor(pct) + "%";
     const b = tile(it.name, galItemCover(it), pct, small, function () { openGalItem(it); });
-    b.dataset.key = it.kind + "-" + it.id;
+    b.dataset.key = itemKey(it);
     b.title = it.name;
     const have = it.ready ? galHave(it) : "";
     if (have) b.appendChild(el("span", "tile-tag", t(have === "installed" ? "gal_installed" : "gal_have")));
@@ -7573,17 +7717,41 @@ async function openGalItem(it) {
   const wrap = el("div", "gal-item"), side = el("div", "gal-info"), files = it.files || [], off = {};
   wrap.appendChild(coverBox(it.name, galItemCover(it)));
   wrap.appendChild(side);
-  const free = freeBytesFor(dlFolder);
+  const free = freeBytesFor(dlFolder), parts = [it].concat(it.ready && it.extras || []), size = parts.reduce(function (n, x) { return n + (x.size || 0); }, 0);
+  const pack = parts.length > 1 || files.filter(function (f) { return PKG.test(f.name); }).length > 1;
   side.appendChild(el("p", "gal-file", it.name));
-  side.appendChild(el("p", "hint", [it.size > 0 ? fmtBytes(it.size) : "", files.length > 1 ? t("tb_lib_files", { n: files.length }) : ""].filter(Boolean).join(" · ")));
+  side.appendChild(el("p", "hint", [size > 0 ? fmtBytes(size) : "", files.length > 1 ? t("tb_lib_files", { n: files.length }) : ""].filter(Boolean).join(" · ")));
   const dest = placeNode("dest", dlFolder, t("dl_dest"));
   if (free >= 0) dest.appendChild(el("small", "", t("space_free_short", { free: fmtBytes(free) })));
   side.appendChild(dest);
-  if (it.size > 0 && free >= 0 && it.size > free) side.appendChild(el("p", "msg bad", t("space_not_enough", { need: fmtBytes(it.size), free: fmtBytes(free) })));
+  const room = el("div");
+  side.appendChild(room);
+  function drawRoom() {
+    const need = spaceNeed(parts.filter(function (x) { return !off["part" + itemKey(x)]; }));
+    room.innerHTML = "";
+    if (!it.ready || free < 0 || need <= free) return;
+    room.appendChild(el("p", "msg bad", t("space_not_enough", { need: fmtBytes(need), free: fmtBytes(free) }) + " " + t("space_why")));
+    const a = el("div", "actions");
+    a.appendChild(actionBtn(t("space_btn"), function () { if (modalDone) modalDone(true); openFreeSpace(); }));
+    room.appendChild(a);
+  }
   const msg = el("p", "msg bad"), acts = el("div", "actions");
   msg.hidden = true;
   if (!it.ready) side.appendChild(el("p", "msg", t("tb_lib_caching") + " · " + Math.floor((it.progress || 0) * 100) + "%"));
-  if (it.ready && files.length > 1) {
+  if (parts.length > 1) {
+    const box = el("div", "tb-lib-files gal-parts");
+    parts.forEach(function (x) {
+      const row = el("label", "check"), c = el("input"), key = "part" + itemKey(x), role = itemRole(x);
+      c.type = "checkbox"; c.checked = true;
+      c.onchange = function () { off[key] = !c.checked; drawRoom(); };
+      row.appendChild(c); row.appendChild(el("span", "", t("pkg_kind_" + role) + " · " + x.name + (x.size > 0 ? " · " + fmtBytes(x.size) : "")));
+      box.appendChild(row);
+    });
+    side.appendChild(box);
+  }
+  if (pack) side.appendChild(el("p", "hint", t("pack_hint")));
+  drawRoom();
+  if (it.ready && files.length > 1 && parts.length === 1) {
     const box = el("div", "tb-lib-files");
     files.forEach(function (f) {
       const row = el("label", "check"), c = el("input");
@@ -7597,9 +7765,13 @@ async function openGalItem(it) {
   side.appendChild(msg);
   if (it.ready) {
     const direct = !!(state && state.settings && state.settings.pkg_stream_install && files.length <= 1 && PKG.test(it.name || ""));
-    const go = actionBtn(t(files.length > 1 ? "tb_lib_dl_sel" : direct ? "tb_lib_install" : "tb_lib_dl"), async function () {
-      const body = { kind: it.kind, id: it.id, dir: dlFolder, connections: parseInt($("conns").value, 10) };
-      if (files.length > 1) {
+    const go = actionBtn(t(pack ? "pack_go" : files.length > 1 ? "tb_lib_dl_sel" : direct ? "tb_lib_install" : "tb_lib_dl"), async function () {
+      const chosen = parts.filter(function (x) { return !off["part" + itemKey(x)]; });
+      const bodyOf = function (x) { return { kind: x.kind, id: x.id, dir: dlFolder, connections: parseInt($("conns").value, 10), auto: pack }; };
+      const body = bodyOf(it);
+      if (parts.length > 1) {
+        if (!chosen.length) { msg.textContent = t("tb_none"); msg.hidden = false; return; }
+      } else if (files.length > 1) {
         body.files = files.filter(function (f) { return !off[f.id]; }).map(function (f) { return f.id; });
         if (!body.files.length) { msg.textContent = t("tb_none"); msg.hidden = false; return; }
       } else if (PKG.test(it.name || "")) {
@@ -7610,9 +7782,13 @@ async function openGalItem(it) {
       }
       go.disabled = true; msg.hidden = true;
       try {
-        const res = await api("POST", "/api/torbox/library/download", body);
+        let added = 0;
+        for (let i = 0; i < chosen.length; i++) {
+          added += (await api("POST", "/api/" + chosen[i].svc + "/library/download", parts.length > 1 ? bodyOf(chosen[i]) : body)).added || 1;
+          off["part" + itemKey(chosen[i])] = true;  /* one that is on its way is not asked for again */
+        }
         if (modalDone) modalDone(true);
-        addMsg(t("tb_lib_added", { n: res.added || 1 }), false);
+        addMsg(t("tb_lib_added", { n: added }), false);
         setTimeout(function () { addMsg(""); }, 4000);
         await poll();
         focusDownloads();
@@ -7630,8 +7806,8 @@ async function openGalItem(it) {
     const ok = await modal({ title: t("lib_del_confirm"), items: [it.name], yes: t("lib_del_yes"), no: t("cancel"), danger: true });
     if (!ok) return;
     try {
-      await api("POST", "/api/torbox/library/delete", { kind: it.kind, id: it.id });
-      galItems = (galItems || []).filter(function (x) { return !(x.kind === it.kind && x.id === it.id); });
+      await api("POST", "/api/" + it.svc + "/library/delete", { kind: it.kind, id: it.id });
+      galItems = (galItems || []).filter(function (x) { return itemKey(x) !== itemKey(it); });
       drawGallery();
       galMsg(t("lib_deleted"));
     } catch (e) { galMsg(errText(e.message), true); }
@@ -7640,13 +7816,135 @@ async function openGalItem(it) {
   await modal({ title: shortName(it.name), node: wrap, yes: null, no: t("close_btn"), wide: true });
   /* Back where the controller was */
   if (TV && tab === "tb" && !modalDone) {
-    const back = $("gal").querySelector('[data-key="' + it.kind + "-" + it.id + '"]');
+    const back = $("gal").querySelector('[data-key="' + CSS.escape(itemKey(it)) + '"]');
     if (back) back.focus();
   }
 }
 $("gal-q").oninput = drawGallery;
 $("gal-refresh").onclick = function () { galInstalled = null; loadGallery(); };
 $("gal-all").onclick = function () { store("questdrop.galAll", store("questdrop.galAll") === "1" ? "0" : "1"); drawGallery(); };
+$("gal-sort").onclick = function () {
+  const all = ["new", "name", "size"], at = all.indexOf(store("questdrop.galSort") || "new");
+  store("questdrop.galSort", all[(at + 1) % all.length]);
+  drawGallery();
+};
+$("gal-hb").onclick = openHomebrew;
+
+/* ---------- free apps, from their authors' releases ---------- */
+/* Checked by hand on 30 Dec 2026: published by who makes them, with their source and licence, no console's files inside.
+ * dir is the folder inside the zip */
+const HOMEBREW = [
+  { name: "RetroArch", about: "hb_multi", repo: "ps5-payload-dev/websrv", file: /^RetroArch\.zip$/, dir: "RetroArch" },
+  { name: "Mednafen", about: "hb_multi", repo: "ps5-payload-dev/websrv", file: /^Mednafen\.zip$/, dir: "Mednafen" },
+  { name: "pSNES", about: "Super Nintendo", repo: "ps5-payload-dev/websrv", file: /^psnes-.*\.zip$/, dir: "psnes" },
+  { name: "pNES", about: "NES", repo: "ps5-payload-dev/websrv", file: /^pnes-.*\.zip$/, dir: "pnes" },
+  { name: "pGBA", about: "Game Boy Advance", repo: "ps5-payload-dev/websrv", file: /^pgba-.*\.zip$/, dir: "pgba" },
+  { name: "pGEN", about: "Mega Drive · Genesis", repo: "ps5-payload-dev/websrv", file: /^pgen-.*\.zip$/, dir: "pgen" },
+  { name: "pFBNeo", about: "hb_arcade", repo: "ps5-payload-dev/websrv", file: /^pfbneo-.*\.zip$/, dir: "pfbneo" },
+  { name: "ScummVM", about: "hb_adv", repo: "ps5-payload-dev/websrv", file: /^ScummVM\.zip$/, dir: "ScummVM" },
+  { name: "FFplay", about: "hb_video", repo: "ps5-payload-dev/websrv", file: /^FFplay\.zip$/, dir: "FFplay" },
+  { name: "ezRemote Client", about: "hb_files", repo: "cy33hc/ps5-ezremote-client", file: /^ezremote-client\.zip$/, dir: "ezremote-client" }
+];
+const HB_DIR = "/data/homebrew", hbReleases = {};
+async function openHomebrew() {
+  const wrap = el("div"), msg = el("p", "msg bad");
+  msg.hidden = true;
+  wrap.appendChild(el("p", "hint", t("hb_hint") + " " + t("hb_zip")));
+  wrap.appendChild(msg);
+  let there = [];
+  try { there = ((await api("GET", "/api/fs/list?path=" + encodeURIComponent(HB_DIR))).entries || []).map(function (e) { return e.name; }); } catch (e) { /* no folder yet */ }
+  HOMEBREW.forEach(function (h) {
+    const card = el("div", "tb-lib-item"), head = el("div", "name", h.name), acts = el("div", "actions");
+    card.appendChild(head);
+    card.appendChild(el("p", "hint", (/^hb_/.test(h.about) ? t(h.about) : h.about) + " · github.com/" + h.repo));
+    if (there.indexOf(h.dir) >= 0) head.appendChild(el("span", "badge done", t("hb_have")));
+    else {
+      const go = actionBtn(t("hb_get"), async function () {
+        go.disabled = true; msg.hidden = true;
+        try {
+          /* GitHub is asked only now, for this one project */
+          if (!hbReleases[h.repo]) {
+            const r = await fetch("https://api.github.com/repos/" + h.repo + "/releases/latest");
+            if (!r.ok) throw new Error(t("hb_fail"));
+            hbReleases[h.repo] = (await r.json()).assets || [];
+          }
+          const a = hbReleases[h.repo].find(function (x) { return h.file.test(x.name) && /^sha256:/.test(x.digest || "") && x.browser_download_url.indexOf("https://github.com/" + h.repo + "/") === 0; });
+          if (!a) throw new Error(t("hb_fail"));
+          try { await api("POST", "/api/fs/mkdir", { path: HB_DIR }); } catch (e) { /* it is there */ }
+          await api("POST", "/api/downloads", { url: a.browser_download_url, name: a.name, dir: HB_DIR, connections: parseInt($("conns").value, 10), homebrew: true, sha256: a.digest.slice(7) });
+          if (modalDone) modalDone(true);
+          await poll();
+          focusDownloads();
+        } catch (e) {
+          msg.textContent = e instanceof TypeError ? t("hb_fail") : errText(e.message); msg.hidden = false; go.disabled = false; go.focus();
+        }
+      }, "primary");
+      acts.appendChild(go);
+      card.appendChild(acts);
+    }
+    wrap.appendChild(card);
+  });
+  await modal({ title: t("hb_t"), node: wrap, yes: null, no: t("close_btn"), wide: true });
+}
+
+/* ---------- night mode ---------- */
+const NIGHT_IDLE = 60000;
+let nightTouched = Date.now(), nightSeen = false;
+function nightOn() { return !!(state && state.auto && state.auto.night); }
+async function toggleNight() {
+  const on = nightOn();
+  if (!on && !(await modal({ title: t("night_t"), text: t("night_ask"), yes: t("night_start"), no: t("cancel") }))) return;
+  act(async function () {
+    await api("POST", "/api/night", { on: !on });
+    if (!on) nightTouched = 0;  /* on the TV the screen goes dark at once */
+    else nightSeen = false;
+  });
+}
+document.querySelectorAll("[data-night]").forEach(function (b) { b.onclick = toggleNight; });
+/* What is going on, in one line, and how much of it is done */
+function nightNow() {
+  const dls = (state.downloads || []).filter(function (d) { return d.state === "running" || d.state === "queued"; }), job = state.job;
+  if (dls.length) {
+    let size = 0, done = 0;
+    dls.forEach(function (d) { size += Math.max(0, d.size); done += d.done || 0; });
+    const first = dls.find(function (d) { return d.state === "running"; }) || dls[0];
+    return { text: t("night_dl") + " · " + shortName(first.name) + (dls.length > 1 ? " +" + (dls.length - 1) : ""), pct: size > 0 ? done / size * 100 : 0 };
+  }
+  if (job && job.op === "extract" && job.state === "running") return { text: t("night_ex") + " · " + shortName(baseName(job.path || "")), pct: job.total > 0 ? job.done / job.total * 100 : 0 };
+  if (state.pkg_active) return { text: t("night_inst"), pct: -1 };
+  return { text: t(nightOn() ? "night_wait" : "night_end"), pct: -1 };
+}
+function renderNight() {
+  const on = nightOn(), a = state && state.auto;
+  document.querySelectorAll("[data-night]").forEach(function (b) { b.textContent = t(on ? "night_on" : "night_btn"); });
+  if (on) nightSeen = true;
+  const last = a && a.last, codes = { no_game: "auto_no_game", not_genuine: "auto_not_genuine" };
+  $("auto-msg").hidden = !last;
+  if (last) $("auto-msg").textContent = t("auto_failed", { name: last.name, error: codes[last.error] ? t(codes[last.error]) : errText(last.error) });
+  /* Once dark it stays until a button is pressed, to tell how it went */
+  const dark = TV && !!a && (on ? !modalDone && Date.now() - nightTouched > NIGHT_IDLE : nightSeen && !$("night").hidden);
+  $("night").hidden = !dark;
+  if (!dark) { if (!on) nightSeen = false; return; }
+  const now = nightNow(), d = new Date();
+  $("night-clock").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  $("night-what").textContent = now.text + (now.pct >= 0 ? " · " + Math.floor(now.pct) + "%" : "");
+  $("night-bar").style.visibility = now.pct >= 0 ? "visible" : "hidden";
+  $("night-fill").style.width = Math.max(0, Math.min(100, now.pct)) + "%";
+  $("night-line").textContent = [a.waiting ? t("night_left", { n: a.waiting }) : "", a.installed || a.failed ? t("night_sum", { ok: a.installed, bad: a.failed }) : ""].filter(Boolean).join(" · ");
+  /* It moves a little every minute, for the sake of the screen */
+  $("night-in").style.transform = "translate(" + (d.getMinutes() % 5 - 2) * 3 + "vw," + (d.getMinutes() % 7 - 3) * 3 + "vh)";
+}
+/* 1 when the touch only lights the screen up */
+function wakeScreen() {
+  const dark = !$("night").hidden;
+  nightTouched = Date.now();
+  if (dark) { $("night").hidden = true; if (!nightOn()) nightSeen = false; }
+  return dark;
+}
+["keydown", "mousedown", "touchstart"].forEach(function (n) {
+  document.addEventListener(n, function (e) { if (wakeScreen()) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
+});
+
 /* What TorBox is still downloading moves by itself */
 setInterval(function () {
   if (tab === "tb" && !modalDone && galItems && Date.now() - galAt > 9000 && galItems.some(function (it) { return !it.ready; })) loadGallery();
@@ -8623,7 +8921,7 @@ async function loadHistory() {
     historyData.forEach(function (h) { knownDoneIds[h.id] = true; });
   } else {
     historyData.forEach(function (h) {
-      if (!knownDoneIds[h.id] && h.state === "done" && !h.managed) {
+      if (!knownDoneIds[h.id] && h.state === "done" && !h.managed && !nightOn()) {
         if (PKG.test(h.name) && !freshPkg) freshPkg = h;
         else if (ARCHIVE.test(h.name)) {
           const sk = archiveSetKey(h.path), prev = pendingAutoArcs[sk];
@@ -8768,7 +9066,7 @@ async function loadExtractions() {
     exData.forEach(function (x) {
       if (x.state === "done" && !knownExDoneIds[x.id]) {
         knownExDoneIds[x.id] = true;
-        if (!x.managed && x.pkgs && x.pkgs.length && !freshEx) freshEx = x;
+        if (!x.managed && !nightOn() && x.pkgs && x.pkgs.length && !freshEx) freshEx = x;
       }
     });
   }
@@ -9458,6 +9756,21 @@ function renderActions() {
   $("fs-all").indeterminate = sel.length > 0 && !$("fs-all").checked;
   renderFavButton();
 }
+const OPENS = /\.(pdf|txt|nfo|md|log|ini|json|png|jpe?g)$/i;
+/* The phone's own browser shows it. The PS5's has no tabs to come back from and no PDF reader */
+async function openFile(path) {
+  const name = baseName(path), url = "/api/fs/file/" + encodeURIComponent(name) + "?path=" + encodeURIComponent(path);
+  if (!TV) { window.open(url, "_blank"); return; }
+  if (/\.pdf$/i.test(name)) { modal({ title: name, text: t("file_pdf_tv"), yes: null, no: t("close_btn") }); return; }
+  let node;
+  if (/\.(png|jpe?g)$/i.test(name)) { node = el("img", "file-pic"); node.alt = name; node.src = url; }
+  else {
+    let text = "";
+    try { const r = await fetch(url); text = await r.text(); } catch (e) { text = t("offline"); }
+    node = el("pre", "file-text", text.slice(0, 200000));
+  }
+  modal({ title: name, node: node, yes: null, no: t("close_btn"), wide: true });
+}
 function renderFs() {
   if (!$("fs-list")) return;
   renderRoots($("roots"), openFolder, fsPath);
@@ -9487,11 +9800,18 @@ function renderFs() {
     const nm = el("span", "nm", e.name);
     if (game) nm.appendChild(el("small", "", [game.name !== e.name ? game.name : "", game.title_id, game.version ? "v" + game.version : ""].filter(Boolean).join(" · ")));
     row.appendChild(nm);
+    const opens = !e.dir && OPENS.test(e.name) && e.size <= 32 * 1024 * 1024;
+    if (opens) {
+      const b = actionBtn(t("file_open"), function () { openFile(full); });
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      row.appendChild(b);
+    }
     row.appendChild(el("span", "sz", e.dir ? "" : fmtBytes(e.size)));
     row.appendChild(el("span", "dt", fmtDate(e.mtime)));
     if (e.dir) row.appendChild(el("span", "go", "›"));
     row.onclick = function () {
       if (e.dir) openFolder(full);
+      else if (opens) openFile(full);
       else { cb.checked = !cb.checked; pick(); }
     };
     list.appendChild(row);
@@ -10649,6 +10969,10 @@ if (TV) {
         const b = pad.buttons;
         const pressed = function (i) { return !!(b[i] && b[i].pressed); };
         const edge = function (i) { const p = pressed(i), w = !!gpPrev[i]; gpPrev[i] = p; return p && !w; };
+        const touched = b.some(function (x) { return x && x.pressed; }) || (pad.axes || []).slice(0, 2).some(function (x) { return Math.abs(x) > 0.55; });
+        if (touched && wakeScreen()) gpPrev._wake = true;
+        if (!touched) gpPrev._wake = false;
+        if (gpPrev._wake) { b.forEach(function (x, i) { edge(i); }); requestAnimationFrame(pollGamepad); return; }
         if (edge(4) && !modalDone) cycleTvTab(-1);       /* L1 */
         if (edge(5) && !modalDone) cycleTvTab(1);        /* R1 */
         if (edge(0)) {                                   /* Cross (×): click focused element */
