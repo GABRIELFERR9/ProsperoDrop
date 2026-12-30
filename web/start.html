@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuestDrop</title>
 <style>
-:root { --bg: #dfe6ff; --ink: #141a3c; --accent: #2f45e0; color-scheme: light; }
+:root { --bg: #0b0a1c; --ink: #fff; --accent: #fff; color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; display: flex; align-items: center;
@@ -18,8 +18,8 @@ header { display: flex; align-items: center; gap: 1.2vw; font-size: 2vw; font-we
 ol { list-style: none; counter-reset: step; padding: 0; margin: 0; }
 li { counter-increment: step; display: flex; gap: 1em; margin: .8em 0; overflow-wrap: anywhere; }
 li::before { content: "0" counter(step); color: var(--accent); font: bold 1em/1.45 monospace; }
-.hint { color: #4a5280; font-size: .94em; margin: 2vw 0; }
-.btn { display: inline-block; background: var(--accent); color: #fff; padding: .65em 1.5em;
+.hint { color: #c9c6de; font-size: .94em; margin: 2vw 0; }
+.btn { display: inline-block; background: var(--accent); color: #0b0a1c; padding: .65em 1.5em;
   font-weight: 750; text-decoration: none; border-radius: .4em; }
 .btn:focus { outline: 3px solid var(--ink); outline-offset: 5px; }
 .spin { height: .4em; width: 9em; background: var(--accent); margin-top: 3vw; }

@@ -244,7 +244,7 @@ select {
   border: 0; background: transparent; color: var(--ink-dim); font: inherit; font-size: .82em; font-weight: 600;
   padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: background .16s, color .16s;
 }
-.mode-seg button.sel { background: var(--ps-blue); color: #fff; box-shadow: 0 2px 10px rgba(0, 112, 243, .4); }
+.mode-seg button.sel { background: var(--ps-blue); color: var(--bg-deep); box-shadow: 0 2px 10px rgba(0, 112, 243, .4); }
 .multi-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .multi-row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) auto; gap: 6px; align-items: center;
@@ -1388,15 +1388,15 @@ header .ver,
   background: var(--ps-cyan); box-shadow: 0 0 8px var(--ps-cyan);
   display: inline-block; margin-left: 4px;
 }
-/* ---------- The shelf: light, covers first, one place at a time ---------- */
+/* ---------- The look: dark, the game first, one place at a time ---------- */
 html.shelf {
-  --acc-rgb: 47, 69, 224; --bg-deep: #dfe6ff; --bg-glow-1: transparent; --bg-glow-2: transparent;
-  --surface: #fff; --surface-soft: #eef1ff; --surface-soft-hover: #e1e6ff;
-  --ink: #141a3c; --ink-dim: #4a5280; --ink-mute: #5d6590; --line: #cdd5f5; --line-bright: #2f45e0;
-  --ps-blue: #2f45e0; --ps-cyan: #2f45e0; --ok: #0f7a5c; --warn: #96500a; --bad: #b3261e; --bar-bg: #cdd5f5;
-  --poster: #fff; --print: #141a3c; --radius: 14px; --focus-ring: #2f45e0; --focus-glow: rgba(47, 69, 224, .35);
+  --acc-rgb: 185, 176, 255; --bg-deep: #0b0a1c; --bg-glow-1: transparent; --bg-glow-2: transparent;
+  --surface: #191733; --surface-soft: #27244a; --surface-soft-hover: #35315f;
+  --ink: #fff; --ink-dim: #c9c6de; --ink-mute: #aeaac9; --line: #3a3668; --line-bright: #b9b0ff;
+  --ps-blue: #b9b0ff; --ps-cyan: #b9b0ff; --ok: #7fe3b8; --warn: #ffd08a; --bad: #ffa3a3; --bar-bg: #3a3668;
+  --poster: #191733; --print: #fff; --radius: 14px; --focus-ring: #fff; --focus-glow: rgba(255, 255, 255, .35);
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --texture: none;
-  color-scheme: light;
+  color-scheme: dark;
 }
 .shelf body { background: var(--bg-deep); color: var(--ink); }
 .shelf header { position: static; background: none; border: 0; }
@@ -1405,12 +1405,12 @@ html.shelf {
 .shelf .brand-controls { margin: 0; }
 .shelf header nav { display: flex; gap: 6px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 .shelf header nav button, .shelf header nav button.sel { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 1em; font-weight: 700; color: var(--ink-dim); background: none; box-shadow: none; }
-.shelf header nav button:hover { background: rgba(255, 255, 255, .6); color: var(--ink); }
-.shelf header nav button.sel { background: var(--ink); color: #fff; }
+.shelf header nav button:hover { background: rgba(255, 255, 255, .14); color: var(--ink); }
+.shelf header nav button.sel { background: #fff; color: var(--bg-deep); }
 .shelf header nav button svg { width: 20px; height: 20px; }
 .subnav { display: flex; gap: 6px; padding: 4px 3vw 0; flex-wrap: wrap; }
 .subnav button { border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-dim); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-.subnav button.sel { background: #fff; color: var(--ps-cyan); }
+.subnav button.sel { background: var(--surface-soft); color: var(--ink); }
 .subnav .tab-n { margin-left: 6px; }
 .shelf main > .card, .shelf main > section:not(#page-dl), .shelf .dl-grid { max-width: 1500px; margin: 14px auto 32px; padding-inline: 3vw; }
 .shelf main > .card { margin-inline: 3vw; padding: 16px 20px; }
@@ -1424,11 +1424,12 @@ html.shelf {
 .shelf .dl-main .dl { background: var(--surface); border: 0; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: none; }
 .shelf .btn { border: 0; border-radius: 12px; background: var(--surface-soft); color: var(--ink); font-weight: 700; box-shadow: none; text-shadow: none; }
 .shelf .btn:hover:not(:disabled) { background: var(--surface-soft-hover); transform: none; }
-.shelf .btn.primary, .shelf .btn.primary:hover:not(:disabled) { background: var(--ps-cyan); color: #fff; }
-.shelf .btn.danger { background: #fdecea; color: var(--bad); }
-.shelf .btn.danger:hover:not(:disabled) { background: var(--bad); color: #fff; }
+.shelf .btn.primary, .shelf .btn.primary:hover:not(:disabled) { background: #fff; color: var(--bg-deep); }
+.shelf .btn.primary:hover:not(:disabled) { background: #e2deff; }
+.shelf .btn.danger { background: #43182a; color: var(--bad); }
+.shelf .btn.danger:hover:not(:disabled) { background: var(--bad); color: #2b0510; }
 .shelf input[type=text], .shelf input[type=password], .shelf textarea, .shelf select, .shelf .folder { background-color: var(--surface-soft); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; }
-.shelf select option { background: #fff; color: var(--ink); }
+.shelf select option { background: var(--surface); color: var(--ink); }
 .shelf input::placeholder, .shelf textarea::placeholder { color: var(--ink-mute); opacity: 1; }
 .shelf .bar { height: 10px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
 .shelf .bar > div { background: var(--ps-cyan); border-radius: 999px; box-shadow: none; animation: none; }
@@ -1443,7 +1444,7 @@ html.shelf {
 .cv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .cv-t { position: relative; z-index: 1; padding: 12px; font-weight: 800; font-size: 1.05em; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .cv.has-img .cv-t { display: none; }
-.cv-veil { position: absolute; left: 0; right: 0; top: 0; background: rgba(20, 26, 60, .58); border-bottom: 3px solid #fff; transition: height .8s linear; }
+.cv-veil { position: absolute; left: 0; right: 0; top: 0; background: rgba(9, 8, 24, .66); border-bottom: 3px solid #fff; transition: height .8s linear; }
 .gal { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px 16px; }
 .tile { display: block; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 16px; }
 .tile { position: relative; }
@@ -1482,12 +1483,12 @@ html.shelf {
 /* The phone's code on the TV: a strip, first only while there is nothing on the way */
 .shelf #page-dl { display: flex; flex-direction: column; }
 .shelf #page-dl.busy .scene { order: 2; }
-.shelf .scene { width: auto; margin: 14px 3vw; padding: 20px 26px; min-height: 0; border-radius: 18px; background: #fff; color: var(--ink); display: flex; flex-direction: row; align-items: center; gap: 28px; flex-wrap: wrap; }
+.shelf .scene { width: auto; margin: 14px 3vw; padding: 20px 26px; min-height: 0; border-radius: 18px; background: var(--surface); color: var(--ink); display: flex; flex-direction: row; align-items: center; gap: 28px; flex-wrap: wrap; }
 .shelf .pair { width: auto; flex: 1 1 480px; margin: 0; gap: 24px; }
 .shelf .pair .qr { width: 190px; box-shadow: none; }
 .shelf .pair h2 { font: 800 1.35em/1.2 var(--display); }
 .shelf .pair li { font-size: 1em; }
-.shelf .pair li::before { font: 800 .85em/1.3 var(--display); color: #fff; box-shadow: none; }
+.shelf .pair li::before { font: 800 .85em/1.3 var(--display); background: #fff; color: var(--bg-deep); box-shadow: none; }
 .shelf .scene .or { margin: 0; font-size: 1em; }
 .shelf .scene .or > span:first-child { display: block; color: var(--ink-dim); text-transform: none; font-weight: 600; opacity: 1; }
 .shelf .scene .addr { background: none; border: 0; padding: 0; box-shadow: none; color: var(--ink); font: 800 1.5em/1.3 var(--display); }
@@ -1495,39 +1496,71 @@ html.shelf {
 /* Small parts written for a dark page */
 .shelf .badge, .shelf .step-pill, .shelf .step-info, .shelf .spd-chip, .shelf .sum-pill, .shelf .link-chip, .shelf .chip-btn, .shelf .pc-badge { border: 0; background: var(--surface-soft); color: var(--ink-dim); box-shadow: none; text-transform: none; }
 .shelf .badge::before { display: none; }
-.shelf .badge.running, .shelf .badge.installing, .shelf .step-pill.active { background: var(--ps-cyan); color: #fff; }
+.shelf .badge.running, .shelf .badge.installing, .shelf .step-pill.active { background: var(--ps-cyan); color: var(--bg-deep); }
 .shelf .badge.done, .shelf .step-pill.done { background: #d9f2e8; color: #0b5c45; }
-.shelf .badge.failed, .shelf .badge.cancelled { background: #fdecea; color: var(--bad); }
+.shelf .badge.failed, .shelf .badge.cancelled { background: #43182a; color: var(--bad); }
 .shelf .spd-val, .shelf .spd-lbl, .shelf .spd-sub { color: var(--ink); text-shadow: none; }
 .shelf .spd-chart, .shelf .stats > div, .shelf .pass-box, .shelf .hub-box, .shelf .net-opts-row, .shelf .live-prov-bar, .shelf .es-row { background: var(--surface-soft); border: 0; box-shadow: none; }
-.shelf .msg.ok, .shelf .toast-bar { background: #d9f2e8; color: #0b5c45; border-color: transparent; }
-.shelf .msg.bad:not(:empty), .shelf .err-box, .shelf .toast-bar.bad { background: #fdecea; color: #8c1d18; border-color: transparent; }
+.shelf .msg.ok, .shelf .toast-bar { background: #123f33; color: #a9f0d3; border-color: transparent; }
+.shelf .msg.bad:not(:empty), .shelf .err-box, .shelf .toast-bar.bad { background: #43182a; color: #ffc4c4; border-color: transparent; }
 .shelf .err-box * { color: inherit; }
-.shelf .rest-hint, .shelf .limit-alert, .shelf .faq.warn { background: #fff1d6; color: #6b3a05; border: 0; }
+.shelf .rest-hint, .shelf .limit-alert, .shelf .faq.warn { background: #3f2d10; color: #ffdca3; border: 0; }
 .shelf .faq.warn summary, .shelf .limit-alert * { color: inherit; }
-.shelf .modal { background: #fff; color: var(--ink); border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(20, 26, 60, .3); }
-.shelf .modal-back { background: rgba(20, 26, 60, .55); }
+.shelf .modal { background: var(--surface); color: var(--ink); border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.shelf .modal-back { background: rgba(5, 4, 14, .74); }
 .shelf .modal h3 { color: var(--ink); }
-.shelf .upd-toast { top: 14px; background: #fff; color: var(--ink); border: 2px solid var(--ps-cyan); }
-.shelf .item.sel { background: var(--ps-cyan); color: #fff; }
+.shelf .upd-toast { top: 14px; background: var(--surface); color: var(--ink); border: 2px solid var(--ps-cyan); }
+.shelf .item.sel { background: var(--ps-cyan); color: var(--bg-deep); }
 .shelf #fs-list { background: none; }
 .shelf .set-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
 .shelf .set-accounts .card { margin-bottom: 12px; }
-.shelf .tv-dock { background: #fff !important; border: 0 !important; box-shadow: none !important; }
+.shelf .tv-dock { background: var(--bg-deep) !important; border: 0 !important; box-shadow: none !important; }
 .shelf .tv-dock-btn:hover, .shelf .tv-dock-btn:focus { color: var(--ink); }
-.shelf .tv-key { background: var(--ink); border: 0; color: #fff !important; box-shadow: none; }
+.shelf .tv-key { background: var(--ink); border: 0; color: var(--bg-deep) !important; box-shadow: none; }
 .shelf body.tv { font-size: 21px; }
 .shelf .modal-back { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gal-info .actions { margin-bottom: 8px; }
-.shelf .roots .root-btn, .shelf .roots .root-btn.primary, .shelf .roots .root-btn.primary:hover:not(:disabled) { background: #fff; color: var(--ink); }
+.shelf .roots .root-btn, .shelf .roots .root-btn.primary, .shelf .roots .root-btn.primary:hover:not(:disabled) { background: var(--surface); color: var(--ink); }
 .shelf .roots .root-btn.primary { box-shadow: inset 0 0 0 3px var(--ps-cyan); }
 .shelf body.tv main > section:not(#page-dl), .shelf body.tv .dl-grid { width: 100%; max-width: none; }
 .tv .gal { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px 22px; }
 
+/* ---------- The chosen game fills the screen, and lights up from the bottom as it arrives ---------- */
+.shelf header { position: relative; z-index: 6; }
+#stage { display: none; }
+#page-tb.on { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: hidden; background: var(--bg-deep); }
+#page-tb.on[hidden] { display: none; }
+#page-tb.on .gal-head, #page-tb.on #gal-msg { display: none; }
+#page-tb.on #stage { display: block; }
+#st-bg, #st-art, #st-shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
+#st-art { object-fit: cover; }
+#st-bg { background-image: linear-gradient(120deg, rgba(9, 8, 24, .55) 0, rgba(9, 8, 24, 0) 75%); }
+#st-cover { position: absolute; right: 7vw; top: 13vh; width: min(46vh, 34vw); }
+#st-cover .cv { border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
+#st-cover .cv-t { font-size: 2em; padding: 24px; }
+#st-veil { position: absolute; top: 0; left: 0; right: 0; background: rgba(9, 8, 24, .66); border-bottom: 3px solid #fff; transition: height .9s linear; }
+#st-pct { position: absolute; right: 56px; bottom: 6px; font-size: 3.2em; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+#st-shade { background: linear-gradient(to top, rgba(9, 8, 24, .95) 0, rgba(9, 8, 24, .82) 34%, rgba(9, 8, 24, 0) 70%), linear-gradient(to bottom, rgba(9, 8, 24, .78) 0, rgba(9, 8, 24, .72) 80px, rgba(9, 8, 24, 0) 190px); }
+#st-text { position: absolute; left: 56px; right: 56px; bottom: 262px; }
+#st-name { margin: 0 0 6px !important; max-width: 60vw; font-size: clamp(2.2em, 4.6vw, 4.4em) !important; line-height: 1.05; padding-bottom: .16em; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#st-info { margin: 0; max-width: 60vw; font-size: 1.15em; line-height: 1.4; }
+#st-acts { position: absolute; right: 56px; bottom: 262px; display: flex; gap: 10px; }
+#st-acts .btn { padding: 12px 20px; border-radius: 999px !important; background: rgba(11, 10, 28, .78); }
+#st-go { position: absolute; right: 56px; bottom: 104px; min-width: 220px; padding: 18px 34px; border-radius: 999px !important; font-size: 1.2em; }
+#page-tb.on #gal { position: absolute; left: 44px; right: 390px; bottom: 78px; height: 160px; padding: 0 12px; display: flex; align-items: flex-end; gap: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#page-tb.on #gal::-webkit-scrollbar { display: none; }
+#page-tb.on .tile { flex: 0 0 96px; margin-bottom: 14px; }
+#page-tb.on .tile.on { flex-basis: 132px; }
+#page-tb.on .tile b, #page-tb.on .tile small, #page-tb.on .tile-tag { display: none; }
+#page-tb.on .tile .cv-t { font-size: .68em; padding: 7px; }
+#page-tb.on .tile.on .cv, #page-tb.on .tile:focus .cv { box-shadow: 0 0 0 4px #fff; }
+#st-next { display: none; }
+@media (prefers-reduced-motion: reduce) { #st-veil, .cv-veil { transition: none; } }
+
 @media (max-width: 760px) {
   body:not(.tv) main { padding: 0 0 96px; }
   .shelf .head-inner { padding: 14px 16px 6px; }
-  .shelf body:not(.tv) header nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; justify-content: space-around; gap: 0; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-radius: 0; }
+  .shelf body:not(.tv) header nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; justify-content: space-around; gap: 0; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: var(--bg-deep); border-radius: 0; }
   .shelf body:not(.tv) header nav button, .shelf body:not(.tv) header nav button.sel { flex: 1 1 0; flex-direction: column; gap: 3px; padding: 5px 2px; font-size: .78em; background: none; color: var(--ink-dim); }
   .shelf body:not(.tv) header nav button.sel { color: var(--ps-cyan); }
   .subnav { padding: 0 12px; }
@@ -1544,6 +1577,26 @@ html.shelf {
   .gal-item .cv { width: 150px; }
   .shelf .dl.with-cover { display: block; }
   .shelf .dl > .cv { width: 62%; margin: 0 auto 14px; }
+  #page-tb.on { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  #page-tb.on #gal { display: none; }
+  #st-cover { left: 0; right: 0; margin: 0 auto; top: 84px; width: min(72vw, 38vh); }
+  #st-pct { right: 20px; }
+  #st-shade { background: linear-gradient(to top, rgba(9, 8, 24, .97) 0, rgba(9, 8, 24, .86) 42%, rgba(9, 8, 24, 0) 72%), linear-gradient(to bottom, rgba(9, 8, 24, .6) 0, rgba(9, 8, 24, 0) 110px); }
+  #st-text { left: 20px; right: 20px; bottom: 230px; }
+  #st-name { max-width: none; font-size: 2.1em !important; }
+  #st-info { max-width: none; font-size: 1em; }
+  #st-go { left: 20px; right: 20px; bottom: 156px; padding: 16px; }
+  #st-acts { left: 20px; right: 20px; bottom: 98px; }
+  #st-acts .btn { flex: 1 1 0; }
+  #st-next { position: absolute; left: 0; right: 0; bottom: 0; height: 86px; padding: 0 20px; border: 0; background: var(--bg-deep); color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; }
+  #st-next[hidden] { display: none; }
+  #st-next-cv { flex: 0 0 58px; }
+  #st-next-cv .cv { border-radius: 12px; }
+  #st-next-cv .cv-t { font-size: .5em; padding: 5px; }
+  #st-next b, #st-next small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #st-next small { color: var(--ink-dim); }
+  #st-next > span + span { flex: 1 1 0; min-width: 0; }
+  #st-next svg { flex: none; width: 26px; height: 26px; }
 }
 </style>
 </head>
@@ -1738,6 +1791,17 @@ html.shelf {
   </section>
 
   <section id="page-tb" hidden>
+    <div id="stage">
+      <div id="st-bg"></div>
+      <div id="st-cover" aria-hidden="true"></div>
+      <img id="st-art" alt="" hidden>
+      <div id="st-shade"></div>
+      <div id="st-veil" hidden><span id="st-pct"></span></div>
+      <div id="st-text"><h2 id="st-name"></h2><p id="st-info" role="status"></p></div>
+      <div id="st-acts"><button type="button" class="btn" id="st-more" data-t="st_more"></button><button type="button" class="btn" id="st-all" data-t="st_all"></button></div>
+      <button type="button" class="btn primary" id="st-go"></button>
+      <button type="button" id="st-next"><span id="st-next-cv" aria-hidden="true"></span><span><b id="st-next-name"></b><small id="st-next-info"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
+    </div>
     <div class="gal-head">
       <h2 data-t="nav_tb"></h2>
       <input type="text" id="gal-q" autocomplete="off" spellcheck="false">
@@ -1938,6 +2002,7 @@ html.shelf {
 "use strict";
 const I18N = {
   en: {
+    st_more: "Options", st_all: "All games", st_fits: "Fits on the PS5", st_of: "{done} of {size}", st_left: "{t} left",
     file_open: "Open", file_pdf_tv: "The PS5's browser cannot show a PDF. Open QuestDrop on your phone or PC and tap this file there.",
     auto_failed: "{name} was left out: {error}", auto_no_game: "its game is not on the PS5", auto_not_genuine: "it is not the file its author published",
     night_btn: "Night mode", night_on: "Night mode: on", night_t: "Night mode", night_ask: "What you download from now on is extracted and installed by itself, even with this page closed. It turns off when everything is done. Do not put the PS5 in rest mode.", night_start: "Turn on", night_stop: "Turn off", night_wait: "Waiting for downloads", night_left: "{n} left to extract or install", night_sum: "{ok} installed, {bad} failed", night_end: "All done", night_back: "Press any button to light up the screen", night_dl: "Downloading", night_ex: "Extracting", night_inst: "Installing", pack_n: "+{n} update/DLC", pack_go: "Download and install", pack_hint: "The game is installed first, then the updates and the DLC, even with this page closed.", space_why: "This counts the extraction and the installation.", space_btn: "Free up space", space_t: "Free up space", space_hint: "Files that QuestDrop downloaded to this drive. Installed games are removed on the PS5, in Settings > Storage.", space_none: "QuestDrop has no downloaded files on this drive.", space_done: "no longer needed", sort_new: "Sort: recent", sort_name: "Sort: name", sort_size: "Sort: size", hb_t: "Homebrew", hb_hint: "Free apps published by their authors on GitHub. They go to /data/homebrew and open from the websrv homebrew launcher.", hb_get: "Install", hb_have: "On the PS5", hb_zip: "The .zip is deleted after it is extracted.", hb_fail: "GitHub did not answer. Try again in a moment.", hb_multi: "Many consoles", hb_adv: "Point-and-click adventures", hb_arcade: "Arcade", hb_video: "Video player", hb_files: "File transfer over the network",
@@ -2290,6 +2355,7 @@ const I18N = {
     lang_name: "English",
   },
   pt: {
+    st_more: "Opções", st_all: "Todos os jogos", st_fits: "Cabe no PS5", st_of: "{done} de {size}", st_left: "faltam {t}",
     file_open: "Abrir", file_pdf_tv: "O navegador do PS5 não mostra PDF. Abra o QuestDrop no celular ou PC e toque neste arquivo por lá.",
     auto_failed: "{name} ficou de fora: {error}", auto_no_game: "o jogo dele não está no PS5", auto_not_genuine: "não é o arquivo que o autor publicou",
     night_btn: "Modo noite", night_on: "Modo noite: ligado", night_t: "Modo noite", night_ask: "O que você baixar a partir de agora será extraído e instalado sozinho, mesmo com esta página fechada. Ele desliga quando tudo terminar. Não coloque o PS5 em repouso.", night_start: "Ligar", night_stop: "Desligar", night_wait: "Esperando downloads", night_left: "Faltam {n} para extrair ou instalar", night_sum: "{ok} instalado(s), {bad} com falha", night_end: "Tudo pronto", night_back: "Aperte qualquer botão para acender a tela", night_dl: "Baixando", night_ex: "Extraindo", night_inst: "Instalando", pack_n: "+{n} atualização/DLC", pack_go: "Baixar e instalar", pack_hint: "O jogo é instalado primeiro, depois as atualizações e as DLCs, mesmo com esta página fechada.", space_why: "A conta inclui a extração e a instalação.", space_btn: "Liberar espaço", space_t: "Liberar espaço", space_hint: "Arquivos que o QuestDrop baixou neste disco. Jogos instalados são apagados no PS5, em Configurações > Armazenamento.", space_none: "O QuestDrop não tem arquivos baixados neste disco.", space_done: "não precisa mais", sort_new: "Ordem: recentes", sort_name: "Ordem: nome", sort_size: "Ordem: tamanho", hb_t: "Homebrew", hb_hint: "Apps gratuitos publicados pelos próprios autores no GitHub. Vão para /data/homebrew e abrem pelo lançador de homebrew websrv.", hb_get: "Instalar", hb_have: "No PS5", hb_zip: "O .zip é apagado depois de extraído.", hb_fail: "O GitHub não respondeu. Tente de novo daqui a pouco.", hb_multi: "Vários consoles", hb_adv: "Aventuras de apontar e clicar", hb_arcade: "Fliperama", hb_video: "Reprodutor de vídeo", hb_files: "Transferência de arquivos pela rede",
@@ -2642,6 +2708,7 @@ const I18N = {
     lang_name: "Português",
   },
   es: {
+    st_more: "Opciones", st_all: "Todos los juegos", st_fits: "Cabe en la PS5", st_of: "{done} de {size}", st_left: "faltan {t}",
     file_open: "Abrir", file_pdf_tv: "El navegador de la PS5 no muestra PDF. Abre QuestDrop en el móvil o PC y toca este archivo allí.",
     auto_failed: "{name} quedó fuera: {error}", auto_no_game: "su juego no está en la PS5", auto_not_genuine: "no es el archivo que publicó su autor",
     night_btn: "Modo noche", night_on: "Modo noche: activado", night_t: "Modo noche", night_ask: "Lo que descargues a partir de ahora se extrae y se instala solo, incluso con esta página cerrada. Se apaga cuando todo termina. No pongas la PS5 en reposo.", night_start: "Activar", night_stop: "Desactivar", night_wait: "Esperando descargas", night_left: "Quedan {n} por extraer o instalar", night_sum: "{ok} instalado(s), {bad} con error", night_end: "Todo listo", night_back: "Pulsa cualquier botón para encender la pantalla", night_dl: "Descargando", night_ex: "Extrayendo", night_inst: "Instalando", pack_n: "+{n} actualización/DLC", pack_go: "Descargar e instalar", pack_hint: "Primero se instala el juego, luego las actualizaciones y los DLC, incluso con esta página cerrada.", space_why: "Incluye la extracción y la instalación.", space_btn: "Liberar espacio", space_t: "Liberar espacio", space_hint: "Archivos que QuestDrop descargó en esta unidad. Los juegos instalados se borran en la PS5, en Ajustes > Almacenamiento.", space_none: "QuestDrop no tiene archivos descargados en esta unidad.", space_done: "ya no hace falta", sort_new: "Orden: recientes", sort_name: "Orden: nombre", sort_size: "Orden: tamaño", hb_t: "Homebrew", hb_hint: "Apps gratuitas publicadas por sus autores en GitHub. Van a /data/homebrew y se abren desde el lanzador de homebrew websrv.", hb_get: "Instalar", hb_have: "En la PS5", hb_zip: "El .zip se borra después de extraerlo.", hb_fail: "GitHub no respondió. Inténtalo de nuevo en un momento.", hb_multi: "Varias consolas", hb_adv: "Aventuras gráficas", hb_arcade: "Arcade", hb_video: "Reproductor de vídeo", hb_files: "Transferencia de archivos por la red",
@@ -2994,6 +3061,7 @@ const I18N = {
     lang_name: "Español",
   },
   fr: {
+    st_more: "Options", st_all: "Tous les jeux", st_fits: "Tient sur la PS5", st_of: "{done} sur {size}", st_left: "reste {t}",
     file_open: "Ouvrir", file_pdf_tv: "Le navigateur de la PS5 n'affiche pas les PDF. Ouvrez QuestDrop sur votre téléphone ou PC et touchez ce fichier.",
     auto_failed: "{name} a été laissé de côté : {error}", auto_no_game: "son jeu n'est pas sur la PS5", auto_not_genuine: "ce n'est pas le fichier publié par son auteur",
     night_btn: "Mode nuit", night_on: "Mode nuit : activé", night_t: "Mode nuit", night_ask: "Ce que vous téléchargez à partir de maintenant est extrait et installé tout seul, même avec cette page fermée. Il s'arrête quand tout est fini. Ne mettez pas la PS5 en mode repos.", night_start: "Activer", night_stop: "Désactiver", night_wait: "En attente de téléchargements", night_left: "Encore {n} à extraire ou à installer", night_sum: "{ok} installé(s), {bad} en échec", night_end: "Tout est prêt", night_back: "Appuyez sur une touche pour rallumer l'écran", night_dl: "Téléchargement", night_ex: "Extraction", night_inst: "Installation", pack_n: "+{n} mise à jour/DLC", pack_go: "Télécharger et installer", pack_hint: "Le jeu est installé en premier, puis les mises à jour et les DLC, même avec cette page fermée.", space_why: "Extraction et installation comprises.", space_btn: "Libérer de l'espace", space_t: "Libérer de l'espace", space_hint: "Fichiers téléchargés par QuestDrop sur ce disque. Les jeux installés se suppriment sur la PS5, dans Paramètres > Stockage.", space_none: "QuestDrop n'a aucun fichier téléchargé sur ce disque.", space_done: "plus nécessaire", sort_new: "Tri : récents", sort_name: "Tri : nom", sort_size: "Tri : taille", hb_t: "Homebrew", hb_hint: "Applications gratuites publiées par leurs auteurs sur GitHub. Elles vont dans /data/homebrew et s'ouvrent depuis le lanceur websrv.", hb_get: "Installer", hb_have: "Sur la PS5", hb_zip: "Le .zip est supprimé après l'extraction.", hb_fail: "GitHub n'a pas répondu. Réessayez dans un instant.", hb_multi: "Plusieurs consoles", hb_adv: "Jeux d'aventure", hb_arcade: "Arcade", hb_video: "Lecteur vidéo", hb_files: "Transfert de fichiers par le réseau",
@@ -3346,6 +3414,7 @@ const I18N = {
     lang_name: "Français",
   },
   de: {
+    st_more: "Optionen", st_all: "Alle Spiele", st_fits: "Passt auf die PS5", st_of: "{done} von {size}", st_left: "noch {t}",
     file_open: "Öffnen", file_pdf_tv: "Der Browser der PS5 zeigt keine PDFs. Öffne QuestDrop auf dem Handy oder PC und tippe dort auf diese Datei.",
     auto_failed: "{name} wurde ausgelassen: {error}", auto_no_game: "sein Spiel ist nicht auf der PS5", auto_not_genuine: "es ist nicht die Datei, die der Autor veröffentlicht hat",
     night_btn: "Nachtmodus", night_on: "Nachtmodus: an", night_t: "Nachtmodus", night_ask: "Was du ab jetzt lädst, wird von selbst entpackt und installiert, auch wenn diese Seite geschlossen ist. Er schaltet sich ab, wenn alles fertig ist. Versetze die PS5 nicht in den Ruhemodus.", night_start: "Einschalten", night_stop: "Ausschalten", night_wait: "Warten auf Downloads", night_left: "Noch {n} zu entpacken oder installieren", night_sum: "{ok} installiert, {bad} fehlgeschlagen", night_end: "Alles fertig", night_back: "Drücke eine beliebige Taste, um den Bildschirm aufzuhellen", night_dl: "Wird geladen", night_ex: "Wird entpackt", night_inst: "Wird installiert", pack_n: "+{n} Update/DLC", pack_go: "Laden und installieren", pack_hint: "Zuerst wird das Spiel installiert, dann die Updates und DLCs, auch wenn diese Seite geschlossen ist.", space_why: "Entpacken und Installation sind eingerechnet.", space_btn: "Platz schaffen", space_t: "Platz schaffen", space_hint: "Dateien, die QuestDrop auf dieses Laufwerk geladen hat. Installierte Spiele löschst du auf der PS5 unter Einstellungen > Speicher.", space_none: "QuestDrop hat keine geladenen Dateien auf diesem Laufwerk.", space_done: "nicht mehr nötig", sort_new: "Sortierung: neu", sort_name: "Sortierung: Name", sort_size: "Sortierung: Größe", hb_t: "Homebrew", hb_hint: "Kostenlose Apps, von ihren Autoren auf GitHub veröffentlicht. Sie landen in /data/homebrew und öffnen sich im Homebrew-Starter websrv.", hb_get: "Installieren", hb_have: "Auf der PS5", hb_zip: "Die .zip wird nach dem Entpacken gelöscht.", hb_fail: "GitHub hat nicht geantwortet. Versuche es gleich noch einmal.", hb_multi: "Viele Konsolen", hb_adv: "Point-and-Click-Adventures", hb_arcade: "Arcade", hb_video: "Videoplayer", hb_files: "Dateiübertragung im Netzwerk",
@@ -3698,6 +3767,7 @@ const I18N = {
     lang_name: "Deutsch",
   },
   ru: {
+    st_more: "Опции", st_all: "Все игры", st_fits: "Помещается на PS5", st_of: "{done} из {size}", st_left: "осталось {t}",
     file_open: "Открыть", file_pdf_tv: "Браузер PS5 не показывает PDF. Откройте QuestDrop на телефоне или ПК и нажмите на этот файл там.",
     auto_failed: "{name} пропущен: {error}", auto_no_game: "его игры нет на PS5", auto_not_genuine: "это не тот файл, который опубликовал автор",
     night_btn: "Ночной режим", night_on: "Ночной режим: вкл.", night_t: "Ночной режим", night_ask: "Всё, что вы скачаете с этого момента, распакуется и установится само, даже если эта страница закрыта. Режим выключится, когда всё будет готово. Не переводите PS5 в режим покоя.", night_start: "Включить", night_stop: "Выключить", night_wait: "Ожидание загрузок", night_left: "Осталось распаковать или установить: {n}", night_sum: "Установлено: {ok}, с ошибкой: {bad}", night_end: "Всё готово", night_back: "Нажмите любую кнопку, чтобы включить экран", night_dl: "Загрузка", night_ex: "Распаковка", night_inst: "Установка", pack_n: "+{n} обновл./DLC", pack_go: "Скачать и установить", pack_hint: "Сначала устанавливается игра, затем обновления и DLC, даже если эта страница закрыта.", space_why: "С учётом распаковки и установки.", space_btn: "Освободить место", space_t: "Освободить место", space_hint: "Файлы, которые QuestDrop скачал на этот диск. Установленные игры удаляются на PS5: Настройки > Хранилище.", space_none: "На этом диске нет файлов, скачанных QuestDrop.", space_done: "больше не нужен", sort_new: "Порядок: новые", sort_name: "Порядок: имя", sort_size: "Порядок: размер", hb_t: "Homebrew", hb_hint: "Бесплатные приложения, опубликованные авторами на GitHub. Попадают в /data/homebrew и открываются из лаунчера websrv.", hb_get: "Установить", hb_have: "На PS5", hb_zip: "Файл .zip удаляется после распаковки.", hb_fail: "GitHub не ответил. Попробуйте чуть позже.", hb_multi: "Много консолей", hb_adv: "Квесты", hb_arcade: "Аркады", hb_video: "Видеоплеер", hb_files: "Передача файлов по сети",
@@ -4050,6 +4120,7 @@ const I18N = {
     lang_name: "Русский",
   },
   ja: {
+    st_more: "オプション", st_all: "すべてのゲーム", st_fits: "PS5 に入ります", st_of: "{done} / {size}", st_left: "残り {t}",
     file_open: "開く", file_pdf_tv: "PS5 のブラウザーは PDF を表示できません。スマホか PC で QuestDrop を開き、このファイルをタップしてください。",
     auto_failed: "{name} は処理されませんでした: {error}", auto_no_game: "ゲーム本体が PS5 にありません", auto_not_genuine: "作者が公開したファイルと一致しません",
     night_btn: "ナイトモード", night_on: "ナイトモード: オン", night_t: "ナイトモード", night_ask: "これからダウンロードするものは、このページを閉じていても自動で展開・インストールされます。すべて終わると自動でオフになります。PS5 をレストモードにしないでください。", night_start: "オンにする", night_stop: "オフにする", night_wait: "ダウンロード待ち", night_left: "展開・インストール待ち: {n} 件", night_sum: "インストール {ok} 件、失敗 {bad} 件", night_end: "すべて完了", night_back: "いずれかのボタンで画面を明るくします", night_dl: "ダウンロード中", night_ex: "展開中", night_inst: "インストール中", pack_n: "+{n} アップデート/DLC", pack_go: "ダウンロードしてインストール", pack_hint: "このページを閉じていても、ゲーム、アップデート、DLC の順にインストールします。", space_why: "展開とインストールの分を含みます。", space_btn: "空き容量を増やす", space_t: "空き容量を増やす", space_hint: "QuestDrop がこのドライブにダウンロードしたファイルです。インストール済みのゲームは PS5 の「設定 > ストレージ」で削除します。", space_none: "このドライブに QuestDrop のダウンロードファイルはありません。", space_done: "もう不要", sort_new: "並び: 新しい順", sort_name: "並び: 名前", sort_size: "並び: サイズ", hb_t: "Homebrew", hb_hint: "作者が GitHub で公開している無料アプリです。/data/homebrew に入り、websrv ランチャーから開きます。", hb_get: "インストール", hb_have: "PS5 にあり", hb_zip: ".zip は展開後に削除されます。", hb_fail: "GitHub が応答しませんでした。少し待ってからお試しください。", hb_multi: "複数のゲーム機", hb_adv: "アドベンチャーゲーム", hb_arcade: "アーケード", hb_video: "動画プレーヤー", hb_files: "ネットワークでのファイル転送",
@@ -5053,7 +5124,7 @@ $("tab-dl").onclick = function () {
 const brandEl = document.querySelector("header .brand");
 if (brandEl) {
   brandEl.style.cursor = "pointer";
-  brandEl.onclick = function () { showTab("dl"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  brandEl.onclick = function () { stAll = false; showTab(homeTab()); window.scrollTo({ top: 0, behavior: "smooth" }); };
 }
 $("tab-tor").onclick = function () { showTab("tor"); };
 $("tab-saved").onclick = function () { showTab("saved"); };
@@ -5243,7 +5314,7 @@ function renderSettingsPage() {
 $("lang").onchange = function () { lang = $("lang").value; langFromUser = true; store("ps5dm.lang", lang); applyLang(); };
 
 /* ---------- state ---------- */
-let state = null;
+let state = null, homeShown = false;
 /* After an update the new copy answers with another version: reload to get its page (PS5, 10 Dec) */
 let pageBuild = "", lastPkgActive = false, lastDlActive = false, lastExActive = false, lastStreamActive = false, initialDlScroll = false;
 function scrollToEl(node) {
@@ -5290,6 +5361,8 @@ async function poll() {
     pageBuild = build;
     if (!langFromUser && I18N[state.lang] && state.lang !== lang) { lang = state.lang; applyLang(); }
     $("ver").textContent = "v" + state.version;
+    const first = !homeShown;
+    if (first) { homeShown = true; if (tab === "dl" && homeTab() === "tb") showTab("tb"); }
     const pkgOn = !!(state && state.pkg_active);
     const streamOn = !!(state.stream && (state.stream.state === "probing" || state.stream.state === "streaming"));
     const dlOn = streamOn || !!((state.downloads || []).some(function (d) { return d.state === "running" || d.state === "queued"; })
@@ -5301,8 +5374,10 @@ async function poll() {
     const dlEnded = lastDlActive && !dlOn, exEnded = lastExActive && !exOn, streamEnded = lastStreamActive && !streamOn;
     const autoInst = !!(state && state.settings && state.settings.pkg_auto_install);
     const arcAuto = !!(state && state.settings && state.settings.arc_auto_extract);
-    if (TV && dlOn && !lastDlActive) { focusDownloads(); }
-    else if (TV && exOn && !lastExActive && !dlOn) { if (tab !== "dl") showTab("dl"); scrollToEl($("ex-card")); }
+    /* What was asked for on the phone comes on the screen, unless it is one of the games shown there */
+    const ofGames = !streamOn && (state.downloads || []).some(function (d) { return (d.state === "running" || d.state === "queued") && d.cover; });
+    if (TV && dlOn && !lastDlActive && !(tab === "tb" && (first || ofGames))) { focusDownloads(); }
+    else if (TV && exOn && !lastExActive && !dlOn && tab !== "tb") { if (tab !== "dl") showTab("dl"); scrollToEl($("ex-card")); }
     if ($("tab-pkg")) $("tab-pkg").classList.toggle("pkg-busy", pkgOn);
     lastPkgActive = pkgOn;
     lastDlActive = dlOn;
@@ -5320,9 +5395,10 @@ async function poll() {
       }
     }
     syncDebridHostersIfNeeded();
-    if (tab === "dl" || dlEnded || streamEnded || autoInst || arcAuto) loadHistory();
+    if (tab === "dl" || tab === "tb" && !historyData.length || dlEnded || streamEnded || autoInst || arcAuto) loadHistory();
     if (tab === "dl" || exEnded || autoInst || arcAuto) loadExtractions();
     if (tab === "pkg") loadPkg();
+    if (tab === "tb") renderStage();
   } catch (e) { /* offline: the next poll tries again */ }
 }
 
@@ -7493,7 +7569,7 @@ async function loadCover(box, src, tries) {
   }
   const img = el("img");
   img.alt = "";
-  img.onload = function () { box.classList.add("has-img"); };
+  img.onload = function () { box.classList.add("has-img"); if (box.onCover) box.onCover(img); };
   img.onerror = function () { img.remove(); };
   img.src = src;
   box.insertBefore(img, box.firstChild);
@@ -7674,11 +7750,13 @@ async function loadGallery() {
   drawGallery();
 }
 function drawGallery() {
-  const list = $("gal"), s = state && state.settings, term = $("gal-q").value.trim().toLowerCase();
+  const list = $("gal"), s = state && state.settings, scrolled = list.scrollLeft, term = $("gal-q").value.trim().toLowerCase();
   const on = document.activeElement, focused = on && list.contains(on) ? on.dataset.key : "";
   list.innerHTML = "";
   $("gal-q").hidden = $("gal-refresh").hidden = $("gal-sort").hidden = !(s && ACCOUNTS.some(function (a) { return s[a]; }));
   $("gal-all").hidden = true;
+  stItems = [];
+  renderStage();
   if (s && $("gal-refresh").hidden) {
     const box = el("div", "gal-empty");
     box.appendChild(el("p", "", t("gal_connect")));
@@ -7702,16 +7780,21 @@ function drawGallery() {
     const pct = it.ready ? 100 : Math.min(99, (it.progress || 0) * 100);
     const extras = it.extras || [];
     const small = it.ready ? fmtBytes([it].concat(extras).reduce(function (n, x) { return n + (x.size || 0); }, 0)) + (extras.length ? " · " + t("pack_n", { n: extras.length }) : "") : t("tb_lib_caching") + " · " + Math.floor(pct) + "%";
-    const b = tile(it.name, galItemCover(it), pct, small, function () { openGalItem(it); });
+    const b = tile(it.name, galItemCover(it), pct, small, function () { if (!stAll && stKey === itemKey(it)) stageGo(); else pickGame(it); });
     b.dataset.key = itemKey(it);
+    b.setAttribute("aria-label", shortName(it.name));
+    b.onfocus = function () { if (!stAll) pickGame(it); };
     b.title = it.name;
     const have = it.ready ? galHave(it) : "";
     if (have) b.appendChild(el("span", "tile-tag", t(have === "installed" ? "gal_installed" : "gal_have")));
     list.appendChild(b);
     if (b.dataset.key === focused) b.focus();
   });
-  /* With the controller the first game is ready to be chosen */
-  if (TV && tab === "tb" && !modalDone && !focused && (!on || on === document.body || on.id === "nav-tb")) list.firstChild.focus();
+  stItems = shown;
+  renderStage();
+  list.scrollLeft = scrolled;
+  /* With the controller a game is ready to be chosen */
+  if (TV && tab === "tb" && !modalDone && !focused && (!on || on === document.body || on.id === "nav-tb")) focusGame();
 }
 async function openGalItem(it) {
   const wrap = el("div", "gal-item"), side = el("div", "gal-info"), files = it.files || [], off = {};
@@ -7790,8 +7873,9 @@ async function openGalItem(it) {
         if (modalDone) modalDone(true);
         addMsg(t("tb_lib_added", { n: added }), false);
         setTimeout(function () { addMsg(""); }, 4000);
+        stKey = itemKey(it); stAll = false;
         await poll();
-        focusDownloads();
+        if (body.stream) focusDownloads(); else drawGallery();
       } catch (e) {
         msg.textContent = errText(e.message); msg.hidden = false; go.disabled = false; go.focus();
         if (!modalDone) galMsg(errText(e.message), true);  /* the choice above took this window's place */
@@ -7815,11 +7899,175 @@ async function openGalItem(it) {
   side.appendChild(acts);
   await modal({ title: shortName(it.name), node: wrap, yes: null, no: t("close_btn"), wide: true });
   /* Back where the controller was */
-  if (TV && tab === "tb" && !modalDone) {
-    const back = $("gal").querySelector('[data-key="' + CSS.escape(itemKey(it)) + '"]');
-    if (back) back.focus();
-  }
+  if (TV && tab === "tb" && !modalDone) focusGame(itemKey(it));
 }
+
+/* ---------- the game that fills the screen ---------- */
+let stItems = [], stKey = "", stAll = false, stShown = "", stArtTimer = 0;
+function focusGame(key) {
+  const b = $("gal").querySelector('[data-key="' + CSS.escape(key || stKey) + '"]') || $("gal").querySelector(".tile");
+  if (b) b.focus();
+}
+function pickGame(it) {
+  const wasAll = stAll;
+  stKey = itemKey(it);
+  stAll = false;
+  renderStage();
+  if (wasAll) { window.scrollTo(0, 0); if (TV) focusGame(); }
+}
+/* The downloads of a game and of what goes with it */
+function gameDownloads(it) {
+  const parts = [it].concat(it.extras || []);
+  return ((state && state.downloads) || []).filter(function (d) {
+    return parts.some(function (x) {
+      if (d.cover) return x.svc === "torbox" && d.cover.indexOf(x.kind + "-" + x.id + "-") === 0;
+      return x.svc !== "torbox" && d.provider === x.svc && (d.name === x.name || (x.files || []).some(function (f) { return baseName(f.name || "") === d.name; }));
+    });
+  });
+}
+/* What it is doing, how much of it is here, and what the button does about it */
+function gameNow(it) {
+  const parts = [it].concat(it.extras || []), size = parts.reduce(function (n, x) { return n + (x.size || 0); }, 0), dls = gameDownloads(it);
+  const live = dls.filter(function (d) { return d.state !== "done"; }), job = state && state.job;
+  const each = function (list, what) { return function () { act(async function () { for (let i = 0; i < list.length; i++) await api("POST", "/api/downloads/" + list[i].id + "/" + what, {}); }); }; };
+  if (live.length) {
+    let all = 0, done = 0, eta = 0;
+    dls.forEach(function (d) { all += Math.max(0, d.size); done += Math.max(0, d.done || 0); if (d.state === "running") eta = Math.max(eta, d.eta); });
+    const failed = live.filter(function (d) { return d.state === "failed"; }), going = live.filter(function (d) { return d.state === "running" || d.state === "queued"; });
+    const now = { pct: all > 0 ? Math.min(99, done / all * 100) : 0, text: all > 0 ? t("st_of", { done: fmtBytes(done), size: fmtBytes(all) }) : fmtBytes(done) };
+    if (going.length) { if (eta > 0) now.text += " · " + t("st_left", { t: fmtDur(eta) }); now.verb = "pause"; now.go = each(going, "pause"); }
+    else if (failed.length) { now.text = errText(failed[0].error || "") || t("st_failed"); now.verb = "retry"; now.go = each(failed, "retry"); }
+    else { now.text = t("st_paused") + " · " + now.text; now.verb = "resume"; now.go = each(live, "resume"); }
+    return now;
+  }
+  if (job && job.op === "extract" && job.state === "running" && job.total > 0 && parts.some(function (x) { return (x.files || []).some(function (f) { return baseName(f.name || "") === baseName(job.path || ""); }); }))
+    return { pct: job.done / job.total * 100, text: t("night_ex"), verb: "downloads", go: focusDownloads };
+  if (!it.ready) return { pct: Math.min(99, (it.progress || 0) * 100), text: t("tb_lib_caching"), verb: "", go: null };
+  const have = galHave(it), free = freeBytesFor(dlFolder), options = function () { openGalItem(it); };
+  if (have === "installed") return { pct: 100, text: t("gal_installed") + " · " + fmtBytes(size), verb: "st_more", go: options };
+  if (have === "done") return { pct: 100, text: t(state && state.pkg_active ? "night_inst" : "gal_have") + " · " + fmtBytes(size), verb: "open_folder", go: function () {
+    const rec = historyData.find(function (h) { return h.path && ((it.files || []).some(function (f) { return baseName(f.name || "") === h.name; }) || h.name === it.name); });
+    showTab("fs");
+    if (rec) openFolder(parentOf(rec.path));
+  } };
+  const fits = free < 0 || spaceNeed(parts) <= free;
+  return { pct: 100, text: fmtBytes(size) + (free < 0 ? "" : " · " + (fits ? t("st_fits") : t("space_not_enough", { need: fmtBytes(spaceNeed(parts)), free: fmtBytes(free) }))),
+    verb: isVideoItem(it) ? "tb_lib_dl" : "pack_go", go: isVideoItem(it) || !fits ? options : function () { downloadGame(it); } };
+}
+/* Everything the game has, in order: the PS5 extracts and installs it by itself */
+async function downloadGame(it) {
+  const parts = [it].concat(it.extras || []);
+  $("st-go").disabled = true;
+  try {
+    for (let i = 0; i < parts.length; i++)
+      await api("POST", "/api/" + parts[i].svc + "/library/download", { kind: parts[i].kind, id: parts[i].id, dir: dlFolder, connections: parseInt($("conns").value, 10), auto: true });
+    await poll();
+  } catch (e) { modal({ title: shortName(it.name), text: errText(e.message), no: null }); }
+  $("st-go").disabled = false;
+}
+function stageGame() { return stItems.find(function (it) { return itemKey(it) === stKey; }); }
+function stageGo() { const it = stageGame(), now = it && gameNow(it); if (now && now.go && !$("st-go").disabled) now.go(); }
+function stageStep(by) {
+  const at = stItems.indexOf(stageGame());
+  if (stItems.length > 1) pickGame(stItems[(at + by + stItems.length) % stItems.length]);
+}
+/* A small picture stretched over the screen is a soft one, at no cost to the PS5 */
+function softBackground(img) {
+  let from = img, w = 0;
+  [64, 12, 48].forEach(function (n) {
+    const c = el("canvas");
+    c.width = c.height = n;
+    c.getContext("2d").drawImage(from, 0, 0, n, n);
+    from = c; w = n;
+  });
+  if (!w) return;
+  from.style.cssText = "width:100%;height:100%;display:block";
+  $("st-bg").innerHTML = "";
+  $("st-bg").appendChild(from);
+}
+/* The game's own background: from the PS5 when it is installed, or out of the package in the account */
+function artSources(it) {
+  const id = titleId(itemText(it)), src = galItemCover(it), out = [];
+  if (id) out.push("/api/pkg/icon?art=1&title_id=" + id);
+  if (typeof src === "string" && src.indexOf("/api/torbox/cover?key=") === 0) out.push(src + "-art");
+  return out;
+}
+async function loadArt(key, list, tries) {
+  if (key !== stKey || !list.length) return;
+  const src = list[0];
+  if (coverKnown[src] !== "ok" && coverKnown[src] !== "none") {
+    let status = 0;
+    try { status = (await fetch(src)).status; } catch (e) { /* offline: asked again below */ }
+    if (status === 200) coverKnown[src] = "ok";
+    else if (status === 202 || status === 0) {
+      if (tries < 30) setTimeout(function () { loadArt(key, list, tries + 1); }, 1500 + tries * 500);
+      return;
+    } else coverKnown[src] = "none";
+  }
+  if (coverKnown[src] === "none") { loadArt(key, list.slice(1), 0); return; }
+  const img = $("st-art");
+  img.onload = function () { if (key === stKey) { img.hidden = false; $("st-cover").hidden = true; } };
+  img.src = src;
+}
+function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+function renderStage() {
+  let it = stageGame();
+  if (!it) {
+    it = stItems.find(function (x) { return gameDownloads(x).some(function (d) { return d.state !== "done"; }); }) || stItems[0];
+    stKey = it ? itemKey(it) : stKey;
+  }
+  const on = !!it && !stAll;
+  $("page-tb").classList.toggle("on", on);
+  Array.prototype.forEach.call($("gal").querySelectorAll(".tile"), function (b) { b.classList.toggle("on", on && b.dataset.key === stKey); });
+  if (!on) return;
+  if (stShown !== stKey) {
+    stShown = stKey;
+    clearTimeout(stArtTimer);
+    const box = coverBox(it.name, galItemCover(it)), key = stKey;
+    $("st-bg").innerHTML = "";
+    $("st-bg").style.backgroundColor = box.style.backgroundColor;
+    box.onCover = function (img) { if (key === stKey) { softBackground(img); $("st-cover").hidden = !$("st-art").hidden; } };
+    $("st-cover").innerHTML = "";
+    $("st-cover").hidden = true;
+    $("st-cover").appendChild(box);
+    $("st-art").hidden = true;
+    $("st-art").removeAttribute("src");
+    /* Not for each one the user only goes past: it is a picture of several MB */
+    stArtTimer = setTimeout(function () { loadArt(key, artSources(it), 0); }, 700);
+    const next = stItems[(stItems.indexOf(it) + 1) % stItems.length];
+    $("st-next").hidden = next === it;
+    $("st-next-cv").innerHTML = "";
+    if (next !== it) { $("st-next-cv").appendChild(coverBox(next.name, galItemCover(next))); setText($("st-next-name"), gameTitle(next)); setText($("st-next-info"), gameNow(next).text); }
+  }
+  const now = gameNow(it);
+  setText($("st-name"), gameTitle(it));
+  setText($("st-info"), now.text);
+  $("st-veil").hidden = now.pct >= 100;
+  /* The line goes up from over the name to under the menu: it never crosses what is written */
+  $("st-veil").style.height = Math.round(150 + Math.max(0, 100 - now.pct) / 100 * Math.max(0, $("st-text").offsetTop - 162)) + "px";
+  setText($("st-pct"), Math.floor(now.pct) + "%");
+  $("st-go").hidden = !now.go;
+  if (now.go) setText($("st-go"), t(now.verb));
+  $("st-more").hidden = now.verb === "st_more";
+}
+/* The name as people say it: no version, no code of the shop */
+function gameTitle(it) {
+  const name = shortName(it.name).replace(/[._]+/g, " ").replace(/[\[(][^\])]*[\])]/g, " ").replace(/\bv ?\d[\d ]*\b.*$/i, " ").replace(/\s+/g, " ").trim();
+  return name || shortName(it.name);
+}
+/* The place that opens first: the games, once there is an account */
+function homeTab() { const s = state && state.settings; return s && ACCOUNTS.some(function (a) { return s[a]; }) ? "tb" : "dl"; }
+$("st-go").onclick = stageGo;
+$("st-more").onclick = function () { const it = stageGame(); if (it) openGalItem(it); };
+$("st-all").onclick = function () { stAll = true; renderStage(); window.scrollTo(0, 0); if (TV) focusGame(); };
+$("st-next").onclick = function () { stageStep(1); };
+let stTouch = null;
+$("stage").addEventListener("touchstart", function (e) { stTouch = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+$("stage").addEventListener("touchend", function (e) {
+  const by = stTouch === null ? 0 : e.changedTouches[0].clientY - stTouch;
+  stTouch = null;
+  if (Math.abs(by) > 60) stageStep(by < 0 ? 1 : -1);
+}, { passive: true });
 $("gal-q").oninput = drawGallery;
 $("gal-refresh").onclick = function () { galInstalled = null; loadGallery(); };
 $("gal-all").onclick = function () { store("questdrop.galAll", store("questdrop.galAll") === "1" ? "0" : "1"); drawGallery(); };
@@ -10952,7 +11200,8 @@ function tvSpatialMove(dir) {
 }
 function tvBackAction() {
   if (modalDone) { modalDone(false); return; }
-  if (tab !== "dl") { showTab("dl"); window.scrollTo(0, 0); }
+  if (tab === "tb" && stAll) { stAll = false; renderStage(); focusGame(); return; }
+  if (tab !== homeTab()) { showTab(homeTab()); window.scrollTo(0, 0); }
 }
 if ($("tv-k-tabs")) $("tv-k-tabs").onclick = function () { cycleTvTab(1); };
 if ($("tv-k-back")) $("tv-k-back").onclick = tvBackAction;

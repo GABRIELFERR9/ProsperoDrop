@@ -116,6 +116,7 @@ Starting with **`v2.2.3`**, you can control both automatic checks and Beta parti
 
 ## Coming next (on the way, not in a release yet)
 
+- **Live screen:** the chosen game fills the screen and lights up as it downloads, with one button that always does the next thing. The whole page is dark now.
 - **Night mode:** what you download is extracted and installed with the page closed, behind a dark screen with the progress.
 - **A game with its updates and DLC:** one cover, one button, installed in the right order.
 - **Space:** a warning that counts extraction and installation, and a list of downloads that can go.
