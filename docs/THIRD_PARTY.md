@@ -24,6 +24,10 @@ cat /usr/share/ca-certificates/mozilla/*.crt > assets/certs/mozilla-roots.pem
 
 The certificate data is under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
 
+## Jersey 10 (OFL-1.1)
+
+`web/art/jersey10.ttf` is the lettering of the Pixel Quest theme: [Jersey 10](https://fonts.google.com/specimen/Jersey+10) 1.001, unmodified, as served by Google Fonts. Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey), under the SIL Open Font License 1.1: see [JERSEY10-OFL.txt](JERSEY10-OFL.txt).
+
 ## Extraction libraries
 
 Fetched by `tools/get-deps.sh` with fixed versions and checksums, and linked into the ELF:

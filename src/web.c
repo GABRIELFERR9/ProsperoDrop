@@ -32,6 +32,7 @@
 #include "art_cartucho_jpg.h"
 #include "art_prospero_jpg.h"
 #include "art_neko_jpg.h"
+#include "art_jersey10_ttf.h"
 #include "art_sky_jpg.h"
 #include "art_turbo_jpg.h"
 
@@ -100,7 +101,7 @@ static void send_manifest(int fd)
 
 static void respond(int fd, int code, const char *type, const char *extra, const void *body, size_t len);
 
-/* One theme's picture. Logged: in CSS as data URIs the themes' art never showed on the PS5 (PS5, 18 Dec).
+/* One theme's picture, or the Pixel Quest lettering. Logged: in CSS as data URIs the themes' art never showed on the PS5 (PS5, 18 Dec).
  * The page asks for it with the build in the address, so the browser may keep it for a year. */
 static void send_art(int fd, const char *name)
 {
@@ -115,11 +116,12 @@ static void send_art(int fd, const char *name)
         { "neko.jpg", ART_neko, ART_NEKO_LEN },
         { "sky.jpg", ART_sky, ART_SKY_LEN },
         { "turbo.jpg", ART_turbo, ART_TURBO_LEN },
+        { "jersey10.ttf", ART_jersey10, ART_JERSEY10_LEN },
     };
     for (size_t i = 0; i < sizeof(art) / sizeof(art[0]); i++)
         if (!strcmp(name, art[i].name)) {
             log_line("web: art %s asked", name);
-            respond_cacheable(fd, strstr(name, ".png") ? "image/png" : "image/jpeg", "Cache-Control: max-age=31536000\r\n",
+            respond_cacheable(fd, strstr(name, ".ttf") ? "font/ttf" : strstr(name, ".png") ? "image/png" : "image/jpeg", "Cache-Control: max-age=31536000\r\n",
                               art[i].data, art[i].len);
             return;
         }

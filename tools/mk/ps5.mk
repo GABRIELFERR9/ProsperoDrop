@@ -58,6 +58,9 @@ $(GEN)/art_%_jpg.h: web/art/%.jpg tools/embed_web.py
 $(GEN)/art_%_png.h: web/art/%.png tools/embed_web.py
 	@mkdir -p $(GEN)
 	python3 tools/embed_web.py $< $@ ART_$*
+$(GEN)/art_%_ttf.h: web/art/%.ttf tools/embed_web.py
+	@mkdir -p $(@D)
+	python3 tools/embed_web.py $< $@ ART_$*
 $(BUILD)/web.o: $(GEN)/web_index.h $(GEN)/web_start.h $(ART_H)
 
 $(GEN)/launcher_icon.h: assets/launcher/icon0.png tools/embed_web.py
