@@ -17,6 +17,10 @@ env:
   SDK_URL: https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
   SDK_SHA256: 2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2
 
+  # v0.50 stops at firmware 14.22: on a newer one the SDK has no kernel offsets and its payloads end before main.
+  # Its zip still brings libcxx; the rest is built over it from this commit, which knows 14.23, 14.40 and 14.42.
+  SDK_COMMIT: ca939c8d983adfce23df9d58d803695452424e3b
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -50,6 +54,10 @@ jobs:
           curl -sSLf -o "$RUNNER_TEMP/sdk.zip" "$SDK_URL"
           echo "$SDK_SHA256  $RUNNER_TEMP/sdk.zip" | sha256sum -c -
           sudo unzip -q -d /opt "$RUNNER_TEMP/sdk.zip"
+          git init -q "$RUNNER_TEMP/sdk" && cd "$RUNNER_TEMP/sdk"
+          git fetch -q --depth 1 https://github.com/ps5-payload-dev/sdk "$SDK_COMMIT" && git checkout -q FETCH_HEAD
+          grep -q 0x14420000 crt/kernel.c
+          sudo make -j4 DESTDIR=/opt/ps5-payload-sdk install > "$RUNNER_TEMP/sdk.log" || (tail -40 "$RUNNER_TEMP/sdk.log"; false)
       - uses: actions/cache@v4
         with:
           path: third_party
