@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GABRIELFERR9/ProsperoDrop/releases/latest"><strong>Download Latest Release (<code>QuestDrop-v2.2.6.elf</code>)</strong></a> ·
-  <a href="#whats-new-in-v226">What's New in v2.2.6</a> ·
-  <a href="#changes-from-upstream-v211-to-questdrop-v226">Full Changelog vs v2.1.1</a> ·
+  <a href="https://github.com/GABRIELFERR9/ProsperoDrop/releases/latest"><strong>Download Latest Release (<code>QuestDrop-v2.3.0.elf</code>)</strong></a> ·
+  <a href="#whats-new-in-v230">What's New in v2.3.0</a> ·
+  <a href="#changes-from-upstream-v211-to-questdrop-v230">Full Changelog vs v2.1.1</a> ·
   <a href="#step-by-step-installation--setup">Installation Guide</a>
 </p>
 
@@ -30,7 +30,7 @@
 
 | Platform | Edition | Status | Release Asset |
 |---|---|---|---|
-| **PlayStation 5** | **QuestDrop** | Available now (`13.00–14.42`, live-tested on `14.42`, `14.23`, `14.10` & PS5 Pro `14.00`) | `QuestDrop-v2.2.6.elf` |
+| **PlayStation 5** | **QuestDrop** | Available now (`13.00–14.42`, live-tested on `14.42`, `14.23`, `14.10` & PS5 Pro `14.00`) | `QuestDrop-v2.3.0.elf` |
 | **PlayStation 4** | **QuestDrop PS4** | Planned / coming soon | Future release |
 
 ---
@@ -45,9 +45,9 @@ Compiled with updated [`ps5-payload-sdk`](https://github.com/ps5-payload-dev/sdk
 
 ---
 
-## Changes from Upstream (`v2.1.1`) to QuestDrop (`v2.2.6`)
+## Changes from Upstream (`v2.1.1`) to QuestDrop (`v2.3.0`)
 
-| Area | Upstream `v2.1.1` | QuestDrop `v2.2.6` |
+| Area | Upstream `v2.1.1` | QuestDrop `v2.3.0` |
 |---|---|---|
 | **PS5 Firmware** | Older SDK offsets | Full **`13.00–14.42`** (`13.x` & `14.x`) support (live-tested on `14.42`, `14.23`, `14.10` & PS5 Pro `14.00`) |
 | **Easy Setup & Pre-Check** | Manual single-link download | **Guided Easy Setup Wizard** (`Base → Update → DLC(s)`), **automated HTTP Range PKG Pre-Check** (Title ID, region, version, min FW, validity, duplicate DLC guard), **Installed PS5 Games Update/DLC Gallery**, `1×`/`2×` mode picker, persistent queue, **hoster password prompt**, & **Debrid cloud pre-caching** of the next queued item |
@@ -70,10 +70,10 @@ Compiled with updated [`ps5-payload-sdk`](https://github.com/ps5-payload-dev/sdk
 - *(Recommended for best speeds & zero hoster limits)* A **[TorBox](https://torbox.app)** and/or **[Real-Debrid](https://real-debrid.com)** account.
 
 ### 2. Download & Launch
-1. Download **`QuestDrop-v2.2.6.elf`** from the [latest release](https://github.com/GABRIELFERR9/ProsperoDrop/releases/latest).
+1. Download **`QuestDrop-v2.3.0.elf`** from the [latest release](https://github.com/GABRIELFERR9/ProsperoDrop/releases/latest).
 2. Send it to your PS5 using your payload loader (or copy it to your USB/PLDMGR folder) and launch it.
-   - In **PLDMGR**, it displays cleanly as **`QuestDrop`** with badge **`v2.2.6`**.
-3. Wait for the PS5 notification confirming: `QuestDrop 2.2.6 running — http://<PS5_IP>:8145`.
+   - In **PLDMGR**, it displays cleanly as **`QuestDrop`** with badge **`v2.3.0`**.
+3. Wait for the PS5 notification confirming: `QuestDrop 2.3.0 running — http://<PS5_IP>:8145`.
 
 ### 3. Open the Dashboard
 - **On the PS5 TV:** open the **QuestDrop** tile in the **Media** tab (`QDRP00001`).
@@ -114,7 +114,17 @@ Starting with **`v2.2.3`**, you can control both automatic checks and Beta parti
 
 ---
 
-## What's new in `v2.2.6`
+## What's new in `v2.3.0`
+
+- **A new look built on game covers**, with four places: Download, My games, Files and Settings.
+- **My games:** the TorBox account as a gallery, downloaded with the controller alone. Films and series stay hidden, and a badge marks what is installed or downloaded.
+- **Covers** read from the `.pkg` itself, even while it is still in the TorBox account.
+- **Send a link to TorBox** without downloading it on the PS5 yet.
+- **Automatic connections** get a stuck download going again by themselves.
+- **Safer:** a PIN pairs phones and PCs, account keys travel only over a verified connection, and windows that delete open on Cancel.
+- **New app icon and name.** The credits and the licence of the original projects stay.
+
+## What's new in `v2.2.6` (ProsperoDrop)
 
 - **Safe Multi-Part Archive Extraction (PR #2 Fix + Completeness Guard):** pins the detected libarchive format via `arc_format(a)` instead of enabling all readers, adds a **`< 90%` extraction completeness safety guard** before deleting source archives, and sets **auto-delete archives after extraction to OFF by default** so archives are never lost on interrupted or multi-part runs.
 - **Universal 15s Debrid Stall Recovery:** Real-Debrid and AllDebrid streams now detect stalled sockets after `15 s`, reset stale Keep-Alive sessions (`sess_gen`), re-resolve fresh upstream CDN links (`resolve_upstream()`), proactively refresh links every 20 minutes, and use a safer `8 → 16` auto worker cap.

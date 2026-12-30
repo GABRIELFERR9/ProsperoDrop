@@ -4,7 +4,7 @@
 #define PSDM_NAME    "QuestDrop"
 /* Test builds pass their own label and number (make -f tools/mk/ps5.mk VERSION=... BUILD_NUM=...) */
 #ifndef PSDM_VERSION
-#define PSDM_VERSION "2.2.6"
+#define PSDM_VERSION "2.3.0"
 #endif
 #ifndef PSDM_BUILD
 #define PSDM_BUILD   154
