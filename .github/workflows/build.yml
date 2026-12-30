@@ -32,6 +32,12 @@ jobs:
       - run: make test-tls
       # tests/archives is made on Windows with WinRAR, so extraction is tested only on the maintainer's PC
       - run: make -j4 test SKIP_ARCHIVES=1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-output
+          path: build/host/*.out
+          retention-days: 7
 
   ps5:
     runs-on: ubuntu-24.04
