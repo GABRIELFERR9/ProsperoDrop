@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProsperoDrop PS5</title>
 <style>
-:root { --bg: #070b14; --accent: #38bdf8; color-scheme: dark; }
+:root { --bg: #2b1b4d; --accent: #ffd84d; color-scheme: dark; }
 [data-theme="prospero"] { --bg: #070b14; --accent: #38bdf8; }
 [data-theme="cartucho"] { --bg: #101909; --accent: #d5f66d; }
 [data-theme="sky"] { --bg: #062434; --accent: #67e7ff; }
@@ -106,9 +106,8 @@ const I18N = {
  * HearBridge); the first answer opens the page itself. */
 const PAGE = "http://127.0.0.1:8135/", PING = "http://127.0.0.1:8135/ping";
 let lang = "";
-let theme = "prospero";
-try { theme = localStorage.getItem("pdrop.theme") || theme; } catch (e) {}
-if (theme === "horizonte" || theme === "electric") theme = "prospero";
+let theme = "pixel";
+try { theme = localStorage.getItem("pdrop.look") || theme; } catch (e) {}
 document.documentElement.dataset.theme = theme;
 try { lang = localStorage.getItem("ps5dm.lang") || ""; } catch (e) { lang = ""; }
 if (!I18N[lang]) lang = I18N[(navigator.language || "").slice(0, 2)] ? navigator.language.slice(0, 2) : "en";

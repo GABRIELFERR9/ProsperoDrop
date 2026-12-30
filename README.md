@@ -88,7 +88,7 @@ Nothing is ever sent automatically — diagnostics are **100% voluntary** and **
 | **Cloud Libraries ("My Files")** | Not available | Browse **TorBox, Real-Debrid & AllDebrid Libraries**, search, 1-click install, **inline-confirmed delete** (with persistent AllDebrid hidden filter), and **Real-Debrid duplicate collapsing (`×N`)** |
 | **TV Mode & DualSense** | Basic browser view | **Dedicated PS5 TV Mode** with **DualSense bottom shortcut dock** (`×` Select, `○` Back, `△` Settings, `□` Theme, `L1/R1` Tabs), **Gamepad API spatial navigation**, theme-colored focus ring, **Telegram Community QR card**, and enlarged IP access badge |
 | **Diagnostics & Telegram Support** | Basic local log | **One-click sanitized report to Telegram Support** returning a trackable **`PD-XXXX`** ticket ID, **`@ProsperoDropBot`** automated status lookup in EN/PT/ES, **GitHub Diagnostics** (`< 65,536` chars), **Stable + opt-in Beta update channel**, and SHA-256 verification |
-| **Identity & Themes** | PS5 Download Manager (`:8130`) | **ProsperoDrop PS5** (`:8135`, `/data/prosperodrop`, tile `PDRP00001`), glowing hexagon app icon, **7 exclusive custom PS5 themes** (`Prospero`, `Vice VI`, `Astro Sky`, `Yotei Blade`, `GT Apex`, `Neon Web`, `Last Outbreak`), squared modern UI, and default `/data/homebrew` folder |
+| **Identity & Themes** | PS5 Download Manager (`:8130`) | **ProsperoDrop PS5** (`:8135`, `/data/prosperodrop`, tile `PDRP00001`), glowing hexagon app icon, **8 themes** (`Pixel Quest`, whose robot walks as the bytes arrive, `Prospero`, `Vice VI`, `Astro Sky`, `Yotei Blade`, `GT Apex`, `Neon Web`, `Last Outbreak`), squared modern UI, and default `/data/homebrew` folder |
 
 ---
 
@@ -222,7 +222,7 @@ Tested and validated live on **PS5 Firmware `14.42`** using **TorBox** and **Rea
 - **PKGs:** scans `/data` and external drives, shows game icons and installation order (base game → update → DLC), checks console free space, installs via `sceAppInstUtilInstallByPackage`, and optionally auto-deletes the `.pkg` after confirmation.
 - **File Manager:** browse, create folders, rename, copy, move, and delete inside `/data`, `/mnt/usb0`–`/mnt/usb7`, `/mnt/ext0`, and `/mnt/ext1`. Manual deletes always ask first.
 - **7 Languages:** English, Portuguese, Spanish, French, German, Russian, and Japanese (follows console language with a manual selector).
-- **Themes:** **Prospero** (default), **Vice VI**, **Astro Sky**, **Yotei Blade**, **GT Apex**, **Neon Web**, and **Last Outbreak**.
+- **Themes:** **Pixel Quest** (default, a platform level whose robot walks as the download advances), **Prospero**, **Vice VI**, **Astro Sky**, **Yotei Blade**, **GT Apex**, **Neon Web**, and **Last Outbreak**.
 
 ---
 
