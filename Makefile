@@ -46,8 +46,12 @@ test: $(DEPS_O)
 	grep checks $(BUILD)/test_dl_local.out
 	$(CC_HOST) $(HFLAGS) $(HDEPS) $(CORE) $(ARC) src/platform_ps5.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/saved.c src/update.c src/pair.c src/web.c src/launcher.c src/main.c $(DEPS_O) -lpthread -o $(BUILD)/ps5dm_host
 	$(CC_HOST) $(HFLAGS) $(HDEPS) src/util.c src/log.c src/json.c src/ui_text.c src/fs.c src/exhistory.c $(ARC) tests/test_extract.c $(DEPS_O) -lpthread -o $(BUILD)/test_extract
+ifdef SKIP_ARCHIVES
+	@echo 'test_extract: SKIPPED, SKIP_ARCHIVES is set'
+else
 	./$(BUILD)/test_extract tests/archives > $(BUILD)/test_extract.out || (grep -E "FAIL|checks" $(BUILD)/test_extract.out; false)
 	grep checks $(BUILD)/test_extract.out
+endif
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/fs.c src/settings.c tests/test_settings.c -lpthread -o $(BUILD)/test_settings
 	./$(BUILD)/test_settings
 	$(CC_HOST) $(HFLAGS) $(CORE) src/pkg.c tests/test_pkg.c -lpthread -o $(BUILD)/test_pkg

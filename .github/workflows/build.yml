@@ -1,0 +1,61 @@
+# Host tests and the PS5 payload, on every push. The payload is under "Artifacts" of the run; nothing is released.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SDK_URL: https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
+  SDK_SHA256: 2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang libssl-dev
+      - uses: actions/cache@v4
+        with:
+          path: third_party
+          key: deps-${{ hashFiles('tools/get-deps.sh', 'tools/patch_*.py') }}
+      - run: test -d third_party/openssl-3.5.10 || bash tools/get-deps.sh
+      - run: make test-tls
+      # tests/archives is made on Windows with WinRAR, so extraction is tested only on the maintainer's PC
+      - run: make -j4 test SKIP_ARCHIVES=1
+
+  ps5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18
+      - name: PS5 payload SDK
+        run: |
+          curl -sSLf -o "$RUNNER_TEMP/sdk.zip" "$SDK_URL"
+          echo "$SDK_SHA256  $RUNNER_TEMP/sdk.zip" | sha256sum -c -
+          sudo unzip -q -d /opt "$RUNNER_TEMP/sdk.zip"
+      - uses: actions/cache@v4
+        with:
+          path: third_party
+          key: deps-${{ hashFiles('tools/get-deps.sh', 'tools/patch_*.py') }}
+      - run: test -d third_party/openssl-3.5.10 || bash tools/get-deps.sh
+      - run: make -j4
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+      - run: sha256sum dist/*.elf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProsperoDrop-elf
+          path: dist/ProsperoDrop-PS5-v*.elf
+          if-no-files-found: error
+          retention-days: 30
