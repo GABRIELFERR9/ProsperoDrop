@@ -104,7 +104,11 @@ TB_LIBRARY = [  # what is in the TorBox account; each listing moves it on
         ("webdl", "Night_Racer_v1.10.pkg", 12.7, 1, ["Night_Racer_v1.10.pkg", "Night_Racer_DLC.pkg"]),
         ("torrent", "Deep Blue Stories", 55.0, 0.02, []),
         ("webdl", "Pixel.Garden.zip", 1.3, 1, ["Pixel.Garden.zip"]),
-        ("torrent", "The Very Long Title Of A Game About Trains v2.0", 9.9, 1, ["trains.7z"])])]
+        ("torrent", "The Very Long Title Of A Game About Trains v2.0", 9.9, 1, ["trains.7z"]),
+        ("webdl", "store.pkg", 0.05, 1, ["store.pkg"]),
+        ("webdl", "Space Runner DLC [PPSA00001].pkg", 0.5, 1, ["Space Runner DLC [PPSA00001].pkg"]),
+        ("torrent", "Some.Series.S01E02.1080p", 2.1, 1, ["Some.Series.S01E02.1080p.mkv", "Some.Series.S01E02.srt"]),
+        ("torrent", "Some.Series.S01E03", 2.1, 0.02, [])])]
 COVER_ASKED = {}  # a cover is ready the second time it is asked for
 TORBOX = []  # magnet links waiting for TorBox: adding, waiting (progress grows), then choose
 TORRENTS = []
@@ -303,6 +307,9 @@ class H(BaseHTTPRequestHandler):
                 if key.startswith("webdl-") and COVER_ASKED[key] > 1:
                     return self.send(200, ICON.read_bytes(), "image/png")
                 return self.send(202, "wait", "text/plain") if COVER_ASKED[key] < 2 else self.send(404, "no picture", "text/plain")
+            if u.path == "/api/pkg/installed":
+                return self.send(200, {"games": [{"title_id": "PPSA00001", "name": "Space Runner", "version": "01.02", "region": "EU", "platform": "PS5", "icon": 1},
+                                                 {"title_id": "PPSA00002", "name": "Another name", "version": "01.00", "region": "EU", "platform": "PS5", "icon": 0}]})
             if u.path == "/api/pkg/icon":
                 path = q.get("path", [""])[0]
                 if any(f["path"] == path and f["icon"] for f in FOUND) or any(g["path"] == path for gs in GAMES.values() for g in gs):

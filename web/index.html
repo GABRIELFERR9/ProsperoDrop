@@ -1444,8 +1444,10 @@ html.shelf {
 .cv-t { position: relative; z-index: 1; padding: 12px; font-weight: 800; font-size: 1.05em; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .cv.has-img .cv-t { display: none; }
 .cv-veil { position: absolute; left: 0; right: 0; top: 0; background: rgba(20, 26, 60, .58); border-bottom: 3px solid #fff; transition: height .8s linear; }
-.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px 16px; }
+.gal { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px 16px; }
 .tile { display: block; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 16px; }
+.tile { position: relative; }
+.tile-tag { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 999px; background: #d9f2e8; color: #0b5c45; font-size: .74em; font-weight: 800; }
 .tile b { display: block; margin-top: 8px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile small { display: block; font-size: .86em; color: var(--ink-dim); }
 .tile:focus { outline: none; }
@@ -1523,8 +1525,9 @@ html.shelf {
   .cv-t { font-size: .82em; padding: 8px; }
   .tile b { font-size: .88em; }
   .tile small { font-size: .76em; }
-  .gal-head input { flex: 1 1 100%; order: 3; }
-  .gal-head h2 { flex: 1 1 0; }
+  .gal-head input { flex: 1 1 100%; }
+  .gal-head h2 { flex: 1 1 100%; }
+  .gal-head .btn { flex: 1 1 0; }
   .gal-item, .shelf .set-grid { grid-template-columns: minmax(0, 1fr); }
   .gal-item .cv { width: 150px; }
   .shelf .dl.with-cover { display: block; }
@@ -1715,6 +1718,7 @@ html.shelf {
     <div class="gal-head">
       <h2 data-t="gal_t"></h2>
       <input type="text" id="gal-q" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="gal-all" hidden></button>
       <button type="button" class="btn" id="gal-refresh" data-t="tb_lib_refresh"></button>
     </div>
     <p class="msg" id="gal-msg" hidden></p>
@@ -1908,7 +1912,7 @@ html.shelf {
 "use strict";
 const I18N = {
   en: {
-    dl_new: "New link", nav_dl: "Download", nav_tb: "My games", nav_set: "Settings", gal_t: "My games in TorBox", set_accounts: "Accounts", set_lang: "Language", gal_connect: "Connect your TorBox account to see your games here.", gal_connect_btn: "Connect TorBox", gal_empty: "Your TorBox account is empty. Paste a link in Download and send it to TorBox.", gal_go: "Go to My games",
+    gal_all: "Show all (+{n} videos)", gal_games: "Games only", gal_no_games: "No games here: only videos in the account.", gal_installed: "Installed", gal_have: "Downloaded", dl_new: "New link", nav_dl: "Download", nav_tb: "My games", nav_set: "Settings", gal_t: "My games in TorBox", set_accounts: "Accounts", set_lang: "Language", gal_connect: "Connect your TorBox account to see your games here.", gal_connect_btn: "Connect TorBox", gal_empty: "Your TorBox account is empty. Paste a link in Download and send it to TorBox.", gal_go: "Go to My games",
     tab_downloads: "Downloads", tab_files: "Files", tab_log: "Log",
     new_download: "New download", link: "Paste your link here",
     folder: "Save to", choose: "Choose", connections: "Connections",
@@ -2257,7 +2261,7 @@ const I18N = {
     lang_name: "English",
   },
   pt: {
-    dl_new: "Novo link", nav_dl: "Baixar", nav_tb: "Meus jogos", nav_set: "Ajustes", gal_t: "Meus jogos no TorBox", set_accounts: "Contas", set_lang: "Idioma", gal_connect: "Conecte sua conta TorBox para ver seus jogos aqui.", gal_connect_btn: "Conectar TorBox", gal_empty: "Sua conta TorBox está vazia. Cole um link em Baixar e mande para o TorBox.", gal_go: "Ver meus jogos",
+    gal_all: "Mostrar tudo (+{n} vídeos)", gal_games: "Só jogos", gal_no_games: "Nenhum jogo aqui: a conta só tem vídeos.", gal_installed: "Instalado", gal_have: "Baixado", dl_new: "Novo link", nav_dl: "Baixar", nav_tb: "Meus jogos", nav_set: "Ajustes", gal_t: "Meus jogos no TorBox", set_accounts: "Contas", set_lang: "Idioma", gal_connect: "Conecte sua conta TorBox para ver seus jogos aqui.", gal_connect_btn: "Conectar TorBox", gal_empty: "Sua conta TorBox está vazia. Cole um link em Baixar e mande para o TorBox.", gal_go: "Ver meus jogos",
     tab_downloads: "Downloads", tab_files: "Arquivos", tab_log: "Log",
     new_download: "Novo download", link: "Cole seu link aqui",
     folder: "Salvar em", choose: "Escolher", connections: "Conexões",
@@ -2606,7 +2610,7 @@ const I18N = {
     lang_name: "Português",
   },
   es: {
-    dl_new: "Nuevo enlace", nav_dl: "Descargar", nav_tb: "Mis juegos", nav_set: "Ajustes", gal_t: "Mis juegos en TorBox", set_accounts: "Cuentas", set_lang: "Idioma", gal_connect: "Conecta tu cuenta de TorBox para ver tus juegos aquí.", gal_connect_btn: "Conectar TorBox", gal_empty: "Tu cuenta de TorBox está vacía. Pega un enlace en Descargar y envíalo a TorBox.", gal_go: "Ver mis juegos",
+    gal_all: "Mostrar todo (+{n} vídeos)", gal_games: "Solo juegos", gal_no_games: "No hay juegos: la cuenta solo tiene vídeos.", gal_installed: "Instalado", gal_have: "Descargado", dl_new: "Nuevo enlace", nav_dl: "Descargar", nav_tb: "Mis juegos", nav_set: "Ajustes", gal_t: "Mis juegos en TorBox", set_accounts: "Cuentas", set_lang: "Idioma", gal_connect: "Conecta tu cuenta de TorBox para ver tus juegos aquí.", gal_connect_btn: "Conectar TorBox", gal_empty: "Tu cuenta de TorBox está vacía. Pega un enlace en Descargar y envíalo a TorBox.", gal_go: "Ver mis juegos",
     tab_downloads: "Descargas", tab_files: "Archivos", tab_log: "Log",
     new_download: "Nueva descarga", link: "Pega tu enlace aquí",
     folder: "Guardar en", choose: "Elegir", connections: "Conexiones",
@@ -2955,7 +2959,7 @@ const I18N = {
     lang_name: "Español",
   },
   fr: {
-    dl_new: "Nouveau lien", nav_dl: "Télécharger", nav_tb: "Mes jeux", nav_set: "Réglages", gal_t: "Mes jeux dans TorBox", set_accounts: "Comptes", set_lang: "Langue", gal_connect: "Connectez votre compte TorBox pour voir vos jeux ici.", gal_connect_btn: "Connecter TorBox", gal_empty: "Votre compte TorBox est vide. Collez un lien dans Télécharger et envoyez-le à TorBox.", gal_go: "Voir mes jeux",
+    gal_all: "Tout afficher (+{n} vidéos)", gal_games: "Jeux seulement", gal_no_games: "Aucun jeu : le compte ne contient que des vidéos.", gal_installed: "Installé", gal_have: "Téléchargé", dl_new: "Nouveau lien", nav_dl: "Télécharger", nav_tb: "Mes jeux", nav_set: "Réglages", gal_t: "Mes jeux dans TorBox", set_accounts: "Comptes", set_lang: "Langue", gal_connect: "Connectez votre compte TorBox pour voir vos jeux ici.", gal_connect_btn: "Connecter TorBox", gal_empty: "Votre compte TorBox est vide. Collez un lien dans Télécharger et envoyez-le à TorBox.", gal_go: "Voir mes jeux",
     tab_downloads: "Téléchargements", tab_files: "Fichiers", tab_log: "Journal",
     new_download: "Nouveau téléchargement", link: "Collez votre lien ici",
     folder: "Enregistrer dans", choose: "Choisir", connections: "Connexions",
@@ -3304,7 +3308,7 @@ const I18N = {
     lang_name: "Français",
   },
   de: {
-    dl_new: "Neuer Link", nav_dl: "Laden", nav_tb: "Meine Spiele", nav_set: "Einstellungen", gal_t: "Meine Spiele in TorBox", set_accounts: "Konten", set_lang: "Sprache", gal_connect: "Verbinde dein TorBox-Konto, um deine Spiele hier zu sehen.", gal_connect_btn: "TorBox verbinden", gal_empty: "Dein TorBox-Konto ist leer. Füge unter Laden einen Link ein und schicke ihn an TorBox.", gal_go: "Meine Spiele ansehen",
+    gal_all: "Alles zeigen (+{n} Videos)", gal_games: "Nur Spiele", gal_no_games: "Keine Spiele: Im Konto sind nur Videos.", gal_installed: "Installiert", gal_have: "Geladen", dl_new: "Neuer Link", nav_dl: "Laden", nav_tb: "Meine Spiele", nav_set: "Einstellungen", gal_t: "Meine Spiele in TorBox", set_accounts: "Konten", set_lang: "Sprache", gal_connect: "Verbinde dein TorBox-Konto, um deine Spiele hier zu sehen.", gal_connect_btn: "TorBox verbinden", gal_empty: "Dein TorBox-Konto ist leer. Füge unter Laden einen Link ein und schicke ihn an TorBox.", gal_go: "Meine Spiele ansehen",
     tab_downloads: "Downloads", tab_files: "Dateien", tab_log: "Log",
     new_download: "Neuer Download", link: "Link hier einfügen",
     folder: "Speichern in", choose: "Wählen", connections: "Verbindungen",
@@ -3653,7 +3657,7 @@ const I18N = {
     lang_name: "Deutsch",
   },
   ru: {
-    dl_new: "Новая ссылка", nav_dl: "Загрузка", nav_tb: "Мои игры", nav_set: "Настройки", gal_t: "Мои игры в TorBox", set_accounts: "Аккаунты", set_lang: "Язык", gal_connect: "Подключите аккаунт TorBox, чтобы видеть здесь свои игры.", gal_connect_btn: "Подключить TorBox", gal_empty: "В аккаунте TorBox пусто. Вставьте ссылку в разделе «Загрузка» и отправьте её в TorBox.", gal_go: "Мои игры",
+    gal_all: "Показать всё (+{n} видео)", gal_games: "Только игры", gal_no_games: "Игр нет: в аккаунте только видео.", gal_installed: "Установлено", gal_have: "Скачано", dl_new: "Новая ссылка", nav_dl: "Загрузка", nav_tb: "Мои игры", nav_set: "Настройки", gal_t: "Мои игры в TorBox", set_accounts: "Аккаунты", set_lang: "Язык", gal_connect: "Подключите аккаунт TorBox, чтобы видеть здесь свои игры.", gal_connect_btn: "Подключить TorBox", gal_empty: "В аккаунте TorBox пусто. Вставьте ссылку в разделе «Загрузка» и отправьте её в TorBox.", gal_go: "Мои игры",
     tab_downloads: "Загрузки", tab_files: "Файлы", tab_log: "Журнал",
     new_download: "Новая загрузка", link: "Вставьте ссылку сюда",
     folder: "Сохранить в", choose: "Выбрать", connections: "Соединения",
@@ -4002,7 +4006,7 @@ const I18N = {
     lang_name: "Русский",
   },
   ja: {
-    dl_new: "新しいリンク", nav_dl: "ダウンロード", nav_tb: "マイゲーム", nav_set: "設定", gal_t: "TorBox のマイゲーム", set_accounts: "アカウント", set_lang: "言語", gal_connect: "TorBox アカウントを接続すると、ここにゲームが表示されます。", gal_connect_btn: "TorBox を接続", gal_empty: "TorBox アカウントは空です。「ダウンロード」でリンクを貼り付けて TorBox に送ってください。", gal_go: "マイゲームを見る",
+    gal_all: "すべて表示(動画 +{n})", gal_games: "ゲームのみ", gal_no_games: "ゲームはありません。動画だけです。", gal_installed: "インストール済み", gal_have: "ダウンロード済み", dl_new: "新しいリンク", nav_dl: "ダウンロード", nav_tb: "マイゲーム", nav_set: "設定", gal_t: "TorBox のマイゲーム", set_accounts: "アカウント", set_lang: "言語", gal_connect: "TorBox アカウントを接続すると、ここにゲームが表示されます。", gal_connect_btn: "TorBox を接続", gal_empty: "TorBox アカウントは空です。「ダウンロード」でリンクを貼り付けて TorBox に送ってください。", gal_go: "マイゲームを見る",
     tab_downloads: "ダウンロード", tab_files: "ファイル", tab_log: "ログ",
     new_download: "新しいダウンロード", link: "ここにリンクを貼り付け",
     folder: "保存先", choose: "選択", connections: "接続数",
@@ -4940,7 +4944,8 @@ function modal(opts) {
       }, 1000);
     }
     setTimeout(function () {
-      const target = input || $("modal-yes");
+      /* What cannot be undone is never one press away */
+      const target = input || $(opts.danger && opts.no !== null ? "modal-no" : "modal-yes");
       try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
       body.scrollTop = 0;
       dlg.scrollTop = 0;
@@ -7480,7 +7485,33 @@ function tile(name, src, pct, small, onclick) {
 }
 
 /* ---------- the games of the TorBox account ---------- */
-let galItems = null, galLoading = false, galAt = 0;
+let galItems = null, galLoading = false, galAt = 0, galInstalled = null;
+const VIDEO = /\.(mkv|mp4|avi|m4v|mov|wmv|webm|m2ts|srt|ass|vtt)$/i;
+/* Films and series share the account: hidden when most of the bytes are video. When in doubt it is shown */
+function isVideoItem(it) {
+  const files = it.files || [];
+  if (!files.length) return VIDEO.test(it.name || "") || /\bS\d{1,2}[ ._-]?E\d{1,3}\b/i.test(it.name || "");
+  let all = 0, video = 0;
+  files.forEach(function (f) { const n = Math.max(1, f.size || 0); all += n; if (VIDEO.test(f.name)) video += n; });
+  return video > all / 2;
+}
+function plainName(name) { return shortName(name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); }
+/* "installed", "done" (every file is on the PS5) or "" */
+function galHave(it) {
+  const files = it.files && it.files.length ? it.files : [{ name: it.name }];
+  const recs = files.map(function (f) {
+    const n = baseName(f.name || "");
+    return historyData.find(function (h) { return h.name === n && (h.state === "done" || h.state === "installed"); });
+  });
+  if (recs.every(function (h) { return h && h.state === "installed"; })) return "installed";
+  const text = [it.name].concat(files.map(function (f) { return f.name; })).join(" ");
+  /* An update or a DLC carries the game's own ID: having the game says nothing about them */
+  if (galInstalled && !/\b(dlc|update|upd|patch|backport)\b/i.test(text.replace(/[._]/g, " "))) {
+    const id = TITLE_ID.exec(text), tid = id ? id[1].toUpperCase() + id[2] : "", plain = plainName(it.name);
+    if (galInstalled.some(function (g) { return tid ? g.title_id === tid : plain.length > 3 && plainName(g.name) === plain; })) return "installed";
+  }
+  return recs.every(Boolean) ? "done" : "";
+}
 function galMsg(text, bad) { const m = $("gal-msg"); m.hidden = !text; m.textContent = text || ""; m.className = "msg " + (bad ? "bad" : "ok"); }
 /* The biggest package is the game; the others are its updates */
 function galItemCover(it) {
@@ -7497,6 +7528,9 @@ async function loadGallery() {
   if (!galItems) drawGallery();
   try { galItems = (await api("GET", "/api/torbox/library")).items || []; galMsg(""); }
   catch (e) { galMsg(errText(e.message), true); if (!galItems) galItems = []; }
+  if (!galInstalled) {
+    try { galInstalled = (await api("GET", "/api/pkg/installed")).games || []; } catch (e) { /* no badges from it this time */ }
+  }
   galAt = Date.now();
   galLoading = false;
   $("gal-refresh").disabled = false;
@@ -7507,6 +7541,7 @@ function drawGallery() {
   const on = document.activeElement, focused = on && list.contains(on) ? on.dataset.key : "";
   list.innerHTML = "";
   $("gal-q").hidden = $("gal-refresh").hidden = !(s && s.torbox);
+  $("gal-all").hidden = true;
   if (s && !s.torbox) {
     const box = el("div", "gal-empty");
     box.appendChild(el("p", "", t("gal_connect")));
@@ -7515,14 +7550,19 @@ function drawGallery() {
     return;
   }
   if (!galItems) { list.appendChild(el("p", "gal-empty", t("tb_lib_loading"))); return; }
-  const shown = galItems.filter(function (it) { return !term || (it.name || "").toLowerCase().indexOf(term) >= 0; });
-  if (!shown.length) { if ($("gal-msg").hidden) list.appendChild(el("p", "gal-empty", t(term ? "tb_lib_empty" : "gal_empty"))); return; }
+  const all = store("questdrop.galAll") === "1", videos = galItems.filter(isVideoItem).length;
+  $("gal-all").hidden = !videos;
+  $("gal-all").textContent = all ? t("gal_games") : t("gal_all", { n: videos });
+  const shown = galItems.filter(function (it) { return (all || !isVideoItem(it)) && (!term || (it.name || "").toLowerCase().indexOf(term) >= 0); });
+  if (!shown.length) { if ($("gal-msg").hidden) list.appendChild(el("p", "gal-empty", t(term ? "tb_lib_empty" : videos ? "gal_no_games" : "gal_empty"))); return; }
   shown.forEach(function (it) {
     const pct = it.ready ? 100 : Math.min(99, (it.progress || 0) * 100);
     const small = it.ready ? fmtBytes(it.size) : t("tb_lib_caching") + " · " + Math.floor(pct) + "%";
     const b = tile(it.name, galItemCover(it), pct, small, function () { openGalItem(it); });
     b.dataset.key = it.kind + "-" + it.id;
     b.title = it.name;
+    const have = it.ready ? galHave(it) : "";
+    if (have) b.appendChild(el("span", "tile-tag", t(have === "installed" ? "gal_installed" : "gal_have")));
     list.appendChild(b);
     if (b.dataset.key === focused) b.focus();
   });
@@ -7605,7 +7645,8 @@ async function openGalItem(it) {
   }
 }
 $("gal-q").oninput = drawGallery;
-$("gal-refresh").onclick = loadGallery;
+$("gal-refresh").onclick = function () { galInstalled = null; loadGallery(); };
+$("gal-all").onclick = function () { store("questdrop.galAll", store("questdrop.galAll") === "1" ? "0" : "1"); drawGallery(); };
 /* What TorBox is still downloading moves by itself */
 setInterval(function () {
   if (tab === "tb" && !modalDone && galItems && Date.now() - galAt > 9000 && galItems.some(function (it) { return !it.ready; })) loadGallery();

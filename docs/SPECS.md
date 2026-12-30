@@ -158,6 +158,10 @@ Downloads, the history and "My games" are shown by their cover (maintainer, 30 D
 
 The TorBox account as a shelf of covers (`/api/torbox/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
 
+Films and series in the account are hidden (an item is video when most of its bytes are); a button shows them. A badge says when a game is installed (by Title ID, or by the same name) or when all its files were downloaded. Updates and DLC never get "Installed" from the game itself.
+
+A window that deletes or cancels opens with the way back selected, so two presses of × never delete (maintainer, 30 Dec).
+
 ### PKGs
 
 - `pkg.c` reads the header of a package (PS4 `CNT`, PS5 `FIH`) and its `param.sfo` or `param.json`: name, title id, version, and whether it is a game, an update or a DLC. Anything else is refused before the PS5 sees it.
