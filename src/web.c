@@ -11,6 +11,7 @@
 #include "http.h"
 #include "json.h"
 #include "log.h"
+#include "pair.h"
 #include "pkg.h"
 #include "platform.h"
 #include "precheck.h"
@@ -128,7 +129,7 @@ static void send_art(int fd, const char *name)
 static void respond(int fd, int code, const char *type, const char *extra, const void *body, size_t len)
 {
     char hdr[512];
-    const char *text = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 409 ? "Conflict" : "Bad Request";
+    const char *text = code == 200 ? "OK" : code == 401 ? "Unauthorized" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 409 ? "Conflict" : "Bad Request";
     int n = snprintf(hdr, sizeof(hdr),
                      "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\nCache-Control: no-store\r\n"
                      "%sConnection: close\r\n\r\n",
@@ -188,7 +189,7 @@ static int query_get(const char *query, const char *key, char *out, size_t cap)
 
 #define PHONE_MS 6000
 
-static void send_state(int fd, const char *head)
+static void send_state(int fd, const char *head, int local)
 {
     char agent[256];
     if (http_header(head, strlen(head), "User-Agent", agent, sizeof(agent)) &&
@@ -203,7 +204,8 @@ static void send_state(int fd, const char *head)
               PSDM_VERSION, PSDM_BUILD, platform_target(), firmware, ui_lang_code(), (now_ms() - g_web.started) / 1000, http_roots_loaded(),
               g_web.phone && now_ms() - g_web.phone < PHONE_MS ? "true" : "false");
     jb_str(&b, address);
-    jb_printf(&b, ",");
+    /* The PIN is for the TV only: a phone that is not paired must not be able to read it */
+    jb_printf(&b, ",\"paired\":%d,\"pin\":\"%s\",", pair_count(), local ? pair_pin() : "");
     dl_state_json(&b);
     jb_printf(&b, ",");
     settings_json(&b);
@@ -1013,6 +1015,51 @@ static int from_our_page(const char *head)
     return strcasecmp(origin, ours) == 0;
 }
 
+/* The page on the TV: the other end of the connection is this console */
+static int from_this_console(int fd)
+{
+    struct sockaddr_in peer, own;
+    socklen_t pl = sizeof(peer), ol = sizeof(own);
+    if (getpeername(fd, (struct sockaddr *)&peer, &pl) != 0 || getsockname(fd, (struct sockaddr *)&own, &ol) != 0) return 0;
+    if (peer.sin_family != AF_INET || own.sin_family != AF_INET) return 0;
+    return (ntohl(peer.sin_addr.s_addr) >> 24) == 127 || peer.sin_addr.s_addr == own.sin_addr.s_addr;
+}
+
+#define PAIR_COOKIE "pdrop_pair"
+
+/* 1 when the request brings the cookie of a paired device */
+static int from_paired_device(const char *head)
+{
+    static char cookies[HEAD_MAX];
+    size_t klen = strlen(PAIR_COOKIE);
+    if (!http_header(head, strlen(head), "Cookie", cookies, sizeof(cookies))) return 0;
+    for (char *p = cookies; p && *p;) {
+        p += strspn(p, "; ");
+        char *next = strchr(p, ';');
+        if (next) *next++ = 0;
+        if (!strncmp(p, PAIR_COOKIE, klen) && p[klen] == '=' && pair_ok(p + klen + 1)) return 1;
+        p = next;
+    }
+    return 0;
+}
+
+/* POST /api/pair {pin}: the cookie that lets this browser in */
+static void api_pair(int fd, const char *body)
+{
+    char pin[16] = "", token[PAIR_TOKEN_MAX], extra[200];
+    int wait_s = 0;
+    json_str(body, "pin", pin, sizeof(pin));
+    if (pair_try(pin, now_ms(), token, sizeof(token), &wait_s)) {
+        snprintf(extra, sizeof(extra), "Set-Cookie: " PAIR_COOKIE "=%s; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict\r\n", token);
+        respond(fd, 200, "application/json", extra, "{\"ok\":true}", 11);
+        memset(token, 0, sizeof(token));
+        memset(extra, 0, sizeof(extra));
+        return;
+    }
+    int n = snprintf(extra, sizeof(extra), "{\"ok\":false,\"error\":\"wrong PIN\",\"wait\":%d}", wait_s);
+    respond(fd, 403, "application/json", NULL, extra, (size_t)n);
+}
+
 static void handle(int fd)
 {
     static char head[HEAD_MAX];
@@ -1034,9 +1081,18 @@ static void handle(int fd)
     else query = none;
     if (strcmp(method, "GET") != 0) log_line("web: %s %s", method, target);
 
+    int local = from_this_console(fd);
+
     if (!strncmp(target, "/api/", 5) && !from_our_page(head)) {
         log_line("web: %s %s refused: not from our page", method, target);
         respond(fd, 403, "text/plain", NULL, "only the page itself may use the API", 36);
+    } else if (!strcmp(target, "/api/pair") && !strcmp(method, "POST")) {
+        api_pair(fd, body);
+    } else if (!strncmp(target, "/api/", 5) && !local && !from_paired_device(head)) {
+        respond(fd, 401, "application/json", NULL, "{\"ok\":false,\"error\":\"not paired\"}", 33);
+    } else if (!strcmp(target, "/api/pair") && !strcmp(method, "DELETE")) {
+        pair_forget_all();
+        respond_result(fd, 1, NULL);
     } else if (!strcmp(target, "/") || !strcmp(target, "/index.html")) {
         respond(fd, 200, "text/html; charset=utf-8", NULL, HTML_INDEX, HTML_INDEX_LEN);
     } else if (!strcmp(target, "/start")) {
@@ -1055,7 +1111,7 @@ static void handle(int fd)
             0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00, 0x3b };
         respond(fd, 200, "image/gif", NULL, gif, sizeof(gif));
     } else if (!strcmp(target, "/api/state")) {
-        send_state(fd, head);
+        send_state(fd, head, local);
     } else if (!strcmp(target, "/api/log")) {
         send_log(fd, query);
     } else if (!strncmp(target, "/api/downloads", 14) && (target[14] == 0 || target[14] == '/')) {

@@ -100,6 +100,18 @@ void log_close(void)
     pthread_mutex_unlock(&g_log_mutex);
 }
 
+static void send_notification(const char *msg)
+{
+#ifdef __PROSPERO__
+    notify_request_t req;
+    memset(&req, 0, sizeof(req));
+    snprintf(req.message, sizeof(req.message), "%s", msg);
+    sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
+#else
+    (void)msg;
+#endif
+}
+
 void notify_ps5(const char *fmt, ...)
 {
     char msg[512];
@@ -108,12 +120,17 @@ void notify_ps5(const char *fmt, ...)
     vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
     log_line("notify: %s", msg);
-#ifdef __PROSPERO__
-    notify_request_t req;
-    memset(&req, 0, sizeof(req));
-    snprintf(req.message, sizeof(req.message), "%s", msg);
-    sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
-#endif
+    send_notification(msg);
+}
+
+void notify_ps5_private(const char *fmt, ...)
+{
+    char msg[512];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(msg, sizeof(msg), fmt, ap);
+    va_end(ap);
+    send_notification(msg);
 }
 
 static const char *signal_name(int sig)

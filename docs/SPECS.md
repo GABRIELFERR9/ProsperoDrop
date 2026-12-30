@@ -214,12 +214,15 @@ The tile opens `/start` (`web/start.html`), not the page. Its AppCache manifest 
 | `/data/ps5dm/extractions.json` | Past extractions |
 | `/data/ps5dm/pkg.json` | Packages waiting, being installed, and done |
 | `/data/ps5dm/settings.json` | Speed limit, favourite folders and the TorBox key |
+| `/data/ps5dm/pair.json` | SHA-256 of the paired devices' tokens |
 | `/data/ps5dm/torbox.json` | Magnet links waiting for TorBox |
 | `/user/app/PSDM00001/sce_sys/` | Media tab tile: `param.json` (`deeplinkUri` `http://127.0.0.1:8130/start`) and `icon0.png` |
 
 ## Contracts
 
 HTTP on port 8130 (`web.c`). Bodies are JSON. `/api/` answers only the page itself: a request with another site's `Origin`, or with a `Host` that is not an IP address or `localhost`, gets `403`.
+
+A phone or PC must be paired (`pair.c`): without the cookie of a paired device every `/api/` route but `POST /api/pair` answers `401`. The console itself, told by the connection's address and never by a header, needs none. The PIN has six digits, is new at each start, and is given only by the TV page (`pin` in `/api/state`, empty for everyone else) and a notification that is kept out of the log. Five wrong PINs close pairing for a minute, for everyone. A paired browser keeps a random token in an `HttpOnly`, `SameSite=Strict` cookie for a year; `pair.json` has only the tokens' SHA-256, for the last 16 devices. The page is plain HTTP: this keeps out who can open the address, not who can read the network's traffic.
 
 | Route | Does |
 |---|---|
@@ -268,13 +271,15 @@ HTTP on port 8130 (`web.c`). Bodies are JSON. `/api/` answers only the page itse
 | `POST /api/update` | Download the newer release now and start it. `400` with `error` `busy` while the console works, or when there is none. `/api/state` has `update`: `current`, `latest`, `available`, `state` (`idle`, `checking`, `downloading`, `launching`, `manual`, `error`), `error`, `loaded`, `total` |
 | `POST /api/favorites` | `{path, on}`. `/api/state` lists them in `settings`. |
 | `GET /api/log[?since=N]` | Up to 32 KB of the log: the end, or from `since` on. `X-Log-Offset` says where the next read starts. |
+| `POST /api/pair` | `{pin}`. Pairs this browser: `200` sets the cookie; `403` has `wait`, the seconds until the next try, 0 when it can be now |
+| `DELETE /api/pair` | Forget every paired device. `/api/state` has `paired`: how many there are |
 | `POST /api/exit` | Stop the payload. Running downloads are saved and resume on the next start. |
 
-Notifications: started (with the address), stopped (not when a newer copy replaces it: that "stopped" came after the new copy's "started", PS5 10 Dec), updating, update downloaded but not started, download started (also on resume), download finished, download failed, extraction finished, extraction failed (not when it only needs the password), package installed, package not installed, link found on an open page.
+Notifications: started (with the address), the PIN (not logged), stopped (not when a newer copy replaces it: that "stopped" came after the new copy's "started", PS5 10 Dec), updating, update downloaded but not started, download started (also on resume), download finished, download failed, extraction finished, extraction failed (not when it only needs the password), package installed, package not installed, link found on an open page.
 
 The console draws its notifications and closes them by itself. On the page, the card of a file job and the card of a link search get a close button once they end; a closed card comes back only with the next job or search. A file job that worked goes by itself after 8 s; one that failed stays until it is closed, so its reason is not missed. The update and support balloons have their own close button.
 
-The page shows a QR code of `http://<PS5_IP>:8130` (`address` in `/api/state`) on screens wider than a phone, so the user can open it on the phone and paste links there. On the TV (the page at `127.0.0.1`, or a PlayStation browser) the code and the address are the main thing, and the link box is behind "Type with the controller": people typed links by hand (maintainer, 3 Dec). `phone` in `/api/state` is true while a phone has the page open, and the TV says so. Every open page asks `/api/state` each second, visible or not, so the PS5 and the phone show the same progress.
+The page shows a QR code of `http://<PS5_IP>:8130` (`address` in `/api/state`) on screens wider than a phone, so the user can open it on the phone and paste links there. On the TV the code also has the PIN, after `#`, which browsers do not send: scanning it pairs the phone, and the page takes it out of the address. On the TV (the page at `127.0.0.1`, or a PlayStation browser) the code and the address are the main thing, and the link box is behind "Type with the controller": people typed links by hand (maintainer, 3 Dec). `phone` in `/api/state` is true while a phone has the page open, and the TV says so. Every open page asks `/api/state` each second, visible or not, so the PS5 and the phone show the same progress.
 
 ## Tests
 
@@ -284,7 +289,7 @@ The policy is to test the main path only.
 - `tests/test_dl_local.c` runs the real engine over the host HTTP client against a local server written in the test. The server can refuse ranges, cut connections, answer slowly per connection, and change the file between runs. It checks that the file comes out byte for byte, that resume keeps what was done, and that a changed file restarts.
 - File manager operations are tested on a temporary folder on the host.
 - `tests/test_pkg.c` covers what packages say about themselves, the order of installation and the extraction history, over a stand-in installer. `tests/test_catch.c` covers finding links in bytes and telling files from the rest. Reading the browser and the real installer exist only on the PS5.
-- `tests/test_tls.c` covers the answers and addresses of `tls.c`. `make test-tls` (needs the system's OpenSSL) runs `tls.c` against servers with a good, an expired, a stranger's and another name's certificate.
+- `tests/test_pair.c` covers the PIN, the tokens and the wait after wrong ones; `tests/test_tls.c` the answers and addresses of `tls.c`. `make test-tls` (needs the system's OpenSSL) runs `tls.c` against servers with a good, an expired, a stranger's and another name's certificate.
 - `tests/test_resolve.c` covers the page links, `tests/test_settings.c` the settings, and `tests/test_curl.js` the cURL reader (run where node is installed).
 - Seen on the maintainer's PS5 (13.60): a MediaFire page link, extracting a zip, downloading to an external drive (up to b13, 2 Dec); an open page of VikingFile, whose link was found 31 s after it opened, and the installation of a 3.4 GB game (b16, 3 Dec).
 - Speed, HTTPS, and behaviour on exFAT and in rest mode are validated by the maintainer on a PS5. Commit messages and release notes say which parts were validated where.
@@ -304,6 +309,8 @@ Add a row for each measurement. Compare 1 connection against the default.
 GitHub releases on `jpemendonca/PS5-Download-Manager`. Asset: `PS5-Download-Manager.elf`. A release is published only on the maintainer's explicit request. The steps are in `AGENTS.md`.
 
 ## Decisions
+
+- **2026-12-30: account keys only over a checked connection, and a PIN for phones and PCs.** The debrid APIs went on without checking the certificate after one failure, so anyone between the console and the internet could read the keys; and anyone on the home network could use the page, with the user's accounts and files. OpenSSL was already in the ELF, so checking costs no new dependency.
 
 - **2026-12-20: files on exFAT and FAT32 are written in order** (maintainer, after issue 7). Downloads to a USB drive crawled and could not be paused or cancelled, and the space was taken by the `.part` file. Writing the parts where they go made the drive fill the file with zeros first. Connections now fetch 4 MiB chunks in order and wait to write them; the internal drive keeps the segments. This costs up to 4 MiB of memory per connection on those drives, against 1 MiB elsewhere.
 

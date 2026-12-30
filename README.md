@@ -107,7 +107,7 @@ Nothing is ever sent automatically — diagnostics are **100% voluntary** and **
 
 ### 3. Open the Dashboard
 - **On the PS5 TV:** open the **ProsperoDrop PS5** tile in the **Media** tab (`PDRP00001`).
-- **On your phone or PC (easiest for pasting links):** scan the QR code shown on the TV, or open **`http://<PS5_IP>:8135`** in your browser.
+- **On your phone or PC (easiest for pasting links):** scan the QR code shown on the TV, or open **`http://<PS5_IP>:8135`** in your browser and type the PIN shown on the TV (only once per device).
 - The page automatically scrolls to **Downloads** when active work is present or after adding a new link. Click the **ProsperoDrop PS5** logo anytime to jump back up.
 
 ### 4. Connect TorBox and/or Real-Debrid (10 seconds)
@@ -228,7 +228,7 @@ Tested and validated live on **PS5 Firmware `14.42`** using **TorBox** and **Rea
 
 ## Good to know
 
-- **No authentication on your LAN:** anyone on the same local network can open port `8135`. Use only on a trusted network. (Port `8136` is used strictly on `127.0.0.1` loopback for direct streaming PKG installation.)
+- **Phones and PCs are paired with a PIN:** the TV shows a 6-digit PIN, also in the notification at start. Scanning the TV's QR code pairs the phone by itself; otherwise type the PIN once. **Settings → Forget all phones and PCs** undoes it. The page is plain `http://`, so still use it only on a network you trust. (Port `8136` is used strictly on `127.0.0.1` loopback for direct streaming PKG installation.)
 - **Can't open the page on your phone or PC?** Make sure the address starts with **`http://`** (not `https://`), verify the port is **`:8135`**, keep both devices on the same network/subnet (disable **Guest Wi-Fi / AP isolation**), turn off any **VPN**, and allow **Local Network** permission on iOS browsers.
 - **Account keys:** requests to TorBox, Real-Debrid and AllDebrid always check the site's certificate and stop if it is not valid. If they fail with a certificate message, check the PS5's date and time.
 - **Self-update:** checks `https://api.github.com/repos/G8Faelz/ProsperoDrop/releases/latest` (or `/releases?per_page=10` when **Download beta / test versions** is enabled) at startup and every 6 hours, matches `ProsperoDrop*.elf`, verifies SHA-256 against the GitHub release digest, saves to `/data/prosperodrop/update/ProsperoDrop.elf`, and hands over via `elfldr` (port `9021`).

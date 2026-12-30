@@ -34,6 +34,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup finished — all items installed!",
         [UI_ES_PAUSED] = "Easy Setup paused on %s: %s",
         [UI_DLC_SKIPPED] = "DLC already installed (skipped): %s",
+        [UI_PIN] = "PIN to open ProsperoDrop on a phone or PC: %s",
     },
     [LANG_PT] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s ativo. Abra pela aba Mídia",
@@ -58,6 +59,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup concluído — todos os itens instalados!",
         [UI_ES_PAUSED] = "Easy Setup pausado em %s: %s",
         [UI_DLC_SKIPPED] = "DLC já instalada (pulada): %s",
+        [UI_PIN] = "PIN para abrir o ProsperoDrop no celular ou PC: %s",
     },
     [LANG_ES] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s activo. Ábrelo en la pestaña Multimedia",
@@ -82,6 +84,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup completado — ¡todos los elementos instalados!",
         [UI_ES_PAUSED] = "Easy Setup pausado en %s: %s",
         [UI_DLC_SKIPPED] = "DLC ya instalado (omitido): %s",
+        [UI_PIN] = "PIN para abrir ProsperoDrop en el móvil o PC: %s",
     },
     [LANG_FR] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s actif. Ouvrez-le dans l'onglet Multimédia",
@@ -106,6 +109,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup terminé — tout est installé !",
         [UI_ES_PAUSED] = "Easy Setup en pause sur %s : %s",
         [UI_DLC_SKIPPED] = "DLC déjà installé (ignoré) : %s",
+        [UI_PIN] = "Code PIN pour ouvrir ProsperoDrop sur le téléphone ou le PC : %s",
     },
     [LANG_DE] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s läuft. Öffne ihn im Medien-Tab",
@@ -130,6 +134,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup fertig — alle Inhalte installiert!",
         [UI_ES_PAUSED] = "Easy Setup pausiert bei %s: %s",
         [UI_DLC_SKIPPED] = "DLC bereits installiert (übersprungen): %s",
+        [UI_PIN] = "PIN, um ProsperoDrop auf Handy oder PC zu öffnen: %s",
     },
     [LANG_RU] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s запущен. Откройте его на вкладке «Медиа»",
@@ -154,6 +159,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup завершён — всё установлено!",
         [UI_ES_PAUSED] = "Easy Setup приостановлен (%s): %s",
         [UI_DLC_SKIPPED] = "DLC уже установлено (пропущено): %s",
+        [UI_PIN] = "PIN для входа в ProsperoDrop с телефона или ПК: %s",
     },
     [LANG_JA] = {
         [UI_RUNNING] = "ProsperoDrop PS5 %s 実行中。メディアタブから開いてください",
@@ -178,6 +184,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_DONE] = "Easy Setup 完了 — すべてインストールしました！",
         [UI_ES_PAUSED] = "Easy Setup 一時停止 (%s): %s",
         [UI_DLC_SKIPPED] = "DLC は既にインストール済み（スキップ）: %s",
+        [UI_PIN] = "スマホや PC で ProsperoDrop を開くための PIN: %s",
     },
 };
 

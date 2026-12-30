@@ -17,6 +17,9 @@ void log_close(void);
 /* A PS5 notification (stdout on the PC). */
 void notify_ps5(const char *fmt, ...);
 
+/* The same, for a text that must not be in the log. */
+void notify_ps5_private(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
 /* Names the calling thread in log lines and crash reports. The string must stay valid. */
 void log_thread_name(const char *name);
 

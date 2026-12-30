@@ -8,6 +8,7 @@
 #include "http.h"
 #include "launcher.h"
 #include "log.h"
+#include "pair.h"
 #include "pkg.h"
 #include "platform.h"
 #include "saved.h"
@@ -214,7 +215,9 @@ int main(void)
     if (!stream_init(PSDM_STREAM_PORT, STATE_DIR)) log_line("main: direct streaming proxy did not start");
     if (!easysetup_init(STATE_DIR)) log_line("main: Easy Setup did not start");
     log_step("starting the page");
+    pair_init(STATE_DIR);
     if (!web_init(PSDM_PORT, LOG_PATH)) log_line("main: the page did not start");
+    if (pair_pin()[0]) notify_ps5_private(ui_text(UI_PIN), pair_pin());
     upd_init(STATE_DIR, console_busy);
     log_step("installing the tile");
     launcher_install(PSDM_PORT);

@@ -4,9 +4,11 @@
 Downloads progress by themselves; the file manager works on an in-memory tree.
 Usage: python tools/mock_server.py [port]   (default port 8130)
 http://localhost:8130 is the page of a phone or PC, http://127.0.0.1:8130 the one on the TV.
+The first asks for the PIN, which is 123456.
 """
 import json
 import re
+import secrets
 import sys
 import threading
 import time
@@ -21,6 +23,9 @@ VERSION = re.search(r'#define PSDM_VERSION "([^"]+)"', _VER).group(1)
 BUILD = int(re.search(r"#define PSDM_BUILD\s+(\d+)", _VER).group(1))
 START = time.time()
 LOCK = threading.Lock()
+PIN = "123456"
+PAIRED = set()
+WRONG = {"n": 0, "until": 0.0}
 GB = 1024 ** 3
 
 TREE = {
@@ -220,8 +225,35 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             return {}
 
+    def on_tv(self):
+        return (self.headers.get("Host") or "").startswith("127.0.0.1")
+
+    def refused(self):
+        """Answers 401 and returns True when the API is asked by a device that is not paired."""
+        cookies = (self.headers.get("Cookie") or "").split("; ")
+        if not self.path.startswith("/api/") or self.on_tv() or any("pdrop_pair=" + t in cookies for t in PAIRED):
+            return False
+        self.send(401, {"ok": False, "error": "not paired"})
+        return True
+
+    def pair(self, pin):
+        wait = WRONG["until"] - time.time()
+        if wait <= 0 and pin == PIN:
+            token = secrets.token_hex(32)
+            PAIRED.add(token)
+            WRONG["n"] = 0
+            return self.send(200, {"ok": True}, extra={"Set-Cookie": f"pdrop_pair={token}; Path=/; HttpOnly; SameSite=Strict"})
+        if wait <= 0:
+            WRONG["n"] += 1
+            if WRONG["n"] >= 5:
+                WRONG.update(n=0, until=time.time() + 60)
+                wait = 60
+        return self.send(403, {"ok": False, "error": "wrong PIN", "wait": max(0, int(wait))})
+
     def do_GET(self):
         global PHONE
+        if self.refused():
+            return None
         u = urlparse(self.path)
         q = parse_qs(u.query)
         with LOCK:
@@ -240,7 +272,7 @@ class H(BaseHTTPRequestHandler):
                 if any(x in (self.headers.get("User-Agent") or "") for x in ("iPhone", "Android", "Mobile")):
                     PHONE = time.time()
                 return self.send(200, {"version": VERSION, "build": BUILD, "firmware": "9.60", "lang": "pt", "uptime": int(time.time() - START),
-                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "support": SUPPORT, "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
+                                       "roots_loaded": 121, "phone": time.time() - PHONE < 6, "address": f"http://192.168.100.14:{self.server.server_port}", "paired": len(PAIRED), "pin": PIN if self.on_tv() else "", "downloads": DOWNLOADS, "settings": SETTINGS, "catch": CATCH, "torbox": TORBOX, "torrents": TORRENTS, "torrent": TOR_ENGINE, "update": update_state(), "support": SUPPORT, "job": JOB and {k: v for k, v in JOB.items() if k != "paths"}})
             if u.path == "/api/log":
                 text = "\n".join(LOG) + "\n"
                 return self.send(200, text, "text/plain", {"X-Log-Offset": str(len(text))})
@@ -267,6 +299,11 @@ class H(BaseHTTPRequestHandler):
         self.send(404, "not found", "text/plain")
 
     def do_DELETE(self):
+        if self.refused():
+            return None
+        if self.path == "/api/pair":
+            PAIRED.clear()
+            return self.send(200, {"ok": True})
         with LOCK:
             did = int(self.path.rsplit("/", 1)[1])
             items = {"history": HISTORY, "saved": SAVED, "extractions": EXTRACTIONS, "pkg": INSTALLS, "torbox": TORBOX}.get(self.path.split("/")[2], DOWNLOADS)
@@ -277,6 +314,10 @@ class H(BaseHTTPRequestHandler):
         global NEXT_ID, JOB, SCANNED, CATCH, SAVED_NEXT, UPDATE_AT, SUPPORT
         u = urlparse(self.path)
         b = self.body()
+        if u.path == "/api/pair":
+            return self.pair(str(b.get("pin", "")))
+        if self.refused():
+            return None
         with LOCK:
             parts = u.path.split("/")
             if parts[:3] == ["", "api", "saved"]:
