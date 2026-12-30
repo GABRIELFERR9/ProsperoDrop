@@ -61,7 +61,7 @@ jobs:
       - run: sha256sum dist/*.elf
       - uses: actions/upload-artifact@v4
         with:
-          name: ProsperoDrop-elf
-          path: dist/ProsperoDrop-PS5-v*.elf
+          name: QuestDrop-elf
+          path: dist/QuestDrop-v*.elf
           if-no-files-found: error
           retention-days: 30

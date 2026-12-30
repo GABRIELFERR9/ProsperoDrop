@@ -78,7 +78,7 @@ static void test_pair_forget_all_and_the_oldest_device_leaves(void)
 
 int main(void)
 {
-    char tmp[] = "/tmp/pdrop_pair_XXXXXX";
+    char tmp[] = "/tmp/qdrop_pair_XXXXXX";
     if (!mkdtemp(tmp)) return 1;
     snprintf(g_root, sizeof(g_root), "%s", tmp);
     test_pair_try_right_pin_gives_a_token_that_survives_a_restart();

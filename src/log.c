@@ -85,7 +85,7 @@ void log_line(const char *fmt, ...)
     }
     pthread_mutex_unlock(&g_log_mutex);
 #ifdef __PROSPERO__
-    klog_printf("[PDRP] %s\n", buf);
+    klog_printf("[QDRP] %s\n", buf);
 #endif
 }
 
@@ -159,7 +159,7 @@ static void on_crash(int sig, siginfo_t *info, void *uc)
     ssize_t w = write(2, line, n > 0 ? (size_t)n : 0);
     (void)w;
 #ifdef __PROSPERO__
-    klog_printf("[PDRP] %s", line);
+    klog_printf("[QDRP] %s", line);
     if (g_crash_text) {
         notify_request_t req;
         memset(&req, 0, sizeof(req));

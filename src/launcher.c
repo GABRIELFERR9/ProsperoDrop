@@ -11,7 +11,7 @@
  * plus an icon. Registered with sceAppInstUtil, as ps5-web-file-manager (owendswang)
  * does after ftpsrv and websrv. */
 
-#define LAUNCHER_TITLE_ID "PDRP00001"
+#define LAUNCHER_TITLE_ID "QDRP00001"
 #define LAUNCHER_DIR      "/user/app/" LAUNCHER_TITLE_ID
 
 #ifdef __PROSPERO__
@@ -81,8 +81,8 @@ int launcher_install(int port)
         "  \"deeplinkUri\": \"http://127.0.0.1:%d/start\",\n"
         "  \"localizedParameters\": {\n"
         "    \"defaultLanguage\": \"en-US\",\n"
-        "    \"en-US\": { \"titleName\": \"ProsperoDrop PS5\" },\n"
-        "    \"pt-BR\": { \"titleName\": \"ProsperoDrop PS5\" }\n"
+        "    \"en-US\": { \"titleName\": \"QuestDrop\" },\n"
+        "    \"pt-BR\": { \"titleName\": \"QuestDrop\" }\n"
         "  }\n"
         "}\n", LAUNCHER_TITLE_ID, port);
 

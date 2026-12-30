@@ -175,7 +175,7 @@ int tls_split_url(const char *url, char *host, size_t hn, char *port, size_t pn,
 #include <sys/time.h>
 #include <unistd.h>
 
-#define AGENT       "ProsperoDrop"
+#define AGENT       "QuestDrop"
 #define CONNECT_MS  20000
 #define ANSWER_S    30
 

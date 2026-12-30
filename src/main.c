@@ -99,16 +99,16 @@ static void set_paths(void)
 #else
     const char *home = getenv("PS5DM_HOME");
     static char root[256];
-    snprintf(root, sizeof(root), "%s", home && home[0] ? home : "/tmp/prosperodrop-home");
+    snprintf(root, sizeof(root), "%s", home && home[0] ? home : "/tmp/questdrop-home");
     mkdir(root, 0755);
     const char *roots[] = { root };
     fs_set_roots(roots, 1);
-    snprintf(STATE_DIR, sizeof(STATE_DIR), "%s/prosperodrop", root);
+    snprintf(STATE_DIR, sizeof(STATE_DIR), "%s/questdrop", root);
 #endif
     mkdir(STATE_DIR, 0755);
-    snprintf(LOG_PATH, sizeof(LOG_PATH), "%s/prosperodrop.txt", STATE_DIR);
+    snprintf(LOG_PATH, sizeof(LOG_PATH), "%s/questdrop.txt", STATE_DIR);
     snprintf(STOP_FLAG, sizeof(STOP_FLAG), "%s/stop", STATE_DIR);
-    snprintf(PID_FILE, sizeof(PID_FILE), "%s/prosperodrop.pid", STATE_DIR);
+    snprintf(PID_FILE, sizeof(PID_FILE), "%s/questdrop.pid", STATE_DIR);
 }
 
 static void trim_log(void)

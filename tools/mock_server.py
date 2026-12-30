@@ -231,7 +231,7 @@ class H(BaseHTTPRequestHandler):
     def refused(self):
         """Answers 401 and returns True when the API is asked by a device that is not paired."""
         cookies = (self.headers.get("Cookie") or "").split("; ")
-        if not self.path.startswith("/api/") or self.on_tv() or any("pdrop_pair=" + t in cookies for t in PAIRED):
+        if not self.path.startswith("/api/") or self.on_tv() or any("qdrop_pair=" + t in cookies for t in PAIRED):
             return False
         self.send(401, {"ok": False, "error": "not paired"})
         return True
@@ -242,7 +242,7 @@ class H(BaseHTTPRequestHandler):
             token = secrets.token_hex(32)
             PAIRED.add(token)
             WRONG["n"] = 0
-            return self.send(200, {"ok": True}, extra={"Set-Cookie": f"pdrop_pair={token}; Path=/; HttpOnly; SameSite=Strict"})
+            return self.send(200, {"ok": True}, extra={"Set-Cookie": f"qdrop_pair={token}; Path=/; HttpOnly; SameSite=Strict"})
         if wait <= 0:
             WRONG["n"] += 1
             if WRONG["n"] >= 5:

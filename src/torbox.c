@@ -1160,7 +1160,7 @@ int tb_auth_start(char *err, size_t errn)
     }
     tb_device_t dev;
     int status = 0;
-    int ok = call("GET", "/user/auth/device/start?app=ProsperoDrop%20PS5", NULL, NULL, NULL, 0, ans, SMALL_MAX, &status, err, errn) &&
+    int ok = call("GET", "/user/auth/device/start?app=QuestDrop", NULL, NULL, NULL, 0, ans, SMALL_MAX, &status, err, errn) &&
              tb_parse_device_start(ans, status, &dev, err, errn);
     free(ans);
     if (!ok) return 0;

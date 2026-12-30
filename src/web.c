@@ -94,7 +94,7 @@ static void send_manifest(int fd)
     uint32_t h = 2166136261u;
     for (size_t i = 0; i < HTML_START_LEN; i++) h = (h ^ (uint8_t)HTML_START[i]) * 16777619u;
     char m[200];
-    int n = snprintf(m, sizeof(m), "CACHE MANIFEST\n# ProsperoDrop PS5 %s build %d start page %08x\n\nCACHE:\n/start\n\nNETWORK:\n*\n",
+    int n = snprintf(m, sizeof(m), "CACHE MANIFEST\n# QuestDrop %s build %d start page %08x\n\nCACHE:\n/start\n\nNETWORK:\n*\n",
                      PSDM_VERSION, PSDM_BUILD, (unsigned)h);
     respond_cacheable(fd, "text/cache-manifest", NULL, m, (size_t)n);
 }
@@ -1027,7 +1027,7 @@ static int from_this_console(int fd)
     return (ntohl(peer.sin_addr.s_addr) >> 24) == 127 || peer.sin_addr.s_addr == own.sin_addr.s_addr;
 }
 
-#define PAIR_COOKIE "pdrop_pair"
+#define PAIR_COOKIE "qdrop_pair"
 
 /* 1 when the request brings the cookie of a paired device */
 static int from_paired_device(const char *head)
@@ -1101,10 +1101,10 @@ static void handle(int fd)
         respond_cacheable(fd, "text/html; charset=utf-8", NULL, HTML_START, HTML_START_LEN);
     } else if (!strncmp(target, "/art/", 5)) {
         send_art(fd, target + 5);
-    } else if (!strcmp(target, "/prosperodrop.appcache")) {
+    } else if (!strcmp(target, "/questdrop.appcache")) {
         send_manifest(fd);
     } else if (!strcmp(target, "/ping")) {
-        respond(fd, 200, "text/plain", "Access-Control-Allow-Origin: *\r\n", "prosperodrop-ok", 15);
+        respond(fd, 200, "text/plain", "Access-Control-Allow-Origin: *\r\n", "questdrop-ok", 15);
     } else if (!strcmp(target, "/ping.gif")) {
         /* The start page also asks with an image: the console's browser lets some kinds through that it blocks for XHR */
         static const unsigned char gif[] = {

@@ -18,7 +18,7 @@ const char *platform_target(void)
 
 const char *platform_state_dir(void)
 {
-    return "/data/prosperodrop";
+    return "/data/questdrop";
 }
 
 void platform_firmware(char *out, size_t n)

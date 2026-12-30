@@ -1288,7 +1288,7 @@ static void *worker_fn(void *arg)
     return NULL;
 }
 
-/* ---------- loopback HTTP server (127.0.0.1:8136) ---------- */
+/* ---------- loopback HTTP server (127.0.0.1:8146) ---------- */
 
 static int send_all(int fd, const void *buf, size_t len)
 {

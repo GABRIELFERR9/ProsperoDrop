@@ -34,7 +34,7 @@ $(OSSL_B)/Makefile: tools/mk/torrent.mk
 	    no-shared no-tests no-apps no-docs no-module no-legacy no-engine no-dso no-async no-ssl3 no-dtls no-comp no-quic \
 	    no-ui-console no-autoload-config no-srp no-psk no-cms no-ts no-cmp no-ocsp no-ct no-weak-ssl-ciphers no-idea \
 	    no-seed no-camellia no-aria no-sm2 no-sm3 no-sm4 no-gost no-bf no-cast no-rc2 no-whirlpool no-ml-dsa no-slh-dsa \
-	    no-secure-memory --prefix=/nonexistent --openssldir=/data/prosperodrop/ssl -w > configure.log
+	    no-secure-memory --prefix=/nonexistent --openssldir=/data/questdrop/ssl -w > configure.log
 
 $(OSSL_B)/libssl.a: $(OSSL_B)/Makefile
 	$(MAKE) -C $(OSSL_B) build_generated > $(OSSL_B)/build.log

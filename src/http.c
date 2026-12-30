@@ -13,7 +13,7 @@
 #include <unistd.h>
 
 #define MAX_HOPS    10
-#define USER_AGENT  "ProsperoDrop"
+#define USER_AGENT  "QuestDrop"
 #define HDR_MAX     (64 * 1024)
 
 /* ---------------------------------------------------------------- parsing (both builds) */
@@ -591,7 +591,7 @@ int http_init(void)
 {
     int r = sceNetInit();
     if (r < 0) log_line("http: sceNetInit 0x%08x", (unsigned)r);
-    int net = sceNetPoolCreate("pdrop", NET_POOL, 0);
+    int net = sceNetPoolCreate("qdrop", NET_POOL, 0);
     if (net < 0) {
         log_line("http: sceNetPoolCreate failed 0x%08x", (unsigned)net);
         return 0;

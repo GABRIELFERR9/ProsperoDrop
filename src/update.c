@@ -21,11 +21,11 @@
 
 #include <mbedtls/sha256.h>
 
-#define RELEASE_API   "https://api.github.com/repos/G8Faelz/ProsperoDrop/releases/latest"
-#define RELEASES_API  "https://api.github.com/repos/G8Faelz/ProsperoDrop/releases?per_page=10"
-#define ASSET_PREFIX  "ProsperoDrop"
+#define RELEASE_API   "https://api.github.com/repos/GABRIELFERR9/ProsperoDrop/releases/latest"
+#define RELEASES_API  "https://api.github.com/repos/GABRIELFERR9/ProsperoDrop/releases?per_page=10"
+#define ASSET_PREFIX  "QuestDrop"
 #define ASSET_SUFFIX  ".elf"
-#define ASSET_NAME    "ProsperoDrop.elf"
+#define ASSET_NAME    "QuestDrop.elf"
 #define VERSION_FILE  "version.txt"
 #define ELFLDR_PORT   9021
 #define ANSWER_MAX    (512 * 1024)
@@ -35,7 +35,7 @@
 #define FIRST_CHECK_S 10
 #define CHECK_EVERY_S (6 * 3600)
 #define CHECK_BETA_S  (5 * 60)
-#define MARK_PREFIX   "prosperodrop-version:"
+#define MARK_PREFIX   "questdrop-version:"
 
 /* In the binary so that a later update can tell this copy's version from its file */
 static const char MARK[] = MARK_PREFIX PSDM_VERSION;
@@ -208,7 +208,7 @@ static int copy_version(const char *path, char *out, size_t outn)
     int has_sig = 0, has_name = 0, eof = have < CHUNK;
     if (have >= 4 && !memcmp(buf, "\x7f" "ELF", 4)) {
         for (;;) {
-            if (!has_sig && find(buf, have, "prosperodrop-ok")) has_sig = 1;
+            if (!has_sig && find(buf, have, "questdrop-ok")) has_sig = 1;
             if (!has_name && find(buf, have, PSDM_NAME)) has_name = 1;
             if (!out[0]) {
                 /* The prefix is also in the binary on its own, for this search: the mark is the one with a version.

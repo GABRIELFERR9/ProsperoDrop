@@ -26,8 +26,8 @@ static void check(int ok, const char *what)
 static const char *k_release =
     "{\"tag_name\":\"v1.3.0\",\"name\":\"1.3.0\",\"body\":\"notes\",\"author\":{\"name\":\"x\"},\"assets\":["
     "{\"name\":\"notes.txt\",\"browser_download_url\":\"https://github.com/o/r/releases/download/v1.3.0/notes.txt\",\"digest\":\"sha256:00\"},"
-    "{\"name\":\"ProsperoDrop-PS5-v1.3.0.elf\",\"size\":1381768,\"digest\":\"sha256:20EB94631A785F6D88048E96E4695C24887E9307FD4A6910333FF864613AC31B\","
-    "\"browser_download_url\":\"https://github.com/o/r/releases/download/v1.3.0/ProsperoDrop-PS5-v1.3.0.elf\"}]}";
+    "{\"name\":\"QuestDrop-v1.3.0.elf\",\"size\":1381768,\"digest\":\"sha256:20EB94631A785F6D88048E96E4695C24887E9307FD4A6910333FF864613AC31B\","
+    "\"browser_download_url\":\"https://github.com/o/r/releases/download/v1.3.0/QuestDrop-v1.3.0.elf\"}]}";
 
 static void test_upd_version_cmp_numbers_compare_as_numbers(void)
 {
@@ -46,7 +46,7 @@ static void test_upd_parse_release_finds_the_payload_asset(void)
     int ok = upd_parse_release(k_release, tag, sizeof(tag), url, sizeof(url), sha, sizeof(sha), err, sizeof(err));
     /* assert */
     check(ok && !strcmp(tag, "v1.3.0"), "the tag is read");
-    check(ok && strstr(url, "/ProsperoDrop-PS5-v1.3.0.elf") != NULL, "the versioned ELF's link is taken, not another asset's");
+    check(ok && strstr(url, "/QuestDrop-v1.3.0.elf") != NULL, "the versioned ELF's link is taken, not another asset's");
     check(ok && !strcmp(sha, "20eb94631a785f6d88048e96e4695c24887e9307fd4a6910333ff864613ac31b"), "the SHA-256 is read in lower case");
 }
 
@@ -54,15 +54,15 @@ static void test_upd_parse_release_without_digest_is_refused(void)
 {
     /* arrange */
     char tag[64], url[512], sha[65], err[192] = "";
-    const char *no_digest = "{\"tag_name\":\"v1.3.0\",\"assets\":[{\"name\":\"ProsperoDrop.elf\","
-                            "\"browser_download_url\":\"https://github.com/o/r/releases/download/v1.3.0/ProsperoDrop.elf\"}]}";
+    const char *no_digest = "{\"tag_name\":\"v1.3.0\",\"assets\":[{\"name\":\"QuestDrop.elf\","
+                            "\"browser_download_url\":\"https://github.com/o/r/releases/download/v1.3.0/QuestDrop.elf\"}]}";
     const char *no_asset = "{\"tag_name\":\"v1.3.0\",\"assets\":[]}";
     /* act */
     int a = upd_parse_release(no_digest, tag, sizeof(tag), url, sizeof(url), sha, sizeof(sha), err, sizeof(err));
     int b = upd_parse_release(no_asset, tag, sizeof(tag), url, sizeof(url), sha, sizeof(sha), err, sizeof(err));
     /* assert */
     check(!a, "a release without a SHA-256 is not used");
-    check(!b && strstr(err, "no ProsperoDrop.elf"), "a release without the ELF says so");
+    check(!b && strstr(err, "no QuestDrop.elf"), "a release without the ELF says so");
 }
 
 static void test_upd_file_ok_checks_magic_size_and_sum(void)
@@ -146,7 +146,7 @@ static void test_upd_handoff_to_sends_newer_staged_copy_to_loader(void)
     snprintf(udir, sizeof(udir), "%s/update", g_root);
     snprintf(cmd, sizeof(cmd), "mkdir -p '%s'", udir);
     if (system(cmd) != 0) return;
-    snprintf(elf, sizeof(elf), "%s/ProsperoDrop.elf", udir);
+    snprintf(elf, sizeof(elf), "%s/QuestDrop.elf", udir);
     snprintf(vpath, sizeof(vpath), "%s/version.txt", udir);
     snprintf(g_received, sizeof(g_received), "%s/received.elf", g_root);
 
@@ -169,11 +169,11 @@ static void test_upd_handoff_to_sends_newer_staged_copy_to_loader(void)
     check(upd_handoff_to(udir, port) == 0, "empty update dir does not hand over");
 
     /* newer copy with embedded version mark straddling the 64 KB chunk boundary (within OVER = 128) */
-    make_elf(elf, "prosperodrop-ok", "ProsperoDrop PS5");
+    make_elf(elf, "questdrop-ok", "QuestDrop");
     {
         FILE *bf = fopen(elf, "r+b");
         if (bf) {
-            const char *mark = "prosperodrop-version:9.0.0";
+            const char *mark = "questdrop-version:9.0.0";
             fseek(bf, 65536 - 75, SEEK_SET);
             fwrite(mark, 1, strlen(mark) + 1, bf);
             fclose(bf);
@@ -184,7 +184,7 @@ static void test_upd_handoff_to_sends_newer_staged_copy_to_loader(void)
     check(system(cmd) == 0, "the exact ELF reaches the loader");
 
     /* newer copy without embedded mark (1.3.0), identified by version.txt */
-    make_elf(elf, "prosperodrop-ok", "ProsperoDrop PS5");
+    make_elf(elf, "questdrop-ok", "QuestDrop");
     write_text(vpath, "9.1.0\n");
     check(upd_handoff_to(udir, port) == 1, "a newer unmarked copy uses version.txt");
 
@@ -192,16 +192,16 @@ static void test_upd_handoff_to_sends_newer_staged_copy_to_loader(void)
     check(upd_handoff_to(udir, 1) == 0, "without a loader on the port, startup continues");
 
     /* foreign ELF is ignored even with version.txt */
-    make_elf(elf, "not-ours", "ProsperoDrop PS5");
+    make_elf(elf, "not-ours", "QuestDrop");
     check(upd_handoff_to(udir, port) == 0, "another payload is never handed over");
 
     /* same version does not loop */
-    make_elf(elf, "prosperodrop-ok", "ProsperoDrop PS5 prosperodrop-version:1.3.0");
+    make_elf(elf, "questdrop-ok", "QuestDrop questdrop-version:1.3.0");
     write_text(vpath, "9.9.9\n");
     check(upd_handoff_to(udir, port) == 0, "embedded version takes precedence and same version does not hand over");
 
     /* stale older staged copy is cleaned up */
-    make_elf(elf, "prosperodrop-ok", "ProsperoDrop PS5 prosperodrop-version:0.1.0");
+    make_elf(elf, "questdrop-ok", "QuestDrop questdrop-version:0.1.0");
     write_text(vpath, "0.1.0\n");
     check(upd_handoff_to(udir, port) == 0, "an older staged copy does not hand over");
     check(access(elf, F_OK) != 0 && access(vpath, F_OK) != 0, "an older staged copy is removed");

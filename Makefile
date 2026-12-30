@@ -1,4 +1,4 @@
-# ProsperoDrop PS5
+# QuestDrop
 #   make test   host tests (clang)
 #   make        the PS5 payload (needs PS5_PAYLOAD_SDK)
 

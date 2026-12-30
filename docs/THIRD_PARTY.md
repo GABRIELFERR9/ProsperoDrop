@@ -1,6 +1,10 @@
-# ProsperoDrop PS5 — Third-party components
+# QuestDrop — Third-party components
 
-ProsperoDrop PS5 is **GPL-3.0-or-later**. The parts below come from elsewhere.
+QuestDrop is **GPL-3.0-or-later**. The parts below come from elsewhere.
+
+## ProsperoDrop PS5 (GPL-3.0-or-later)
+
+QuestDrop is a modified fork of [ProsperoDrop PS5](https://github.com/G8Faelz/ProsperoDrop) (`v2.2.6`) by **G8Faelz**, licensed under GPL-3.0-or-later. Modifications in QuestDrop (2026): verified certificates for the debrid accounts, a PIN for phones and PCs, the Pixel Quest theme, fixes to resumed downloads, and its own identity (`QDRP00001`, port `8145`, `/data/questdrop`).
 
 ## PS5 Download Manager (GPL-3.0-or-later)
 

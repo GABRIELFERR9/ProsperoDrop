@@ -24,7 +24,7 @@
 
 #define AD_API        "https://api.alldebrid.com/v4"
 #define AD_API41      "https://api.alldebrid.com/v4.1"
-#define AD_AGENT      "ProsperoDrop"
+#define AD_AGENT      "QuestDrop"
 #define AD_SENTINEL   "https://api.alldebrid.com/v4/psdm_unlock?link="
 #define AD_CONNS      8
 #define MAX_JOBS      16

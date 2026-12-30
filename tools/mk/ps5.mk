@@ -1,4 +1,4 @@
-# ProsperoDrop PS5: PS5 payload build (ps5-payload-sdk)
+# QuestDrop: PS5 payload build (ps5-payload-sdk)
 
 include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 
@@ -13,7 +13,7 @@ include tools/mk/torrent.mk
 
 VERSION   := $(shell sed -E -n 's/.*define PSDM_VERSION[[:space:]]+"([^"]+)".*/\1/p' src/version.h | tr -d '\r')
 BUILD_NUM := $(shell sed -E -n 's/.*define PSDM_BUILD[[:space:]]+([0-9]+).*/\1/p' src/version.h | tr -d '\r')
-ELF       := dist/ProsperoDrop-$(VERSION)-b$(BUILD_NUM).elf
+ELF       := dist/QuestDrop-$(VERSION)-b$(BUILD_NUM).elf
 BUILD     := build/ps5
 GEN       := $(BUILD)/gen
 
@@ -32,8 +32,8 @@ all: $(ELF)
 $(ELF): $(OBJS) $(DEPS_O) $(TORRENT_A)
 	@mkdir -p dist
 	$(CXX) $(LDFLAGS) $(TORRENT_LD) -o $@ $(OBJS) $(DEPS_O) -Wl,--start-group $(TORRENT_A) -Wl,--end-group $(LDLIBS)
-	@cp $@ dist/ProsperoDrop-PS5-v$(VERSION).elf
-	@echo "[+] Built $@ (and dist/ProsperoDrop-PS5-v$(VERSION).elf)"
+	@cp $@ dist/QuestDrop-v$(VERSION).elf
+	@echo "[+] Built $@ (and dist/QuestDrop-v$(VERSION).elf)"
 
 $(BUILD)/%.o: src/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
