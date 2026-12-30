@@ -35,6 +35,7 @@
 #define RETRY_MS      10000
 #define MAX_TRIES     3
 #define ANSWER_MAX    (256 * 1024)
+#define LIB_ANSWER_MAX (4 * 1024 * 1024)  /* the whole account */
 #define SMALL_MAX     (32 * 1024)
 #define MAX_LINKS     100
 
@@ -513,7 +514,7 @@ static int queue_unrestricted_file(int job_id, const char *orig_link, const char
                              1, NULL, err, errn);
         if (dl_id > 0) {
             dl_set_origin(dl_id, orig_link, "realdebrid");
-            if (managed) dl_set_managed(dl_id, 1);
+            if (managed) dl_set_managed(dl_id, managed);
             ok = 1;
         }
     }
@@ -1594,7 +1595,7 @@ int rd_library_json(jb_t *b, char *err, size_t errn)
         snprintf(err, errn, "Real-Debrid is not connected: sign in in the Real-Debrid box");
         return 0;
     }
-    char *ans = malloc(ANSWER_MAX);
+    char *ans = malloc(LIB_ANSWER_MAX);
     rd_torrent_t *t = calloc(1, sizeof(*t));
     if (!ans || !t) {
         free(ans); free(t);
@@ -1605,16 +1606,20 @@ int rd_library_json(jb_t *b, char *err, size_t errn)
     char err1[192] = "", err2[192] = "";
     jb_printf(b, "{\"ok\":true,\"items\":[");
 
-    int ok1 = rd_call("GET", "/torrents?limit=40", NULL, NULL, NULL, 0, ans, ANSWER_MAX, &status, err1, sizeof(err1)) &&
+    int ok1 = rd_call("GET", "/torrents?limit=1000", NULL, NULL, NULL, 0, ans, LIB_ANSWER_MAX, &status, err1, sizeof(err1)) &&
               status >= 200 && status < 300;
     if (ok1) {
         const char *p = strchr(ans, '['), *item;
-        while (p && count < 80 && (p = json_next(p, &item)) != NULL) {
+        while (p && count < 1000 && (p = json_next(p, &item)) != NULL) {
             if (*item != '{' || !rd_parse_torrent(item, t) || !t->name[0]) continue;
             int ready = !strcmp(t->status, "downloaded") && t->nlinks > 0;
             jb_printf(b, "%s{\"id\":", first ? "" : ",");
             jb_str(b, t->id);
-            jb_printf(b, ",\"kind\":\"torrent\",\"name\":");
+            char added[32] = "";
+            json_str(item, "added", added, sizeof(added));
+            jb_printf(b, ",\"kind\":\"torrent\",\"created\":");
+            jb_str(b, added);
+            jb_printf(b, ",\"name\":");
             jb_str(b, t->name);
             jb_printf(b, ",\"state\":");
             jb_str(b, t->status);
@@ -1674,7 +1679,7 @@ int rd_library_json(jb_t *b, char *err, size_t errn)
                     ndls++;
                 }
             }
-            for (int k = 0; k < ndls && count < 80; k++) {
+            for (int k = 0; k < ndls && count < 1000; k++) {
                 jb_printf(b, "%s{\"id\":", first ? "" : ",");
                 jb_str(b, dls[k].id);
                 jb_printf(b, ",\"kind\":\"download\",\"name\":");
@@ -1701,8 +1706,9 @@ int rd_library_json(jb_t *b, char *err, size_t errn)
     return 1;
 }
 
-int rd_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, char *err, size_t errn)
+int rd_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, int managed, char *err, size_t errn)
 {
+    if (managed) stream_mode = 0;
     char resolved[FS_PATH_MAX], chk[8];
     struct stat st;
     if (!kind || !item_id || !item_id[0]) {
@@ -1725,7 +1731,7 @@ int rd_library_download(const char *kind, const char *item_id, const char *dir, 
     int status = 0, added = 0;
 
     if (!strcmp(kind, "download")) {
-        if (rd_call("GET", "/downloads?limit=50", NULL, NULL, NULL, 0, ans, ANSWER_MAX, &status, err, errn) &&
+        if (rd_call("GET", "/downloads?limit=100", NULL, NULL, NULL, 0, ans, ANSWER_MAX, &status, err, errn) &&
             status >= 200 && status < 300) {
             const char *p = strchr(ans, '['), *item;
             int found = 0;
@@ -1736,7 +1742,7 @@ int rd_library_download(const char *kind, const char *item_id, const char *dir, 
                 char *orig = malloc(LINK_MAX);
                 if (orig && json_str(item, "link", orig, LINK_MAX) && orig[0]) {
                     int allow_sm = stream_mode == 0 ? 0 : (stream_mode == 1 ? 2 : 1);
-                    added = queue_unrestricted_file(0, orig, NULL, resolved, conns, allow_sm, 0, 0, 0, err, errn) == 1 ? 1 : 0;
+                    added = queue_unrestricted_file(0, orig, NULL, resolved, conns, allow_sm, 0, 0, managed, err, errn) == 1 ? 1 : 0;
                 } else {
                     snprintf(err, errn, "this item has no valid link");
                 }
@@ -1763,7 +1769,7 @@ int rd_library_download(const char *kind, const char *item_id, const char *dir, 
             for (int i = 0; i < t->nlinks; i++) {
                 char qerr[192] = "";
                 int allow_sm = (t->nlinks == 1) ? (stream_mode == 0 ? 0 : (stream_mode == 1 ? 2 : 1)) : 0;
-                if (queue_unrestricted_file(0, t->links[i], NULL, resolved, conns, allow_sm, 1, t->seeds, 0, qerr, sizeof(qerr)) == 1)
+                if (queue_unrestricted_file(0, t->links[i], NULL, resolved, conns, allow_sm, 1, t->seeds, managed, qerr, sizeof(qerr)) == 1)
                     added++;
                 else if (!err[0])
                     snprintf(err, errn, "%s", qerr);

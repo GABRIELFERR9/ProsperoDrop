@@ -393,7 +393,7 @@ static int handoff_file(int job_id, const char *orig_link, const char *password,
     int dl_id = dl_add_sized(sentinel, dir, safe, size > 0 ? size : 0, use_conns, 1, NULL, err, errn);
     if (dl_id <= 0) return 0;
     dl_set_origin(dl_id, orig_link, "alldebrid");
-    if (managed) dl_set_managed(dl_id, 1);
+    if (managed) dl_set_managed(dl_id, managed);
     record_handoff(job_id, dl_id, 0);
     log_line("alldebrid %d: queued download %d for %s (%lld bytes)", job_id, dl_id, safe, size);
     return dl_id;
@@ -1594,8 +1594,9 @@ int ad_library_json(jb_t *b, char *err, size_t errn)
     return 1;
 }
 
-int ad_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, char *err, size_t errn)
+int ad_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, int managed, char *err, size_t errn)
 {
+    if (managed) stream_mode = 0;
     if (!kind || !item_id || !item_id[0]) { snprintf(err, errn, "kind and id are required"); return 0; }
     char key[SETTINGS_KEY_MAX];
     if (!settings_ad_key(key, sizeof(key))) {
@@ -1615,7 +1616,7 @@ int ad_library_download(const char *kind, const char *item_id, const char *dir, 
         int ok = unlock_call(key, item_id, "", dl_url, sizeof(dl_url), name, sizeof(name), &size, NULL, err, errn);
         memset(key, 0, sizeof(key));
         if (!ok) return 0;
-        return handoff_file(0, item_id, "", name[0] ? name : "download.bin", size, real, conns, stream_mode, 0, err, errn) > 0 ? 1 : 0;
+        return handoff_file(0, item_id, "", name[0] ? name : "download.bin", size, real, conns, stream_mode, managed, err, errn) > 0 ? 1 : 0;
     }
 
     long long mid = strtoll(item_id, NULL, 10);
@@ -1627,7 +1628,7 @@ int ad_library_download(const char *kind, const char *item_id, const char *dir, 
     if (!gotf || nf <= 0) { free(files); return 0; }
     int added = 0;
     for (int i = 0; i < nf; i++) {
-        if (handoff_file(0, files[i].link, "", files[i].name, files[i].size, real, conns, stream_mode, 0, err, errn) > 0)
+        if (handoff_file(0, files[i].link, "", files[i].name, files[i].size, real, conns, stream_mode, managed, err, errn) > 0)
             added++;
     }
     free(files);

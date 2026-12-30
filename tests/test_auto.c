@@ -16,7 +16,8 @@
 #include <unistd.h>
 
 static int g_checks, g_failures;
-static int g_dl_active, g_dl_busy, g_job, g_extracts, g_extract_ok, g_installs, g_base_installed, g_notified;
+static int g_dl_active, g_dl_busy, g_job, g_extracts, g_extract_ok, g_installs, g_base_installed;
+static int g_subfolder;
 static char g_order[512], g_extracted[256], g_state[24];
 
 static void check(int ok, const char *what)
@@ -37,16 +38,11 @@ int pkg_is_active(void) { return 0; }
 int settings_pkg_auto_delete(void) { return 1; }
 int settings_arc_auto_delete(void) { return 0; }
 
-void notify_ps5(const char *fmt, ...)
-{
-    (void)fmt;
-    g_notified++;
-}
-
 int extract_start_managed(const char *path, const char *to, const char *password, int subfolder, int delete_after, int managed,
                           char *err, size_t errn)
 {
-    (void)to; (void)password; (void)subfolder; (void)delete_after; (void)managed; (void)err; (void)errn;
+    g_subfolder = subfolder;
+    (void)to; (void)password; (void)delete_after; (void)managed; (void)err; (void)errn;
     snprintf(g_extracted, sizeof(g_extracted), "%s", path);
     g_extracts++;
     g_job = 1;
@@ -118,7 +114,7 @@ static int night(void)
 
 static void start(void)
 {
-    g_dl_active = g_dl_busy = g_job = g_extracts = g_installs = g_base_installed = g_notified = 0;
+    g_dl_active = g_dl_busy = g_job = g_extracts = g_installs = g_base_installed = 0;
     g_extract_ok = 1;
     g_order[0] = g_extracted[0] = 0;
     snprintf(g_state, sizeof(g_state), "installing");
@@ -214,6 +210,42 @@ static void test_auto_tick_failed_files_do_not_stop_the_others(void)
     check(g_installs == 1 && !auto_is_active(), "auto: the good one is installed and nothing is stuck");
 }
 
+/* 1 when the zip on the disk is opened, its author having published this sum */
+static int homebrew_opens(const char *sha)
+{
+    char path[] = "/tmp/questdrop_auto_XXXXXX";
+    int fd = mkstemp(path), before = g_extracts;
+    check(fd >= 0 && write(fd, "abc", 3) == 3, "auto: a file to check");
+    close(fd);
+    auto_expect(strrchr(path, '/') + 1, sha);
+    int early = auto_is_active();
+    auto_file_done(path, MANAGED_HOMEBREW);
+    ticks(1);
+    unlink(path);
+    return !early && g_extracts == before + 1;
+}
+
+static void test_auto_tick_homebrew_keeps_its_own_folder(void)
+{
+    /* arrange */
+    start();
+    g_extract_ok = 0;
+    /* act */
+    int home = homebrew_opens("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");  /* of "abc" */
+    int folder = g_subfolder;
+    g_job = 0;
+    ticks(1);
+    int wrong = homebrew_opens("0000000000000000000000000000000000000000000000000000000000000000");
+    auto_file_done("/data/game.zip", MANAGED_AUTO);
+    ticks(1);
+    int game = g_subfolder;
+    g_job = 0;
+    ticks(1);
+    /* assert */
+    check(home && !folder && game, "auto: a homebrew goes into the folder it brings");
+    check(!wrong && !auto_expect("App.zip", "abc"), "auto: one that is not what its author published is not opened");
+}
+
 static void test_auto_night_ends_by_itself(void)
 {
     /* arrange */
@@ -230,7 +262,7 @@ static void test_auto_night_ends_by_itself(void)
     ticks(3);
     /* assert */
     check(idle, "auto: a night with nothing yet goes on waiting");
-    check(soon && !night() && g_notified == 1, "auto: it ends once all is done, and says so once");
+    check(soon && !night(), "auto: it ends once all is done");
 }
 
 static void test_auto_init_restart_keeps_what_was_left(void)
@@ -263,6 +295,7 @@ int main(void)
     test_auto_tick_update_without_game_fails();
     test_auto_tick_parts_wait_for_the_folder();
     test_auto_tick_failed_files_do_not_stop_the_others();
+    test_auto_tick_homebrew_keeps_its_own_folder();
     test_auto_night_ends_by_itself();
     test_auto_init_restart_keeps_what_was_left();
     printf("test_auto: %d checks, %d failures\n", g_checks, g_failures);

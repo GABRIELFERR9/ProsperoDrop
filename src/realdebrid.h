@@ -81,7 +81,7 @@ int rd_library_json(jb_t *b, char *err, size_t errn);
 
 /* Queues a Real-Debrid library item (kind "torrent" or "download") into streaming or disk downloads.
  * Returns how many files were added, or 0 with err set. */
-int rd_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, char *err, size_t errn);
+int rd_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, int managed, char *err, size_t errn);
 
 /* Deletes a torrent or download (kind "torrent" or "download") from the user's Real-Debrid account.
  * For "download", also deletes older duplicate entries sharing the exact same original link. Returns 0 with err set. */

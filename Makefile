@@ -61,7 +61,7 @@ endif
 	./$(BUILD)/test_torbox
 	$(CC_HOST) $(HFLAGS) $(CORE) src/cover.c tests/stub_stream.c tests/test_cover.c -lpthread -o $(BUILD)/test_cover
 	./$(BUILD)/test_cover
-	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/ui_text.c src/auto.c tests/test_auto.c -lpthread -o $(BUILD)/test_auto
+	$(CC_HOST) $(HFLAGS) $(HDEPS) src/util.c src/log.c src/json.c src/ui_text.c src/auto.c tests/test_auto.c $(DEPS_O) -lpthread -o $(BUILD)/test_auto
 	./$(BUILD)/test_auto
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/http.c src/fs.c src/saved.c tests/test_saved.c -lpthread -o $(BUILD)/test_saved
 	./$(BUILD)/test_saved

@@ -342,6 +342,12 @@ static void api_downloads(int fd, const char *method, const char *rest, const ch
             return;
         }
         json_str(body, "name", name, sizeof(name));
+        char sha[80] = "";
+        int homebrew = json_bool(body, "homebrew", 0);
+        if (homebrew && (!json_str(body, "sha256", sha, sizeof(sha)) || !auto_expect(name, sha))) {
+            respond_result(fd, 0, "name and sha256 are required");
+            return;
+        }
         int id = !read_opts(body, &opts, err, sizeof(err)) ? 0 :
                  dl_add(url, dir, name, (int)json_num(body, "connections", 0), json_bool(body, "insecure", 1), opts, err, sizeof(err));
         if (!id) {
@@ -354,6 +360,7 @@ static void api_downloads(int fd, const char *method, const char *rest, const ch
             jb_free(&b);
             return;
         }
+        if (homebrew) dl_set_managed(id, MANAGED_HOMEBREW);
         jb_t b;
         jb_init(&b);
         jb_printf(&b, "{\"ok\":true,\"id\":%d}", id);
@@ -398,6 +405,36 @@ static void api_downloads(int fd, const char *method, const char *rest, const ch
     }
 }
 
+#define OPEN_MAX_SIZE (32 * 1024 * 1024)
+
+/* A document or a picture, for the browser to show. Nothing that a browser would run as a page */
+static __attribute__((noinline)) void send_file(int fd, const char *query)
+{
+    static const char *const k_types[][2] = {
+        { ".pdf", "application/pdf" }, { ".txt", "text/plain; charset=utf-8" }, { ".nfo", "text/plain; charset=utf-8" },
+        { ".md", "text/plain; charset=utf-8" }, { ".log", "text/plain; charset=utf-8" }, { ".ini", "text/plain; charset=utf-8" },
+        { ".json", "text/plain; charset=utf-8" }, { ".png", "image/png" }, { ".jpg", "image/jpeg" }, { ".jpeg", "image/jpeg" },
+    };
+    char path[FS_PATH_MAX], real[FS_PATH_MAX];
+    const char *type = NULL;
+    struct stat st;
+    int ok = query_get(query, "path", path, sizeof(path)) && fs_resolve(path, real, sizeof(real)) && stat(real, &st) == 0 && S_ISREG(st.st_mode);
+    const char *dot = ok ? strrchr(real, '.') : NULL;
+    for (size_t i = 0; dot && i < sizeof(k_types) / sizeof(k_types[0]); i++)
+        if (!strcasecmp(dot, k_types[i][0])) type = k_types[i][1];
+    if (!type || st.st_size > OPEN_MAX_SIZE) {
+        respond(fd, 404, "text/plain", NULL, "this file cannot be opened here", 31);
+        return;
+    }
+    size_t len = (size_t)st.st_size;
+    unsigned char *buf = malloc(len + 1);
+    FILE *f = fopen(real, "rb");
+    if (buf && f && fread(buf, 1, len, f) == len) respond(fd, 200, type, "X-Content-Type-Options: nosniff\r\n", buf, len);
+    else respond(fd, 404, "text/plain", NULL, "the file could not be read", 26);
+    if (f) fclose(f);
+    free(buf);
+}
+
 static void api_fs(int fd, const char *method, const char *rest, const char *query, const char *body)
 {
     char err[192] = "", path[FS_PATH_MAX], name[256], to[FS_PATH_MAX], op[16];
@@ -411,6 +448,8 @@ static void api_fs(int fd, const char *method, const char *rest, const char *que
             respond_result(fd, 0, err[0] ? err : "path is required");
         else
             respond_json(fd, 200, &b);
+    } else if (!strncmp(rest, "file/", 5) && !strcmp(method, "GET")) {
+        send_file(fd, query);
     } else if (strcmp(method, "POST") != 0) {
         respond(fd, 400, "text/plain", NULL, "use POST", 8);
     } else if (!strcmp(rest, "mkdir")) {
@@ -743,7 +782,7 @@ static void api_realdebrid(int fd, const char *method, const char *rest, const c
         int ok = json_str(body, "kind", kind, sizeof(kind)) && json_str(body, "id", item_id, sizeof(item_id)) &&
                  json_str(body, "dir", dir, sizeof(dir));
         int sm = json_get(body, "stream") != NULL ? (json_bool(body, "stream", 1) ? 1 : 0) : -1;
-        int added = ok ? rd_library_download(kind, item_id, dir, (int)json_num(body, "connections", 0), sm, err, sizeof(err)) : 0;
+        int added = ok ? rd_library_download(kind, item_id, dir, (int)json_num(body, "connections", 0), sm, json_bool(body, "auto", 0) ? MANAGED_AUTO : 0, err, sizeof(err)) : 0;
         if (added > 0) {
             jb_t b;
             jb_init(&b);
@@ -844,7 +883,7 @@ static void api_alldebrid(int fd, const char *method, const char *rest, const ch
         int ok = json_str(body, "kind", kind, sizeof(kind)) && json_str(body, "id", item_id, sizeof(item_id)) &&
                  json_str(body, "dir", dir, sizeof(dir));
         int sm = json_get(body, "stream") != NULL ? (json_bool(body, "stream", 1) ? 1 : 0) : -1;
-        int added = ok ? ad_library_download(kind, item_id, dir, (int)json_num(body, "connections", 0), sm, err, sizeof(err)) : 0;
+        int added = ok ? ad_library_download(kind, item_id, dir, (int)json_num(body, "connections", 0), sm, json_bool(body, "auto", 0) ? MANAGED_AUTO : 0, err, sizeof(err)) : 0;
         if (added > 0) {
             jb_t b;
             jb_init(&b);

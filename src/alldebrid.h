@@ -76,7 +76,7 @@ int ad_library_json(jb_t *b, char *err, size_t errn);
 
 /* Queues an AllDebrid library item (kind "torrent" or "download") into streaming or disk downloads.
  * Returns how many files were added, or 0 with err set. */
-int ad_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, char *err, size_t errn);
+int ad_library_download(const char *kind, const char *item_id, const char *dir, int conns, int stream_mode, int managed, char *err, size_t errn);
 
 /* Deletes a magnet or saved link (kind "torrent" or "download") from the user's AllDebrid account. Returns 0 with err set. */
 int ad_library_delete(const char *kind, const char *item_id, char *err, size_t errn);

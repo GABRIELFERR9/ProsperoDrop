@@ -16,6 +16,7 @@
 #include "util.h"
 
 #include <ctype.h>
+#include <mbedtls/sha256.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,18 +26,18 @@
 #define TICK_MS    2000
 #define QUIET_ENDS 5   /* rounds with nothing to do before the night mode turns itself off */
 
-enum { A_FREE, A_ARCHIVE, A_EXTRACTING, A_PACKAGE, A_INSTALLING };
+enum { A_FREE, A_ARCHIVE, A_EXTRACTING, A_PACKAGE, A_INSTALLING, A_EXPECTED };  /* expected: a homebrew on its way, path is only its name */
 
 typedef struct {
-    int state, looked;
+    int state, looked, homebrew;
     char path[FS_PATH_MAX];
-    char title[16], kind[8];
+    char title[16], kind[8], sha[65];
 } item_t;
 
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static item_t g_item[MAX_ITEMS];
 static int g_night, g_ok, g_failed, g_worked, g_quiet, g_dirty;
-static char g_file[256];
+static char g_file[256], g_last[256], g_why[192];
 static pthread_t g_thread;
 static volatile int g_running;
 
@@ -84,8 +85,9 @@ static void save(void)
     jb_printf(&b, "{\"night\":%s,\"items\":[", g_night ? "true" : "false");
     for (int i = 0, n = 0; i < MAX_ITEMS; i++) {
         if (g_item[i].state == A_FREE) continue;
-        jb_printf(&b, "%s{\"state\":%d,\"path\":", n++ ? "," : "", g_item[i].state);
+        jb_printf(&b, "%s{\"state\":%d,\"homebrew\":%s,\"path\":", n++ ? "," : "", g_item[i].state, g_item[i].homebrew ? "true" : "false");
         jb_str(&b, g_item[i].path);
+        jb_printf(&b, ",\"sha\":\"%s\"", g_item[i].sha);
         jb_printf(&b, "}");
     }
     jb_printf(&b, "]}");
@@ -110,8 +112,10 @@ static void load(void)
         for (int n = 0; p && n < MAX_ITEMS && (p = json_next(p, &item)) != NULL;) {
             item_t *t = &g_item[n];
             int state = (int)json_num(item, "state", 0);
-            if (state <= A_FREE || state > A_INSTALLING || !json_str(item, "path", t->path, sizeof(t->path))) continue;
+            if (state <= A_FREE || state > A_EXPECTED || !json_str(item, "path", t->path, sizeof(t->path))) continue;
             /* An extraction does not go on where it was */
+            json_str(item, "sha", t->sha, sizeof(t->sha));
+            t->homebrew = json_bool(item, "homebrew", 0);
             t->state = state == A_EXTRACTING ? A_ARCHIVE : state;
             n++;
         }
@@ -122,7 +126,7 @@ static void load(void)
 
 /* ---------- what there is to do ---------- */
 
-static void add(const char *path, int state)
+static void add(const char *path, int state, int homebrew)
 {
     pthread_mutex_lock(&g_lock);
     item_t *room = NULL;
@@ -135,7 +139,39 @@ static void add(const char *path, int state)
         memset(room, 0, sizeof(*room));
         snprintf(room->path, sizeof(room->path), "%s", path);
         room->state = state;
+        room->homebrew = homebrew;
         g_worked = g_dirty = 1;
+        g_last[0] = 0;
+    }
+    pthread_mutex_unlock(&g_lock);
+}
+
+int auto_expect(const char *name, const char *sha256)
+{
+    if (!name[0] || strlen(sha256) != 64 || strspn(sha256, "0123456789abcdef") != 64) return 0;
+    add(name, A_EXPECTED, 1);
+    int ok = 0;
+    pthread_mutex_lock(&g_lock);
+    for (int i = 0; i < MAX_ITEMS; i++) {
+        if (g_item[i].state != A_EXPECTED || strcmp(g_item[i].path, name)) continue;
+        snprintf(g_item[i].sha, sizeof(g_item[i].sha), "%s", sha256);
+        ok = 1;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return ok;
+}
+
+/* The one that was expected with this name is here */
+static void arrived(const char *path)
+{
+    const char *slash = strrchr(path, '/');
+    pthread_mutex_lock(&g_lock);
+    for (int i = 0; slash && i < MAX_ITEMS; i++) {
+        if (g_item[i].state != A_EXPECTED || strcmp(g_item[i].path, slash + 1) || strlen(path) >= sizeof(g_item[i].path)) continue;
+        snprintf(g_item[i].path, sizeof(g_item[i].path), "%s", path);
+        g_item[i].state = A_ARCHIVE;
+        g_dirty = 1;
+        break;
     }
     pthread_mutex_unlock(&g_lock);
 }
@@ -144,11 +180,15 @@ void auto_file_done(const char *path, int managed)
 {
     int parts;
     pthread_mutex_lock(&g_lock);
-    int mine = managed == MANAGED_AUTO || (g_night && managed == 0);
+    int mine = managed == MANAGED_AUTO || managed == MANAGED_HOMEBREW || (g_night && managed == 0);
     pthread_mutex_unlock(&g_lock);
     if (!mine || !path) return;
-    if (is_package(path)) add(path, A_PACKAGE);
-    else if (is_first_part(path, &parts)) add(path, A_ARCHIVE);
+    if (managed == MANAGED_HOMEBREW) {
+        arrived(path);
+        return;
+    }
+    if (is_package(path)) add(path, A_PACKAGE, 0);
+    else if (is_first_part(path, &parts)) add(path, A_ARCHIVE, 0);
 }
 
 static void set_state(int i, int state)
@@ -165,7 +205,11 @@ static void finish(int i, int ok, const char *why)
     log_line("auto: %s %s%s%s", name ? name + 1 : g_item[i].path, ok ? "done" : "failed", why && why[0] ? ": " : "", why ? why : "");
     pthread_mutex_lock(&g_lock);
     if (ok) g_ok++;
-    else g_failed++;
+    else {
+        g_failed++;
+        snprintf(g_last, sizeof(g_last), "%s", name ? name + 1 : g_item[i].path);
+        snprintf(g_why, sizeof(g_why), "%s", why ? why : "");
+    }
     g_item[i].state = A_FREE;
     g_dirty = 1;
     pthread_mutex_unlock(&g_lock);
@@ -186,11 +230,32 @@ static void extracted(int i)
     int ok = 0, n = 0;
     /* One that needs a password leaves no record */
     int found = pkgs && exhist_last_pkgs(g_item[i].path, &ok, out, sizeof(out), pkgs, EXHIST_PKGS, &n, err, sizeof(err));
-    for (int k = 0; found && ok && k < n; k++) add(pkgs[k], A_PACKAGE);
+    for (int k = 0; found && ok && k < n; k++) add(pkgs[k], A_PACKAGE, 0);
     if (!found || !ok) finish(i, 0, err[0] ? err : "not extracted");
     else if (n > 0) set_state(i, A_FREE);  /* its packages are what counts */
     else finish(i, 1, "");
     free(pkgs);
+}
+
+/* Its bytes are the ones its author published */
+static __attribute__((noinline)) int is_genuine(const item_t *t)
+{
+    unsigned char sum[32];
+    char hex[65];
+    size_t n;
+    unsigned char *buf = malloc(256 * 1024);
+    FILE *f = fopen(t->path, "rb");
+    mbedtls_sha256_context h;
+    mbedtls_sha256_init(&h);
+    mbedtls_sha256_starts(&h, 0);
+    while (f && buf && (n = fread(buf, 1, 256 * 1024, f)) > 0) mbedtls_sha256_update(&h, buf, n);
+    int ok = f && buf && !ferror(f);
+    mbedtls_sha256_finish(&h, sum);
+    mbedtls_sha256_free(&h);
+    if (f) fclose(f);
+    free(buf);
+    for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", sum[i]);
+    return ok && !strcmp(hex, t->sha);
 }
 
 static void extract_one(void)
@@ -202,7 +267,11 @@ static void extract_one(void)
         folder_of(g_item[i].path, dir, sizeof(dir));
         is_first_part(g_item[i].path, &parts);
         if (parts && dl_busy_path(dir)) continue;
-        if (extract_start_managed(g_item[i].path, dir, "", 1, settings_arc_auto_delete(), 1, err, sizeof(err))) {
+        if (g_item[i].homebrew && !is_genuine(&g_item[i])) {
+            finish(i, 0, "not_genuine");
+            continue;
+        }
+        if (extract_start_managed(g_item[i].path, dir, "", !g_item[i].homebrew, g_item[i].homebrew || settings_arc_auto_delete(), 1, err, sizeof(err))) {
             set_state(i, A_EXTRACTING);
             return;
         }
@@ -256,7 +325,7 @@ static void install(void)
         if (strcmp(t->kind, "game") && !pkg_is_title_installed(t->title, NULL, 0)) {
             /* An update or a DLC goes after its game */
             if (base_on_the_way(t->title) || any(A_ARCHIVE) || any(A_EXTRACTING) || dl_is_active() || tb_is_active()) continue;
-            finish(i, 0, "its game is not on the PS5");
+            finish(i, 0, "no_game");
             continue;
         }
         if (strcmp(t->kind, "game") && base_on_the_way(t->title)) continue;
@@ -319,8 +388,17 @@ void auto_json(jb_t *b)
 {
     pthread_mutex_lock(&g_lock);
     int waiting = 0;
-    for (int i = 0; i < MAX_ITEMS; i++) waiting += g_item[i].state != A_FREE;
-    jb_printf(b, "\"auto\":{\"night\":%s,\"waiting\":%d,\"installed\":%d,\"failed\":%d}", g_night ? "true" : "false", waiting, g_ok, g_failed);
+    for (int i = 0; i < MAX_ITEMS; i++) waiting += g_item[i].state != A_FREE && g_item[i].state != A_EXPECTED;
+    jb_printf(b, "\"auto\":{\"night\":%s,\"waiting\":%d,\"installed\":%d,\"failed\":%d,\"last\":", g_night ? "true" : "false", waiting, g_ok, g_failed);
+    if (g_last[0]) {
+        jb_printf(b, "{\"name\":");
+        jb_str(b, g_last);
+        jb_printf(b, ",\"error\":");
+        jb_str(b, g_why);
+        jb_printf(b, "}}");
+    } else {
+        jb_printf(b, "null}");
+    }
     pthread_mutex_unlock(&g_lock);
 }
 
