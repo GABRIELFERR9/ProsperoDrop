@@ -185,9 +185,9 @@ static void test_exhistory_follows_the_files(void)
     snprintf(names[1], EXHIST_NAME, "not-there.pkg");
     exhist_init(g_root);
     /* act */
-    exhist_t e = { arc, out, "done", "", "", names, 2 };
+    exhist_t e = { arc, out, "done", "", "", names, 2, 0 };
     exhist_add(&e);
-    exhist_t bad = { arc, g_root, "failed", "damaged", "damaged: x", names, 0 };
+    exhist_t bad = { arc, g_root, "failed", "damaged", "damaged: x", names, 0, 0 };
     exhist_add(&bad);
     /* assert */
     check(says(exhist_json, "\"name\":\"game.rar\"") && says(exhist_json, "/out/inner.pkg\"]") && !says(exhist_json, "not-there"),

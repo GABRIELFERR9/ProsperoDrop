@@ -715,6 +715,25 @@ void pkg_games_json(const char *dir, jb_t *b)
 
 /* ---------- the PS5's installer ---------- */
 
+/* Removes the parent folder of a deleted PKG if it is a nested extraction subfolder and now empty. */
+static void remove_empty_parent(const char *file_path)
+{
+    if (!file_path || !file_path[0]) return;
+    char dir[FS_PATH_MAX];
+    snprintf(dir, sizeof(dir), "%s", file_path);
+    char *sl = strrchr(dir, '/');
+    if (!sl || sl == dir) return;
+    *sl = 0;
+    int slashes = 0;
+    for (const char *p = dir; *p; p++)
+        if (*p == '/') slashes++;
+    if (slashes < 3) return;
+    if (rmdir(dir) == 0) {
+        log_line("pkg: removed empty folder %s", dir);
+        if (g_changed) g_changed(dir, NULL);
+    }
+}
+
 #ifdef __PROSPERO__
 
 #define AUTHID_SYSTEM    0x4801000000000013ULL
@@ -786,25 +805,6 @@ static void installer_close(void)
 {
     if (g_ready && g_term) log_line("pkg: installer stopped (0x%08x)", (unsigned)g_term());
     g_ready = 0;
-}
-
-/* Removes the parent folder of a deleted PKG if it is a nested extraction subfolder and now empty. */
-static void remove_empty_parent(const char *file_path)
-{
-    if (!file_path || !file_path[0]) return;
-    char dir[FS_PATH_MAX];
-    snprintf(dir, sizeof(dir), "%s", file_path);
-    char *sl = strrchr(dir, '/');
-    if (!sl || sl == dir) return;
-    *sl = 0;
-    int slashes = 0;
-    for (const char *p = dir; *p; p++)
-        if (*p == '/') slashes++;
-    if (slashes < 3) return;
-    if (rmdir(dir) == 0) {
-        log_line("pkg: removed empty folder %s", dir);
-        if (g_changed) g_changed(dir, NULL);
-    }
 }
 
 /* One try, with the process's rights as authid while it lasts (0 for the ones it has) */

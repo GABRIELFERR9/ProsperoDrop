@@ -41,7 +41,7 @@ test: $(DEPS_O)
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/fs.c tests/test_fs.c -lpthread -o $(BUILD)/test_fs
 	./$(BUILD)/test_fs > $(BUILD)/test_fs.out || (cat $(BUILD)/test_fs.out; false)
 	grep checks $(BUILD)/test_fs.out
-	$(CC_HOST) $(HFLAGS) $(CORE) tests/test_dl_local.c -lpthread -o $(BUILD)/test_dl_local
+	$(CC_HOST) $(HFLAGS) $(CORE) tests/stub_stream.c tests/test_dl_local.c -lpthread -o $(BUILD)/test_dl_local
 	./$(BUILD)/test_dl_local > $(BUILD)/test_dl_local.out || (grep -E "FAIL|checks" $(BUILD)/test_dl_local.out; false)
 	grep checks $(BUILD)/test_dl_local.out
 	$(CC_HOST) $(HFLAGS) $(HDEPS) $(CORE) $(ARC) src/platform_ps5.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/saved.c src/update.c src/pair.c src/web.c src/launcher.c src/main.c $(DEPS_O) -lpthread -o $(BUILD)/ps5dm_host
@@ -54,11 +54,11 @@ else
 endif
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/fs.c src/settings.c tests/test_settings.c -lpthread -o $(BUILD)/test_settings
 	./$(BUILD)/test_settings
-	$(CC_HOST) $(HFLAGS) $(CORE) src/pkg.c tests/test_pkg.c -lpthread -o $(BUILD)/test_pkg
+	$(CC_HOST) $(HFLAGS) $(CORE) src/pkg.c tests/stub_stream.c tests/test_pkg.c -lpthread -o $(BUILD)/test_pkg
 	./$(BUILD)/test_pkg
-	$(CC_HOST) $(HFLAGS) $(CORE) src/catch.c src/saved.c tests/test_catch.c -lpthread -o $(BUILD)/test_catch
+	$(CC_HOST) $(HFLAGS) $(CORE) src/catch.c src/saved.c tests/stub_stream.c tests/test_catch.c -lpthread -o $(BUILD)/test_catch
 	./$(BUILD)/test_catch
-	$(CC_HOST) $(HFLAGS) $(CORE) tests/test_torbox.c -lpthread -o $(BUILD)/test_torbox
+	$(CC_HOST) $(HFLAGS) $(CORE) tests/stub_stream.c tests/test_torbox.c -lpthread -o $(BUILD)/test_torbox
 	./$(BUILD)/test_torbox
 	$(CC_HOST) $(HFLAGS) src/util.c src/log.c src/json.c src/http.c src/fs.c src/saved.c tests/test_saved.c -lpthread -o $(BUILD)/test_saved
 	./$(BUILD)/test_saved
