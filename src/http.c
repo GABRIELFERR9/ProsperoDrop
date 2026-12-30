@@ -1,5 +1,6 @@
 #include "http.h"
 #include "log.h"
+#include "tls.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -1215,4 +1216,14 @@ int http_call(const char *method, const char *url, int insecure, const char *aut
     out[got] = 0;
     http_close(c);
     return 1;
+}
+
+int http_api_call(const char *method, const char *url, const char *auth, const char *type, const char *body, size_t body_len,
+                  char *out, size_t n, int *status, char *err, size_t errn)
+{
+#ifdef __PROSPERO__
+    return tls_call(method, url, auth, type, body, body_len, out, n, status, err, errn);
+#else
+    return http_call(method, url, 0, auth, type, body, body_len, out, n, status, err, errn);
+#endif
 }

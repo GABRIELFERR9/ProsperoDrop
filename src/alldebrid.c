@@ -78,7 +78,6 @@ static char g_hidden[MAX_HIDDEN][512];
 static int g_nhidden;
 static volatile int g_running;
 static pthread_t g_thread;
-static int g_insecure;
 static ad_handoff_t g_handoff[MAX_HANDOFF];
 static int g_handoff_pos;
 
@@ -237,12 +236,8 @@ static int ad_http(const char *method, const char *url, const char *key,
         snprintf(auth, sizeof(auth), "Bearer %s", key);
         authp = auth;
     }
-    int ok = http_call(method, url, g_insecure, authp, ctype, body, body_len, out, out_n, status, err, errn);
-    if (!ok && !g_insecure && err && (strstr(err, "certificate") || strstr(err, "cert") || strstr(err, "SSL"))) {
-        g_insecure = 1;
-        log_line("alldebrid: TLS fallback enabled for api.alldebrid.com");
-        ok = http_call(method, url, g_insecure, authp, ctype, body, body_len, out, out_n, status, err, errn);
-    }
+    int ok = http_api_call(method, url, authp, ctype, body, body_len, out, out_n, status, err, errn);
+    if (!ok) log_line("alldebrid: request failed: %s", err);
     return ok;
 }
 

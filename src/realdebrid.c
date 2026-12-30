@@ -84,7 +84,6 @@ static int g_next_id = 1;
 static char g_file[FS_PATH_MAX + 24];
 static volatile int g_running;
 static pthread_t g_thread;
-static int g_insecure;
 static char g_last_orig_host[64], g_last_dl_host[128];
 static int g_last_chunks, g_last_is_cloud, g_last_route_ok;
 static char g_rd_cdn[48], g_rd_port[24];
@@ -252,13 +251,7 @@ static int raw_call(const char *method, const char *full_url, const char *token,
 {
     char auth[SETTINGS_RD_TOKEN_MAX + 16] = "";
     if (token && token[0]) snprintf(auth, sizeof(auth), "Bearer %s", token);
-    int insecure = __atomic_load_n(&g_insecure, __ATOMIC_RELAXED);
-    int ok = http_call(method, full_url, insecure, auth, ctype, body, body_len, out, n, status, err, errn);
-    if (!ok && !insecure && strstr(err, "certificate")) {
-        log_line("realdebrid: API certificate not trusted (%s); continuing without verifying", err);
-        __atomic_store_n(&g_insecure, 1, __ATOMIC_RELAXED);
-        ok = http_call(method, full_url, 1, auth, ctype, body, body_len, out, n, status, err, errn);
-    }
+    int ok = http_api_call(method, full_url, auth, ctype, body, body_len, out, n, status, err, errn);
     if (!ok) {
         log_rd_path(method, full_url);
         log_line("realdebrid: request failed: %s", err);

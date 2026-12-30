@@ -60,13 +60,14 @@ Shared state goes through small mutex-guarded structs. No thread holds a lock wh
 
 ### HTTP client
 
-`http.c` hides which library does the work behind a small interface: open a request with a URL and headers, read the status and headers, read the body, close. The PS5 build uses the system's `libSceHttp` with `libSceSsl` for HTTPS, so no TLS library is vendored. The host build uses plain sockets and only speaks HTTP, which is enough for tests against a local server.
+`http.c` hides which library does the work behind a small interface: open a request with a URL and headers, read the status and headers, read the body, close. The PS5 build uses the system's `libSceHttp` with `libSceSsl` for HTTPS, so downloads need no TLS library of ours. The host build uses plain sockets and only speaks HTTP, which is enough for tests against a local server.
 
 What the step 0 spike found on the console (13.60, 1 Dec):
 
 - The payload sees no CA store. `sceHttpsGetCaList` answers "not found", also after raising the process's rights and leaving its jail, and every HTTPS host fails as "unknown CA" (ssl error `0x8095f00a`, detail `0x20`).
 - So the payload carries its own roots: the Mozilla root CA bundle, embedded at build time and loaded with `sceHttpsLoadCert` at start, as PEM, then as DER if PEM is refused or a certificate fails with PEM loaded. The log says how many roots were loaded and in which form. The page warns when none loaded.
 - If loading the roots fails, or a host still fails verification, downloads skip verification. The page has no option for it (maintainer's choice, 1 Dec); the API keeps `insecure`, which defaults to true. Skipping is an SSL callback (`sceHttpsSetSslCallback`) that returns 0: the spike saw it get past verification with github.com.
+- Requests to the APIs of TorBox, Real-Debrid and AllDebrid carry the account's key, so they do not go this way: `http_api_call` uses `tls.c`, over the OpenSSL that is already linked for the torrent engine, with the same embedded roots. It checks the chain and the host's name, never follows a redirect, and on a bad certificate stops before anything is sent. There is no option to go on without the check. A wrong console clock fails it too, and the page says to check the date. Downloads and the updater still use the system's library. Not yet run on a PS5.
 - Never call `sceHttpsDisableOption`: on the console it never returns, with any flags, and takes the process with it.
 - GitHub's responses failed with `0x80431073`, most likely "response header too large". Raise the limit with `sceHttpSetResponseHeaderMaxSize` (64 KB) on every template.
 - First test build (13.60, 1 Dec): `sceHttpsLoadCert` takes the 121 PEM roots (returns 0) and refuses DER (`0x8095f005`), yet an OVH host whose chain ends at ISRG Root X1 still failed as "unknown CA". The loaded roots are not used for verification. The shadPS4 emulator's `sceHttpsLoadCert` does not use them either. Open: `sceSslLoadRootCACert` exists in libSceSsl, signature unknown. Until then HTTPS works with "skip verification", which the page remembers.
@@ -283,6 +284,7 @@ The policy is to test the main path only.
 - `tests/test_dl_local.c` runs the real engine over the host HTTP client against a local server written in the test. The server can refuse ranges, cut connections, answer slowly per connection, and change the file between runs. It checks that the file comes out byte for byte, that resume keeps what was done, and that a changed file restarts.
 - File manager operations are tested on a temporary folder on the host.
 - `tests/test_pkg.c` covers what packages say about themselves, the order of installation and the extraction history, over a stand-in installer. `tests/test_catch.c` covers finding links in bytes and telling files from the rest. Reading the browser and the real installer exist only on the PS5.
+- `tests/test_tls.c` covers the answers and addresses of `tls.c`. `make test-tls` (needs the system's OpenSSL) runs `tls.c` against servers with a good, an expired, a stranger's and another name's certificate.
 - `tests/test_resolve.c` covers the page links, `tests/test_settings.c` the settings, and `tests/test_curl.js` the cURL reader (run where node is installed).
 - Seen on the maintainer's PS5 (13.60): a MediaFire page link, extracting a zip, downloading to an external drive (up to b13, 2 Dec); an open page of VikingFile, whose link was found 31 s after it opened, and the installation of a 3.4 GB game (b16, 3 Dec).
 - Speed, HTTPS, and behaviour on exFAT and in rest mode are validated by the maintainer on a PS5. Commit messages and release notes say which parts were validated where.

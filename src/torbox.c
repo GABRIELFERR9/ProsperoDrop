@@ -88,7 +88,6 @@ static int g_next_id = 1;
 static char g_file[FS_PATH_MAX + 16];
 static volatile int g_running;
 static pthread_t g_thread;
-static int g_insecure;           /* TorBox's certificate was not trusted once: it is no longer checked */
 
 /* ---------- reading TorBox's answers ---------- */
 
@@ -369,21 +368,14 @@ static const char *api_base(void)
 #endif
 }
 
-/* path is the API's, after /v1/api. A certificate TorBox's is not trusted with goes on unchecked, as
- * downloads do by default, and is said in the log. */
+/* path is the API's, after /v1/api. It may carry the key: the certificate is always checked. */
 static int call(const char *method, const char *path, const char *key, const char *type, const char *body, size_t body_len,
                 char *out, size_t n, int *status, char *err, size_t errn)
 {
     char url[HTTP_URL_MAX], auth[SETTINGS_KEY_MAX + 16] = "";
     snprintf(url, sizeof(url), "%s%s", api_base(), path);
     if (key && key[0]) snprintf(auth, sizeof(auth), "Bearer %s", key);
-    int insecure = __atomic_load_n(&g_insecure, __ATOMIC_RELAXED);
-    int ok = http_call(method, url, insecure, auth, type, body, body_len, out, n, status, err, errn);
-    if (!ok && !insecure && strstr(err, "certificate")) {
-        log_line("torbox: the certificate of the API was not trusted (%s); going on without checking it", err);
-        __atomic_store_n(&g_insecure, 1, __ATOMIC_RELAXED);
-        ok = http_call(method, url, 1, auth, type, body, body_len, out, n, status, err, errn);
-    }
+    int ok = http_api_call(method, url, auth, type, body, body_len, out, n, status, err, errn);
     if (!ok) log_line("torbox: %s %.*s: %s", method, (int)strcspn(path, "?"), path, err);
     return ok;
 }

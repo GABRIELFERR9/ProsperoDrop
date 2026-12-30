@@ -9,7 +9,7 @@ HFLAGS := -std=c11 -Wall -Wextra -Werror -Wframe-larger-than=8192 -O1 -g -Isrc -
 
 CORE := src/util.c src/log.c src/json.c src/ui_text.c src/http.c src/fs.c src/history.c src/exhistory.c src/settings.c src/resolve.c src/torbox.c src/realdebrid.c src/alldebrid.c src/tor_rules.c src/dl.c
 
-.PHONY: all ps5 test clean
+.PHONY: all ps5 test test-tls clean
 
 all: ps5
 
@@ -30,6 +30,8 @@ test: $(DEPS_O)
 	python3 tools/embed_web.py web/index.html $(GEN)/web_index.h HTML_INDEX
 	python3 tools/embed_web.py web/start.html $(GEN)/web_start.h HTML_START
 	for f in web/art/*; do n=$$(basename $$f); python3 tools/embed_web.py $$f $(GEN)/art_$${n%.*}_$${n##*.}.h ART_$${n%.*}; done
+	$(CC_HOST) $(HFLAGS) src/tls.c tests/test_tls.c -o $(BUILD)/test_tls
+	./$(BUILD)/test_tls
 	$(CC_HOST) $(HFLAGS) src/json.c src/http.c src/log.c tests/test_parse.c -lpthread -o $(BUILD)/test_parse
 	./$(BUILD)/test_parse
 	$(CC_HOST) $(HFLAGS) src/http.c src/log.c src/resolve.c tests/test_resolve.c -lpthread -o $(BUILD)/test_resolve
@@ -58,6 +60,14 @@ test: $(DEPS_O)
 	./$(BUILD)/test_update
 	@if command -v node > /dev/null; then node tests/test_curl.js; else echo 'test_curl: skipped, no node here'; fi
 	python3 tools/check_i18n.py
+
+# tls.c against real servers on this machine. Needs the system's OpenSSL (libssl-dev).
+test-tls:
+	@mkdir -p $(BUILD)/tls
+	openssl req -x509 -newkey rsa:2048 -nodes -keyout $(BUILD)/tls/ca.key -out $(BUILD)/tls/ca.pem -days 2 -subj "/CN=Test CA" 2> /dev/null
+	python3 tools/embed_web.py $(BUILD)/tls/ca.pem $(BUILD)/tls/certs_pem.h CERTS_PEM
+	$(CC_HOST) $(HFLAGS) -DTLS_LIVE -I$(BUILD)/tls src/util.c src/log.c src/tls.c tests/test_tls_live.c -lssl -lcrypto -lpthread -o $(BUILD)/tls/test_tls_live
+	bash tests/tls_live.sh $(BUILD)/tls
 
 clean:
 	rm -rf build

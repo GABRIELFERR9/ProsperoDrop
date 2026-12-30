@@ -22,7 +22,7 @@ CFLAGS    += -DPSDM_VERSION='"$(VERSION)"' -DPSDM_BUILD=$(BUILD_NUM)
 CFLAGS    += $(DEPS_INC) -DHAVE_CONFIG_H -D__LIBARCHIVE_BUILD
 LDLIBS    += -lSceHttp -lSceSsl -lSceNet -lSceSystemService -lSceAppInstUtil
 
-SRCS := src/util.c src/log.c src/json.c src/ui_text.c src/platform_ps5.c src/http.c src/fs.c src/history.c src/saved.c src/update.c src/exhistory.c src/settings.c src/resolve.c src/torbox.c src/realdebrid.c src/alldebrid.c src/tor_rules.c src/dl.c src/arc.c src/arc_rar.c src/arc_7z.c src/arc_zip.c src/extract.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/web.c src/launcher.c src/main.c
+SRCS := src/util.c src/log.c src/json.c src/ui_text.c src/platform_ps5.c src/http.c src/tls.c src/fs.c src/history.c src/saved.c src/update.c src/exhistory.c src/settings.c src/resolve.c src/torbox.c src/realdebrid.c src/alldebrid.c src/tor_rules.c src/dl.c src/arc.c src/arc_rar.c src/arc_7z.c src/arc_zip.c src/extract.c src/pkg.c src/stream.c src/precheck.c src/easysetup.c src/catch.c src/web.c src/launcher.c src/main.c
 
 OBJS := $(patsubst src/%.c,$(BUILD)/%.o,$(SRCS)) $(BUILD)/torrent.o
 HEADERS := $(wildcard src/*.h)
@@ -68,7 +68,10 @@ $(BUILD)/launcher.o: $(GEN)/launcher_icon.h
 $(GEN)/certs_pem.h: assets/certs/mozilla-roots.pem tools/embed_web.py
 	@mkdir -p $(GEN)
 	python3 tools/embed_web.py $< $@ CERTS_PEM
-$(BUILD)/http.o: $(GEN)/certs_pem.h
+$(BUILD)/http.o $(BUILD)/tls.o: $(GEN)/certs_pem.h
+# The OpenSSL of the torrent engine; its headers are made by its own build
+$(BUILD)/tls.o: CFLAGS += -isystem $(OSSL_B)/include -isystem $(OSSL)/include
+$(BUILD)/tls.o: | $(OSSL_A)
 
 # The label and number are compiled in: a stamp rebuilds every file that includes version.h when they change.
 # update.o was left out once, and a 1.1.99 test build compared GitHub's 1.2.0 with 1.2.0 (PS5, 10 Dec).

@@ -51,6 +51,11 @@ http_conn_t *http_get(const char *url, long long start, long long end, int insec
 int http_call(const char *method, const char *url, int insecure, const char *auth, const char *type, const char *body, size_t body_len,
               char *out, size_t n, int *status, char *err, size_t errn);
 
+/* One request that carries an account's key, or gets one: http_call, but the certificate is always checked and a bad
+ * one ends it before anything is sent (tls.c). The host build has no HTTPS and uses http_call. */
+int http_api_call(const char *method, const char *url, const char *auth, const char *type, const char *body, size_t body_len,
+                  char *out, size_t n, int *status, char *err, size_t errn);
+
 /* 1 when both links have the same host and port, and b is not plain HTTP for an HTTPS a. */
 int http_same_site(const char *a, const char *b);
 
