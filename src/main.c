@@ -1,4 +1,5 @@
 #include "alldebrid.h"
+#include "auto.h"
 #include "catch.h"
 #include "cover.h"
 #include "dl.h"
@@ -133,9 +134,21 @@ static void path_changed(const char *from, const char *to)
 
 /* What a download writes and what the PS5 is installing stay where they are */
 /* An update waits while the console works */
+/* The picture of the first package that came out of an archive of the TorBox account becomes the archive's own */
+static void extraction_added(const exhist_t *e)
+{
+    char key[48], pkg[FS_PATH_MAX];
+    size_t len = 0;
+    if (e->npkg <= 0 || !history_cover_of(e->archive, key, sizeof(key))) return;
+    int n = snprintf(pkg, sizeof(pkg), "%s/%s", e->out, e->pkg[0]);
+    unsigned char *png = n > 0 && (size_t)n < sizeof(pkg) ? pkg_icon(pkg, &len) : NULL;
+    if (png) cover_put(key, png, len);
+    free(png);
+}
+
 static int console_busy(void)
 {
-    return dl_is_active() || fs_job_running() || pkg_is_active() || stream_is_active() || easysetup_is_active() || catch_is_active() || tb_is_active() || rd_is_active() || ad_is_active() || tor_is_active();
+    return dl_is_active() || fs_job_running() || pkg_is_active() || stream_is_active() || easysetup_is_active() || catch_is_active() || tb_is_active() || rd_is_active() || ad_is_active() || tor_is_active() || auto_is_active();
 }
 
 static int busy_path(const char *path)
@@ -200,6 +213,8 @@ int main(void)
     history_init(STATE_DIR);
     saved_init(STATE_DIR);
     exhist_init(STATE_DIR);
+    history_set_done(auto_file_done);
+    exhist_set_added(extraction_added);
     dl_set_page_opener(open_page);
     if (!dl_init(STATE_DIR)) log_line("main: the download queue did not start");
     if (!pkg_init(STATE_DIR)) log_line("main: the package installer did not start");
@@ -216,6 +231,7 @@ int main(void)
     }
     if (!stream_init(PSDM_STREAM_PORT, STATE_DIR)) log_line("main: direct streaming proxy did not start");
     if (!easysetup_init(STATE_DIR)) log_line("main: Easy Setup did not start");
+    if (!auto_init(STATE_DIR)) log_line("main: the night mode did not start");
     log_step("starting the page");
     pair_init(STATE_DIR);
     if (!web_init(PSDM_PORT, LOG_PATH)) log_line("main: the page did not start");
@@ -263,6 +279,7 @@ int main(void)
     log_line("main: shutting down");
     upd_stop();
     catch_stop();
+    auto_stop();
     easysetup_stop();
     stream_stop();
     tor_stop();

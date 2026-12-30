@@ -13,4 +13,10 @@ void cover_stop(void);
  * then *wait is 1 while it is being fetched, and 0 when the package gave none. Never waits for the network. */
 unsigned char *cover_get(const char *key, size_t *len, int *wait);
 
+/* The same, only when the picture is here already: archives have none to fetch. */
+unsigned char *cover_saved(const char *key, size_t *len);
+
+/* Keeps a picture for key, as the one of an archive once it was extracted. */
+void cover_put(const char *key, const unsigned char *png, size_t len);
+
 #endif /* COVER_H */

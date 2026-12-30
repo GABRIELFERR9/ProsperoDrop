@@ -14,6 +14,7 @@
 #include "pair.h"
 #include "pkg.h"
 #include "platform.h"
+#include "auto.h"
 #include "cover.h"
 #include "precheck.h"
 #include "settings.h"
@@ -202,6 +203,8 @@ static void send_state(int fd, const char *head, int local)
     stream_json(&b);
     jb_printf(&b, ",");
     easysetup_json(&b);
+    jb_printf(&b, ",");
+    auto_json(&b);
     jb_printf(&b, ",\"pkg_active\":%s}", pkg_is_active() ? "true" : "false");
     respond_json(fd, 200, &b);
     jb_free(&b);
@@ -462,11 +465,11 @@ static void send_icon(int fd, const char *query)
 /* A package's picture out of the TorBox account: 202 while it is being fetched */
 static void send_cover(int fd, const char *query)
 {
-    char key[64] = "";
+    char key[64] = "", saved[4] = "";
     size_t len = 0;
     int wait = 0;
     query_get(query, "key", key, sizeof(key));
-    unsigned char *png = cover_get(key, &len, &wait);
+    unsigned char *png = query_get(query, "saved", saved, sizeof(saved)) ? cover_saved(key, &len) : cover_get(key, &len, &wait);
     if (png) respond_cacheable(fd, "image/png", "Cache-Control: max-age=86400\r\n", png, len);
     else if (wait) respond(fd, 202, "text/plain", NULL, "wait", 4);
     else respond(fd, 404, "text/plain", NULL, "no picture", 10);
@@ -639,7 +642,7 @@ static void api_torbox(int fd, const char *method, const char *rest, const char 
         int ok = json_str(body, "kind", kind, sizeof(kind)) && json_str(body, "dir", dir, sizeof(dir));
         int sm = json_get(body, "stream") != NULL ? (json_bool(body, "stream", 1) ? 1 : 0) : -1;
         int added = ok ? tb_library_download(kind, (int)json_num(body, "id", 0), n > 0 ? ids : NULL, n, dir,
-                                             (int)json_num(body, "connections", 0), sm, err, sizeof(err)) : 0;
+                                             (int)json_num(body, "connections", 0), sm, json_bool(body, "auto", 0) ? MANAGED_AUTO : 0, err, sizeof(err)) : 0;
         if (added > 0) {
             jb_t b;
             jb_init(&b);
@@ -1226,6 +1229,9 @@ static void handle(int fd)
         precheck_batch_json(body, &b);
         respond_json(fd, 200, &b);
         jb_free(&b);
+    } else if (!strcmp(target, "/api/night") && !strcmp(method, "POST")) {
+        auto_set_night(json_bool(body, "on", 0));
+        respond_result(fd, 1, NULL);
     } else if (!strcmp(target, "/api/easysetup") && !strcmp(method, "POST")) {
         char eerr[192] = "";
         respond_result(fd, easysetup_start(body, eerr, sizeof(eerr)), eerr);

@@ -156,6 +156,7 @@ int tb_parse_torrent(const char *obj, tb_torrent_t *t)
     t->present = json_bool(obj, "download_present", 0);
     t->seeds = (int)json_num(obj, "seeds", 0);
     t->peers = (int)json_num(obj, "peers", 0);
+    json_str(obj, "created_at", t->created, sizeof(t->created));
     /* files is null until the download has finished */
     p = json_get(obj, "files");
     if (p && *p != '[') p = NULL;
@@ -801,7 +802,7 @@ static int add_files(int id, int web, const char *dir, int conns, int stream_mod
         int dl_id = dl_add_sized(url, dir, name, f->size, conns == DL_CONNS_AUTO ? DL_CONNS_AUTO : (conns > 0 ? conns : TB_CONNS), 1, NULL, err, errn);
         if (dl_id > 0) {
             dl_set_origin(dl_id, (web && orig_link && orig_link[0]) ? orig_link : "", "torbox");
-            if (managed) dl_set_managed(dl_id, 1);
+            if (managed) dl_set_managed(dl_id, managed);
             last_dl = dl_id;
             added++;
         }
@@ -1695,14 +1696,15 @@ void tb_json(jb_t *b)
     pthread_mutex_unlock(&g_lock);
 }
 
-#define LIB_MAX_ITEMS 64
+#define LIB_MAX_ITEMS  1000
+#define LIB_ANSWER_MAX (8 * 1024 * 1024)  /* the whole account: films and series push the games past a small one */
 
 static int append_library_kind(jb_t *b, const char *kind, const char *path, const char *key,
                                char *ans, tb_torrent_t *t, int *count, int *first, char *err, size_t errn)
 {
     int status = 0;
     const char *data = NULL, *item = NULL;
-    if (!call("GET", path, key, NULL, NULL, 0, ans, ANSWER_MAX, &status, err, errn)) return 0;
+    if (!call("GET", path, key, NULL, NULL, 0, ans, LIB_ANSWER_MAX, &status, err, errn)) return 0;
     if (!tb_parse_answer(ans, status, &data, err, errn)) return 0;
     if (!data || *data != '[') return 1;
     for (const char *p = data; *count < LIB_MAX_ITEMS && (p = json_next(p, &item)) != NULL;) {
@@ -1710,6 +1712,8 @@ static int append_library_kind(jb_t *b, const char *kind, const char *path, cons
         int ready = t->finished && t->present && t->nfile > 0;
         jb_printf(b, "%s{\"id\":%d,\"kind\":\"%s\",\"name\":", *first ? "" : ",", t->id, kind);
         jb_str(b, t->name);
+        jb_printf(b, ",\"created\":");
+        jb_str(b, t->created);
         jb_printf(b, ",\"state\":");
         jb_str(b, t->state);
         jb_printf(b, ",\"size\":%lld,\"progress\":%.3f,\"seeds\":%d,\"peers\":%d,\"ready\":%s,\"files\":[",
@@ -1733,7 +1737,7 @@ int tb_library_json(jb_t *b, char *err, size_t errn)
         snprintf(err, errn, "TorBox needs your key: save it in the TorBox box");
         return 0;
     }
-    char *ans = malloc(ANSWER_MAX);
+    char *ans = malloc(LIB_ANSWER_MAX);
     tb_torrent_t *t = calloc(1, sizeof(*t));
     if (!ans || !t) {
         free(ans);
@@ -1763,7 +1767,7 @@ int tb_library_json(jb_t *b, char *err, size_t errn)
 }
 
 int tb_library_download(const char *kind, int item_id, const int *file_ids, int nfiles, const char *dir, int conns,
-                        int stream_mode, char *err, size_t errn)
+                        int stream_mode, int managed, char *err, size_t errn)
 {
     char key[SETTINGS_KEY_MAX], resolved[FS_PATH_MAX], path[128];
     struct stat st;
@@ -1815,7 +1819,7 @@ int tb_library_download(const char *kind, int item_id, const int *file_ids, int 
         } else {
             for (int i = 0; i < t->nfile && npick < TB_MAX_FILES; i++) pick_ids[npick++] = t->file[i].id;
         }
-        added = add_files(0, web, resolved, conns, stream_mode, t->id, t->file, pick_ids, npick, t->seeds, t->peers, NULL, 0, err, errn);
+        added = add_files(0, web, resolved, conns, managed ? 0 : stream_mode, t->id, t->file, pick_ids, npick, t->seeds, t->peers, NULL, managed, err, errn);
         if (!added && !err[0]) snprintf(err, errn, "no matching file was found");
     }
     free(ans);

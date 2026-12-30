@@ -107,6 +107,9 @@ void settings_set_pkg_auto_install(int on);
 /* Changes and saves whether finished archive downloads auto-extract after a countdown. */
 void settings_set_arc_auto_extract(int on);
 
+/* 1 when archives are deleted automatically after successful extraction. */
+int settings_arc_auto_delete(void);
+
 /* Changes and saves whether archives are deleted automatically after successful extraction. */
 void settings_set_arc_auto_delete(int on);
 

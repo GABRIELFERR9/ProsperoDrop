@@ -22,6 +22,7 @@ typedef struct {
     long long size, speed;
     int finished, present;        /* downloaded, and its files are there to download */
     int seeds, peers;
+    char created[32];             /* when it was added to the account, as TorBox writes it */
     tb_file_t file[TB_MAX_FILES];
     int nfile;
 } tb_torrent_t;
@@ -105,9 +106,10 @@ void tb_json(jb_t *b);
 int tb_library_json(jb_t *b, char *err, size_t errn);
 
 /* Adds files from an existing TorBox web download or torrent (kind "webdl" or "torrent") to downloads.
- * If nfiles <= 0, all files are queued. Returns how many files were added, or 0 with err set. */
+ * If nfiles <= 0, all files are queued. managed is who installs them (dl_set_managed); other than 0 they go to the disk.
+ * Returns how many files were added, or 0 with err set. */
 int tb_library_download(const char *kind, int item_id, const int *file_ids, int nfiles, const char *dir, int conns,
-                        int stream_mode, char *err, size_t errn);
+                        int stream_mode, int managed, char *err, size_t errn);
 
 /* Deletes a web download or torrent (kind "webdl" or "torrent") from the user's TorBox account. Returns 0 with err set. */
 int tb_library_delete(const char *kind, int item_id, char *err, size_t errn);

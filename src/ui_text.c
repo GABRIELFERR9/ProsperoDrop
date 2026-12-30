@@ -35,6 +35,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup paused on %s: %s",
         [UI_DLC_SKIPPED] = "DLC already installed (skipped): %s",
         [UI_PIN] = "PIN to open QuestDrop on a phone or PC: %s",
+        [UI_NIGHT_DONE] = "Night mode finished: %d installed, %d failed",
     },
     [LANG_PT] = {
         [UI_RUNNING] = "QuestDrop %s ativo. Abra pela aba Mídia",
@@ -60,6 +61,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup pausado em %s: %s",
         [UI_DLC_SKIPPED] = "DLC já instalada (pulada): %s",
         [UI_PIN] = "PIN para abrir o QuestDrop no celular ou PC: %s",
+        [UI_NIGHT_DONE] = "Modo noite concluído: %d instalado(s), %d com falha",
     },
     [LANG_ES] = {
         [UI_RUNNING] = "QuestDrop %s activo. Ábrelo en la pestaña Multimedia",
@@ -85,6 +87,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup pausado en %s: %s",
         [UI_DLC_SKIPPED] = "DLC ya instalado (omitido): %s",
         [UI_PIN] = "PIN para abrir QuestDrop en el móvil o PC: %s",
+        [UI_NIGHT_DONE] = "Modo noche terminado: %d instalado(s), %d con error",
     },
     [LANG_FR] = {
         [UI_RUNNING] = "QuestDrop %s actif. Ouvrez-le dans l'onglet Multimédia",
@@ -110,6 +113,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup en pause sur %s : %s",
         [UI_DLC_SKIPPED] = "DLC déjà installé (ignoré) : %s",
         [UI_PIN] = "Code PIN pour ouvrir QuestDrop sur le téléphone ou le PC : %s",
+        [UI_NIGHT_DONE] = "Mode nuit terminé : %d installé(s), %d en échec",
     },
     [LANG_DE] = {
         [UI_RUNNING] = "QuestDrop %s läuft. Öffne ihn im Medien-Tab",
@@ -135,6 +139,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup pausiert bei %s: %s",
         [UI_DLC_SKIPPED] = "DLC bereits installiert (übersprungen): %s",
         [UI_PIN] = "PIN, um QuestDrop auf Handy oder PC zu öffnen: %s",
+        [UI_NIGHT_DONE] = "Nachtmodus fertig: %d installiert, %d fehlgeschlagen",
     },
     [LANG_RU] = {
         [UI_RUNNING] = "QuestDrop %s запущен. Откройте его на вкладке «Медиа»",
@@ -160,6 +165,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup приостановлен (%s): %s",
         [UI_DLC_SKIPPED] = "DLC уже установлено (пропущено): %s",
         [UI_PIN] = "PIN для входа в QuestDrop с телефона или ПК: %s",
+        [UI_NIGHT_DONE] = "Ночной режим завершён: установлено %d, с ошибкой %d",
     },
     [LANG_JA] = {
         [UI_RUNNING] = "QuestDrop %s 実行中。メディアタブから開いてください",
@@ -185,6 +191,7 @@ static const char *const k_text[LANG_COUNT][UI_COUNT] = {
         [UI_ES_PAUSED] = "Easy Setup 一時停止 (%s): %s",
         [UI_DLC_SKIPPED] = "DLC は既にインストール済み（スキップ）: %s",
         [UI_PIN] = "スマホや PC で QuestDrop を開くための PIN: %s",
+        [UI_NIGHT_DONE] = "ナイトモード完了: インストール %d 件、失敗 %d 件",
     },
 };
 

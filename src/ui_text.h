@@ -28,6 +28,7 @@ typedef enum {
     UI_ES_PAUSED,     /* %s role, %s error */
     UI_DLC_SKIPPED,   /* %s file name */
     UI_PIN,           /* %s six digits */
+    UI_NIGHT_DONE,    /* %d installed, %d failed */
     UI_COUNT
 } ui_msg_t;
 

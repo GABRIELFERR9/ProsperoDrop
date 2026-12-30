@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -234,7 +235,20 @@ static unsigned char *load(const char *key, size_t *len)
         return NULL;
     }
     *len = (size_t)st.st_size;
+    /* One that is still looked at is not dropped with the old ones: an archive's cannot be fetched again */
+    if ((long long)time(NULL) - (long long)st.st_mtime > KEEP_S / 2) utimes(path, NULL);
     return b;
+}
+
+unsigned char *cover_saved(const char *key, size_t *len)
+{
+    *len = 0;
+    return key_ok(key) ? load(key, len) : NULL;
+}
+
+void cover_put(const char *key, const unsigned char *png, size_t len)
+{
+    if (key_ok(key) && len > 8 && len <= ICON_MAX) save(key, png, len);
 }
 
 unsigned char *cover_get(const char *key, size_t *len, int *wait)

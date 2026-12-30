@@ -22,6 +22,9 @@ void exhist_init(const char *state_dir);
 /* Records an extraction that ended. */
 void exhist_add(const exhist_t *e);
 
+/* Tells who to call after an extraction was recorded, from the thread that extracts. */
+void exhist_set_added(void (*fn)(const exhist_t *e));
+
 /* A file or folder was moved to `to`, or deleted when to is NULL: the records follow. */
 void exhist_path_changed(const char *from, const char *to);
 

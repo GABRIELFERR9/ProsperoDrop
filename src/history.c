@@ -18,6 +18,7 @@ static const char *const k_state[] = { "done", "deleted", "cancelled", "installe
 
 typedef struct {
     int id, state, managed;
+    char cover[48];
     char name[256];
     char path[PATH_LEN];
     long long size, time, elapsed;
@@ -26,6 +27,7 @@ typedef struct {
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static hist_t g_hist[MAX_HIST];  /* oldest first */
 static int g_n;
+static void (*g_done)(const char *path, int managed);
 static char g_file[FS_PATH_MAX + 32];
 
 static int inside(const char *path, const char *dir)
@@ -47,8 +49,8 @@ static void write_records(jb_t *b, int live)
         jb_str(b, h->name);
         jb_printf(b, ",\"path\":");
         jb_str(b, h->path);
-        jb_printf(b, ",\"size\":%lld,\"time\":%lld,\"elapsed\":%lld,\"state\":\"%s\",\"managed\":%s}",
-                  h->size, h->time, h->elapsed, state, h->managed ? "true" : "false");
+        jb_printf(b, ",\"size\":%lld,\"time\":%lld,\"elapsed\":%lld,\"state\":\"%s\",\"managed\":%s,\"cover\":\"%s\"}",
+                  h->size, h->time, h->elapsed, state, h->managed ? "true" : "false", h->cover);
     }
     jb_printf(b, "]}\n");
 }
@@ -87,6 +89,7 @@ void history_init(const char *state_dir)
             h->time = json_num(item, "time", 0);
             h->elapsed = json_num(item, "elapsed", 0);
             h->managed = json_bool(item, "managed", 0);
+            json_str(item, "cover", h->cover, sizeof(h->cover));
             json_str(item, "state", st, sizeof(st));
             for (int k = 0; k < 4; k++)
                 if (!strcmp(st, k_state[k])) h->state = k;
@@ -135,6 +138,34 @@ void history_add_full(int id, const char *name, const char *path, long long size
         save_locked();
     }
     pthread_mutex_unlock(&g_lock);
+    if (!known && done && !installed && g_done) g_done(path, managed);
+}
+
+void history_set_done(void (*fn)(const char *path, int managed))
+{
+    g_done = fn;
+}
+
+void history_set_cover(int id, const char *key)
+{
+    pthread_mutex_lock(&g_lock);
+    for (int i = g_n - 1; i >= 0; i--) {
+        if (g_hist[i].id != id) continue;
+        snprintf(g_hist[i].cover, sizeof(g_hist[i].cover), "%s", key);
+        save_locked();
+        break;
+    }
+    pthread_mutex_unlock(&g_lock);
+}
+
+int history_cover_of(const char *path, char *key, size_t n)
+{
+    int found = 0;
+    pthread_mutex_lock(&g_lock);
+    for (int i = g_n - 1; i >= 0 && !found; i--)
+        if (g_hist[i].cover[0] && !strcmp(g_hist[i].path, path)) found = snprintf(key, n, "%s", g_hist[i].cover) > 0;
+    pthread_mutex_unlock(&g_lock);
+    return found;
 }
 
 void history_add_timed(int id, const char *name, const char *path, long long size, int done,

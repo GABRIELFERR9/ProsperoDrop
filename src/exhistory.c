@@ -97,6 +97,13 @@ void exhist_init(const char *state_dir)
     pthread_mutex_unlock(&g_lock);
 }
 
+static void (*g_added)(const exhist_t *e);
+
+void exhist_set_added(void (*fn)(const exhist_t *e))
+{
+    g_added = fn;
+}
+
 void exhist_add(const exhist_t *e)
 {
     const char *slash = strrchr(e->archive, '/');
@@ -119,6 +126,7 @@ void exhist_add(const exhist_t *e)
     for (int i = 0; i < e->npkg && i < EXHIST_PKGS; i++) snprintf(r->pkg[r->npkg++], PKG_LEN, "%s/%s", r->out, e->pkg[i]);
     save_locked();
     pthread_mutex_unlock(&g_lock);
+    if (g_added) g_added(e);
 }
 
 /* Returns 1 when path was at or inside from */

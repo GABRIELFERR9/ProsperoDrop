@@ -561,6 +561,14 @@ void settings_set_arc_auto_extract(int on)
     log_line("settings: archive auto-extract %s", saved ? "on" : "off");
 }
 
+int settings_arc_auto_delete(void)
+{
+    pthread_mutex_lock(&g_lock);
+    int on = g_arc_auto_delete;
+    pthread_mutex_unlock(&g_lock);
+    return on;
+}
+
 void settings_set_arc_auto_delete(int on)
 {
     pthread_mutex_lock(&g_lock);

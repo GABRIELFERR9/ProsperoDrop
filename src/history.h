@@ -14,9 +14,18 @@ void history_add(int id, const char *name, const char *path, long long size, int
 void history_add_timed(int id, const char *name, const char *path, long long size, int done,
                        long long elapsed_sec, int installed);
 
-/* Like history_add_timed, also marking whether Easy Setup owns the item (managed=1 skips browser auto-prompts). */
+/* Like history_add_timed, also marking who installs it (managed other than 0 skips the page's prompts). */
 void history_add_full(int id, const char *name, const char *path, long long size, int done,
                       long long elapsed_sec, int installed, int managed);
+
+/* Tells who to call when a download has finished: its path, and its managed mark. Called with the downloads locked. */
+void history_set_done(void (*fn)(const char *path, int managed));
+
+/* The TorBox file a finished download came from, as tb_item_key writes it. */
+void history_set_cover(int id, const char *key);
+
+/* The same for the newest record of the file at path. Returns 1 if it has one. */
+int history_cover_of(const char *path, char *key, size_t n);
 
 /* A file or folder was moved to `to`, or deleted when to is NULL: the records inside it follow. */
 void history_path_changed(const char *from, const char *to);

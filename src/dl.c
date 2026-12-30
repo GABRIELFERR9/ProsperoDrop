@@ -319,6 +319,8 @@ static void record(const dl_t *d, int done)
     part_path(d, path, sizeof(path), "");
     long long elapsed_s = (done && d->avg > 1.0 && d->done > 0) ? (long long)((double)d->done / d->avg) : 0;
     history_add_full(d->id, d->name[0] ? d->name : host, path, d->size, done, elapsed_s, 0, d->managed);
+    char cover[48];
+    if (done && tb_item_key(d->url, cover, sizeof(cover))) history_set_cover(d->id, cover);
 }
 
 /* ---------------------------------------------------------------- saved state */
@@ -357,7 +359,7 @@ static void save_queue_locked(void)
                   d->conns, d->auto_conns, d->insecure, k_state[st], d->size, d->done);
         jb_str(&b, d->error);
         if (d->expected_size > 0) jb_printf(&b, ",\"expected_size\":%lld", d->expected_size);
-        if (d->managed) jb_printf(&b, ",\"managed\":1");
+        if (d->managed) jb_printf(&b, ",\"managed\":%d", d->managed);
         if (d->orig_url[0]) {
             jb_printf(&b, ",\"orig_url\":");
             jb_str(&b, d->orig_url);
@@ -474,7 +476,7 @@ static void load_queue(void)
         d->insecure = json_bool(item, "insecure", 0);
         d->size = json_num(item, "size", -1);
         d->expected_size = json_num(item, "expected_size", -1);
-        d->managed = json_bool(item, "managed", 0);
+        d->managed = (int)json_num(item, "managed", 0);
         json_str(item, "orig_url", d->orig_url, sizeof(d->orig_url));
         json_str(item, "provider", d->provider, sizeof(d->provider));
         d->done = json_num(item, "done", 0);
@@ -2722,7 +2724,7 @@ void dl_set_managed(int id, int managed)
     pthread_mutex_lock(&g_lock);
     dl_t *d = find(id);
     if (d) {
-        d->managed = managed ? 1 : 0;
+        d->managed = managed;
         g_dirty = 1;
     }
     pthread_mutex_unlock(&g_lock);
