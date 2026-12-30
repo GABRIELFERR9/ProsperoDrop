@@ -22,7 +22,10 @@
 #define KEY_MAX     48
 #define ICON_MAX    (4 * 1024 * 1024)
 #define ENTRIES_MAX 2048
+#define ART_MAX     (16 * 1024 * 1024)
 #define KEEP_S      (30 * 86400LL)
+#define KEEP_ART_S  (7 * 86400LL)  /* a background weighs as much as a hundred covers */
+#define ART         "-art"         /* ends the key of a background */
 
 enum { C_FREE, C_WAITING, C_NONE };
 
@@ -47,6 +50,18 @@ static uint32_t be32(const unsigned char *p)
 static uint32_t le32(const unsigned char *p)
 {
     return ((uint32_t)p[3] << 24) | ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
+}
+
+static int is_art(const char *key)
+{
+    size_t n = strlen(key), m = strlen(ART);
+    return n > m && !strcmp(key + n - m, ART);
+}
+
+/* icon0.png, or the background: pic0.png in a PS5 package, pic1.png in a PS4 one */
+static int is_wanted(uint32_t id, int art)
+{
+    return art ? id == 0x1220 || id == 0x1006 : id == 0x1200;
 }
 
 /* Only what tb_item_key writes, so that a key can be a file name */
@@ -81,7 +96,7 @@ static int read_range(http_sess_t *s, const char *url, long long start, void *bu
 }
 
 /* The picture of the package at url, malloc'd, or NULL with *read telling whether the package itself was understood */
-static unsigned char *read_icon(const char *url, size_t *len, int *read)
+static unsigned char *read_icon(const char *url, int art, size_t *len, int *read)
 {
     unsigned char h[0x100], *table = NULL, *png = NULL;
     http_sess_t *s = http_sess_new();
@@ -110,7 +125,7 @@ static unsigned char *read_icon(const char *url, size_t *len, int *read)
     for (uint32_t i = 0; i < count; i++) {
         const unsigned char *e = table + (size_t)i * 32;
         uint32_t size = be32(e + 20);
-        if (be32(e) != 0x1200 || size <= 8 || size > ICON_MAX) continue;
+        if (!is_wanted(be32(e), art) || size <= 8 || size > (art ? ART_MAX : ICON_MAX)) continue;
         png = malloc(size);
         *read = 0;
         if (!png || !read_range(s, url, cnt + be32(e + 16), png, size)) {
@@ -149,12 +164,15 @@ static int save(const char *key, const unsigned char *png, size_t len)
 static int fetch(const char *key)
 {
     char err[192] = "";
+    char item[KEY_MAX];
+    int art = is_art(key);
+    snprintf(item, sizeof(item), "%.*s", (int)(strlen(key) - (art ? strlen(ART) : 0)), key);
     char *url = malloc(HTTP_URL_MAX), *link = malloc(HTTP_URL_MAX);
     unsigned char *png = NULL;
     size_t len = 0;
     int read = 0, ok = 0;
-    if (url && link && tb_item_url(key, url, HTTP_URL_MAX) && tb_file_link(url, link, HTTP_URL_MAX, err, sizeof(err)) == 1)
-        png = read_icon(link, &len, &read);
+    if (url && link && tb_item_url(item, url, HTTP_URL_MAX) && tb_file_link(url, link, HTTP_URL_MAX, err, sizeof(err)) == 1)
+        png = read_icon(link, art, &len, &read);
     if (png) ok = save(key, png, len);
     log_line("cover: %s %s%s%s", key, ok ? "read" : png ? "not written" : read ? "has no picture" : "not read", err[0] ? ": " : "", err);
     free(png);
@@ -198,7 +216,7 @@ static void drop_old(void)
     for (struct dirent *e; (e = readdir(d)) != NULL;) {
         if (e->d_name[0] == '.') continue;
         snprintf(path, sizeof(path), "%s/%s", g_dir, e->d_name);
-        if (stat(path, &st) == 0 && S_ISREG(st.st_mode) && now - (long long)st.st_mtime > KEEP_S) unlink(path);
+        if (stat(path, &st) == 0 && S_ISREG(st.st_mode) && now - (long long)st.st_mtime > (strstr(e->d_name, ART ".") ? KEEP_ART_S : KEEP_S)) unlink(path);
     }
     closedir(d);
 }
@@ -225,7 +243,7 @@ static unsigned char *load(const char *key, size_t *len)
     char path[320];
     struct stat st;
     file_of(key, path, sizeof(path));
-    if (stat(path, &st) != 0 || st.st_size <= 8 || st.st_size > ICON_MAX) return NULL;
+    if (stat(path, &st) != 0 || st.st_size <= 8 || st.st_size > ART_MAX) return NULL;
     FILE *f = fopen(path, "rb");
     unsigned char *b = f ? malloc((size_t)st.st_size) : NULL;
     int ok = b && fread(b, 1, (size_t)st.st_size, f) == (size_t)st.st_size;
@@ -236,7 +254,7 @@ static unsigned char *load(const char *key, size_t *len)
     }
     *len = (size_t)st.st_size;
     /* One that is still looked at is not dropped with the old ones: an archive's cannot be fetched again */
-    if ((long long)time(NULL) - (long long)st.st_mtime > KEEP_S / 2) utimes(path, NULL);
+    if ((long long)time(NULL) - (long long)st.st_mtime > KEEP_ART_S / 2) utimes(path, NULL);
     return b;
 }
 

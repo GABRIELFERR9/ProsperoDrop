@@ -154,10 +154,13 @@ Downloads, the history and "My games" are shown by their cover (maintainer, 30 D
 - A picture is kept in `covers/` of the state folder for 30 days, or for as long as it is still looked at.
 - Archives (`.rar`, `.zip`, `.7z`) have no picture until they are extracted: the page draws a plain cover with the name. The picture of the first package that comes out of an archive of the TorBox account is then kept as the archive's own. Pictures are never looked for on another site.
 - A cover is asked for only when it comes on screen.
+- The background of the live screen is the package's own too: `pic0.png` (entry `0x1220`, PS5) or `pic1.png` (`0x1006`, PS4), up to 16 MB, under the same key with `-art` after it. It is asked for only once a game has stayed chosen for 0.7 s, and kept for 7 days. The entry numbers come from public descriptions of the format, not from Sony, and wait for a test on the PS5. An installed game gives its own from `/user/appmeta/<title ID>/`. Without one the page stretches the cover into a soft background, and without a cover it shows the plain colour.
 
 ### My games
 
 The TorBox, Real-Debrid and AllDebrid accounts that are connected, as one shelf of covers (`/api/<account>/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
+
+The chosen game fills the screen (the live screen), and it is the page that opens first once an account is connected. What is still to come of a download is dark and the picture lights up from below. One button does what comes next: download and install the game with its updates and DLC (`auto` in the request, so `auto.c` does the rest), pause, continue, try again, or open its folder. When there is not enough space it opens the choice of files instead. "Options" opens that choice at any time; "All games" is the grid with the filter, the order, the homebrew and the night mode. On a phone there is one game per screen and the next one is below.
 
 Films and series in the account are hidden (an item is video when most of its bytes are); a button shows them. A badge says when a game is installed (by Title ID, or by the same name) or when all its files were downloaded. Updates and DLC never get "Installed" from the game itself.
 
@@ -298,6 +301,8 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `POST /api/fs/job/cancel` | Cancel the running job |
 | `POST /api/settings` | `{limit}` in bytes a second, 0 for none. `/api/state` has it in `settings`. |
 | `GET /api/torbox/cover?key=<kind>-<item>-<file>` | The picture inside a package of the TorBox account: `200` with the PNG, `202` while it is read, `404` when it has none. `/api/state` gives the key of a TorBox download in `cover`. |
+| `GET /api/torbox/cover?key=<kind>-<item>-<file>-art` | The same for the background of the package |
+| `GET /api/pkg/icon?title_id=&art=1` | The background of an installed game, `404` when there is none |
 | `GET /api/torbox/cover?saved=1&key=` | The same, only if it is here already: for archives |
 | `POST /api/<torbox, realdebrid or alldebrid>/library/download` | `{kind, id, dir, connections?, files?, stream?, auto?}`. With `auto`, `auto.c` extracts and installs it |
 | `POST /api/night` | `{on}`. `/api/state` has `auto`: `night`, `waiting`, `installed`, `failed`, and `last`, null or the newest failure's `{name, error}` |
@@ -344,6 +349,7 @@ GitHub releases on `jpemendonca/PS5-Download-Manager`. Asset: `PS5-Download-Mana
 
 ## Decisions
 
+- **2026-12-30: the games screen shows one game at a time, over its own picture, and the page is dark** (maintainer, who chose it among three prototypes). It replaces the light look of the same day; the four places and the covers stay.
 - **2026-12-30: extraction and installation without the page, one button for a game with its updates and DLC, and a list of free homebrew** (maintainer). The page's countdowns stop when the browser is closed, so the work moved to the payload. Only free apps published by their authors are listed. The homebrew zip is checked by its SHA-256 because the PS5 does not verify HTTPS with the embedded roots.
 - **2026-12-30: one light look built on covers, and nothing of the original project's channels** (maintainer). The themes, the Telegram community, the donations and the report sent to the original maintainer are gone from the page; the credits and the licence stay. The Help tab still copies a report. The page has four places: Download, My games, Files and Settings.
 - **2026-12-30: account keys only over a checked connection, and a PIN for phones and PCs.** The debrid APIs went on without checking the certificate after one failure, so anyone between the console and the internet could read the keys; and anyone on the home network could use the page, with the user's accounts and files. OpenSSL was already in the ELF, so checking costs no new dependency.

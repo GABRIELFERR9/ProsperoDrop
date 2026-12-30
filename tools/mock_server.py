@@ -308,12 +308,16 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/torbox/cover":
                 key = q.get("key", [""])[0]
                 COVER_ASKED[key] = COVER_ASKED.get(key, 0) + 1
+                if key.endswith("-art") and not key.startswith("webdl-1-"):
+                    return self.send(404, "no picture", "text/plain")
                 if key.startswith("webdl-") and COVER_ASKED[key] > 1:
                     return self.send(200, ICON.read_bytes(), "image/png")
                 return self.send(202, "wait", "text/plain") if COVER_ASKED[key] < 2 else self.send(404, "no picture", "text/plain")
             if u.path == "/api/pkg/installed":
                 return self.send(200, {"games": [{"title_id": "PPSA00001", "name": "Space Runner", "version": "01.02", "region": "EU", "platform": "PS5", "icon": 1},
                                                  {"title_id": "PPSA00002", "name": "Another name", "version": "01.00", "region": "EU", "platform": "PS5", "icon": 0}]})
+            if u.path == "/api/pkg/icon" and q.get("art"):
+                return self.send(404, "no picture", "text/plain")
             if u.path == "/api/pkg/icon":
                 path = q.get("path", [""])[0]
                 if any(f["path"] == path and f["icon"] for f in FOUND) or any(g["path"] == path for gs in GAMES.values() for g in gs):

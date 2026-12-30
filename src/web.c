@@ -491,10 +491,11 @@ static void api_fs(int fd, const char *method, const char *rest, const char *que
 /* The picture of a package or a game folder. The page names it with the file's size, so the browser keeps it a day. */
 static void send_icon(int fd, const char *query)
 {
-    char path[FS_PATH_MAX], tid[32];
+    char path[FS_PATH_MAX], tid[32], art[4];
     size_t len = 0;
     unsigned char *png = NULL;
-    if (query_get(query, "title_id", tid, sizeof(tid)) && tid[0]) png = pkg_title_icon(tid, &len);
+    if (query_get(query, "title_id", tid, sizeof(tid)) && tid[0])
+        png = query_get(query, "art", art, sizeof(art)) ? pkg_title_art(tid, &len) : pkg_title_icon(tid, &len);
     else if (query_get(query, "path", path, sizeof(path))) png = pkg_icon(path, &len);
     if (png) respond_cacheable(fd, "image/png", "Cache-Control: max-age=86400\r\n", png, len);
     else respond(fd, 404, "text/plain", NULL, "no picture", 10);

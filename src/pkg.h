@@ -46,6 +46,9 @@ int pkg_check_installed_link(const char *orig_url, const char *filename, long lo
 /* The picture of an installed game by Title ID (e.g. PPSA01234). A malloc'd PNG the caller frees, or NULL. */
 unsigned char *pkg_title_icon(const char *title_id, size_t *len);
 
+/* The background of an installed game, as a malloc'd PNG, or NULL. */
+unsigned char *pkg_title_art(const char *title_id, size_t *len);
+
 /* {"games":[{title_id,name,version,region,platform,icon}]}: installed PS5/PS4 games on the console. */
 void pkg_installed_json(jb_t *b);
 

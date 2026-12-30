@@ -36,12 +36,12 @@ static void be32(unsigned char *p, unsigned v)
 }
 
 /* One entry, the picture when it has one */
-static void make_cnt(unsigned char *c, int icon)
+static void make_cnt(unsigned char *c, unsigned id)
 {
     memcpy(c, "\x7f" "CNT", 4);
     be32(c + 0x10, 1);
     be32(c + 0x18, 0x100);
-    be32(c + 0x100, icon ? 0x1200 : 0x1000);
+    be32(c + 0x100, id);
     be32(c + 0x110, 0x800);
     be32(c + 0x114, sizeof(k_png));
     memcpy(c + 0x800, k_png, sizeof(k_png));
@@ -154,6 +154,18 @@ static void test_cover_get_without_a_picture_says_so_once(void)
     check(!bad && !wait, "cover: a key that is a path is refused");
 }
 
+static void test_cover_get_with_art_reads_the_background(void)
+{
+    /* arrange */
+    size_t len = 0, none_len = 0;
+    /* act */
+    unsigned char *art = ask("webdl-9-0-art", &len, NULL), *none = ask("torrent-7-2-art", &none_len, NULL);
+    /* assert */
+    check(art && len == sizeof(k_png) && !memcmp(art, k_png, len), "cover: the background of a PS4 package");
+    check(!none, "cover: the icon is not given for a background");
+    free(art);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/test_cover_XXXXXX", base[64];
@@ -167,8 +179,8 @@ int main(void)
     setenv("PS5DM_TORBOX", base, 1);
     memcpy(g_ps5, "\x7f" "FIH", 4);
     g_ps5[0x59] = 0x10;  /* its header is at 0x1000 */
-    make_cnt(g_ps5 + 0x1000, 1);
-    make_cnt(g_ps4, 0);
+    make_cnt(g_ps5 + 0x1000, 0x1200);
+    make_cnt(g_ps4, 0x1006);
     pthread_create(&t, NULL, serve, NULL);
     settings_init(dir);
     settings_set_torbox_key("test-key");
@@ -177,6 +189,7 @@ int main(void)
     test_item_key_and_url_go_both_ways();
     test_cover_get_reads_only_the_picture_and_keeps_it();
     test_cover_get_without_a_picture_says_so_once();
+    test_cover_get_with_art_reads_the_background();
 
     cover_stop();
     printf("test_cover: %d checks, %d failures\n", g_checks, g_failures);

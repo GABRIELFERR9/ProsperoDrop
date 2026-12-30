@@ -28,6 +28,7 @@
 #define JOBS_MAX_BYTES (512 * 1024)
 #define PARAM_MAX      (256 * 1024)
 #define ICON_MAX       (4 * 1024 * 1024)
+#define ART_MAX        (16 * 1024 * 1024)
 #define GAMES_MAX      500       /* game folders said in one folder */
 #define POLL_MS        1500
 #define SILENT_POLLS   20        /* this many without an answer, and how it went is not known */
@@ -258,7 +259,7 @@ static int title_id_ok(const char *id)
 /* len bytes at `at` of a file, when they are a PNG. malloc'd, or NULL. */
 static unsigned char *read_png(const char *path, long long at, long long len)
 {
-    if (len <= 8 || len > ICON_MAX) return NULL;
+    if (len <= 8 || len > ART_MAX) return NULL;
     FILE *f = fopen(path, "rb");
     unsigned char *b = f ? malloc((size_t)len) : NULL;
     int ok = b && read_at(f, at, b, (size_t)len) && !memcmp(b, "\x89PNG\r\n\x1a\n", 8);
@@ -277,6 +278,20 @@ static unsigned char *read_png_file(const char *path, size_t *len)
     unsigned char *b = read_png(path, 0, (long long)st.st_size);
     if (b) *len = (size_t)st.st_size;
     return b;
+}
+
+/* The same for the background of its page on the home screen */
+static int title_art_path(const char *title_id, char *out, size_t n)
+{
+    static const char *const places[] = { "/user/appmeta/%s/pic0.png", "/user/appmeta/external/%s/pic0.png", "/user/app/%s/sce_sys/pic0.png",
+                                          "/user/appmeta/%s/pic1.png", "/user/appmeta/external/%s/pic1.png" };
+    struct stat st;
+    if (!title_id_ok(title_id)) return 0;
+    for (size_t i = 0; i < sizeof(places) / sizeof(places[0]); i++) {
+        snprintf(out, n, places[i], title_id);
+        if (stat(out, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 8) return 1;
+    }
+    return 0;
 }
 
 /* Where the PS5 keeps the picture of an installed game or app. 0 when it has none. */
@@ -368,6 +383,13 @@ unsigned char *pkg_icon(const char *path, size_t *len)
         return NULL;
     }
     return b ? b : title_icon(info.title_id, len);
+}
+
+unsigned char *pkg_title_art(const char *title_id, size_t *len)
+{
+    char path[96];
+    *len = 0;
+    return title_id && title_art_path(title_id, path, sizeof(path)) ? read_png_file(path, len) : NULL;
 }
 
 unsigned char *pkg_title_icon(const char *title_id, size_t *len)
