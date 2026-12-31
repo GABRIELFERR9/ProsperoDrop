@@ -1391,65 +1391,72 @@ int tb_add_switched(const char *link, const char *dir, int conns, const char *pa
     return tb_add_internal(link, dir, conns, password, 1, -1, 0, err, errn);
 }
 
-int tb_add_torrent_file(const char *name, const unsigned char *data, size_t len, const char *dir, int conns,
-                        int stream_mode, char *err, size_t errn)
+/* Gives TorBox the .torrent itself. clean gets its name without what a form cannot hold. Returns 0 with err set. */
+static int send_torrent_file(const char *name, const unsigned char *data, size_t len, char *clean, size_t clean_n,
+                             int *torrent_id, char *hash, size_t hash_n, char *err, size_t errn)
 {
-    char key[SETTINGS_KEY_MAX], resolved[FS_PATH_MAX], clean[256] = "upload.torrent", hash[64] = "";
-    struct stat st;
-    if (!settings_torbox_key(key, sizeof(key))) {
-        snprintf(err, errn, "TorBox needs your key: save it in the TorBox box");
-        return 0;
-    }
+    char key[SETTINGS_KEY_MAX], head[512];
+    const char *tail = "\r\n--" BOUNDARY "--\r\n";
     if (!data || len <= 20 || len > 1536 * 1024 || data[0] != 'd') {
-        memset(key, 0, sizeof(key));
         snprintf(err, errn, "invalid .torrent file");
         return 0;
     }
-    if (!fs_resolve(dir, resolved, sizeof(resolved)) || stat(resolved, &st) != 0 || !S_ISDIR(st.st_mode)) {
-        memset(key, 0, sizeof(key));
-        snprintf(err, errn, "the folder is outside the allowed drives");
-        return 0;
-    }
-    if (name && name[0]) {
-        fs_clean_name(name, clean, sizeof(clean));
-        for (char *p = clean; *p; p++)
-            if (*p == '"' || *p == '\r' || *p == '\n') *p = '_';
-        if (!clean[0]) snprintf(clean, sizeof(clean), "upload.torrent");
-    }
-
-    char head[512];
-    const char *tail = "\r\n--" BOUNDARY "--\r\n";
+    clean[0] = 0;
+    if (name && name[0]) fs_clean_name(name, clean, clean_n);
+    for (char *p = clean; *p; p++)
+        if (*p == '"' || *p == '\r' || *p == '\n') *p = '_';
+    if (!clean[0]) snprintf(clean, clean_n, "upload.torrent");
     int hlen = snprintf(head, sizeof(head),
                         "--" BOUNDARY "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\n"
                         "Content-Type: application/x-bittorrent\r\n\r\n", clean);
     size_t tlen = strlen(tail);
     if (hlen <= 0 || (size_t)hlen >= sizeof(head)) {
-        memset(key, 0, sizeof(key));
         snprintf(err, errn, "invalid .torrent filename");
         return 0;
     }
-    size_t mp_len = (size_t)hlen + len + tlen;
-    char *mp = malloc(mp_len);
-    char *ans = malloc(SMALL_MAX);
-    if (!mp || !ans) {
-        free(mp);
-        free(ans);
-        memset(key, 0, sizeof(key));
-        snprintf(err, errn, "out of memory");
+    if (!settings_torbox_key(key, sizeof(key))) {
+        snprintf(err, errn, "TorBox needs your key: save it in the TorBox box");
         return 0;
     }
-    memcpy(mp, head, (size_t)hlen);
-    memcpy(mp + hlen, data, len);
-    memcpy(mp + hlen + len, tail, tlen);
-
-    int status = 0, torrent_id = 0;
-    int answered = call("POST", "/torrents/createtorrent", key, "multipart/form-data; boundary=" BOUNDARY,
-                        mp, mp_len, ans, SMALL_MAX, &status, err, errn);
-    int ok = answered && tb_parse_created(ans, status, &torrent_id, hash, sizeof(hash), err, errn);
+    size_t mp_len = (size_t)hlen + len + tlen;
+    char *mp = malloc(mp_len), *ans = malloc(SMALL_MAX);
+    int status = 0, ok = 0;
+    if (!mp || !ans) {
+        snprintf(err, errn, "out of memory");
+    } else {
+        memcpy(mp, head, (size_t)hlen);
+        memcpy(mp + hlen, data, len);
+        memcpy(mp + hlen + len, tail, tlen);
+        ok = call("POST", "/torrents/createtorrent", key, "multipart/form-data; boundary=" BOUNDARY,
+                  mp, mp_len, ans, SMALL_MAX, &status, err, errn) &&
+             tb_parse_created(ans, status, torrent_id, hash, hash_n, err, errn);
+    }
     free(mp);
     free(ans);
     memset(key, 0, sizeof(key));
-    if (!ok) return 0;
+    return ok;
+}
+
+int tb_keep_torrent_file(const char *name, const unsigned char *data, size_t len, char *err, size_t errn)
+{
+    char clean[256], hash[64] = "";
+    int torrent_id = 0;
+    if (!send_torrent_file(name, data, len, clean, sizeof(clean), &torrent_id, hash, sizeof(hash), err, errn)) return 0;
+    log_line("torbox: .torrent kept in the account (%d%s)", torrent_id, torrent_id ? "" : ", queued");
+    return 1;
+}
+
+int tb_add_torrent_file(const char *name, const unsigned char *data, size_t len, const char *dir, int conns,
+                        int stream_mode, char *err, size_t errn)
+{
+    char resolved[FS_PATH_MAX], clean[256], hash[64] = "";
+    struct stat st;
+    int torrent_id = 0;
+    if (!fs_resolve(dir, resolved, sizeof(resolved)) || stat(resolved, &st) != 0 || !S_ISDIR(st.st_mode)) {
+        snprintf(err, errn, "the folder is outside the allowed drives");
+        return 0;
+    }
+    if (!send_torrent_file(name, data, len, clean, sizeof(clean), &torrent_id, hash, sizeof(hash), err, errn)) return 0;
 
     pthread_mutex_lock(&g_lock);
     job_t *j = NULL;

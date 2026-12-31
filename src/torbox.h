@@ -69,6 +69,9 @@ int tb_add_torrent_file(const char *name, const unsigned char *data, size_t len,
  * the PS5 until the user picks it in the library. Returns 0 with err set. */
 int tb_keep(const char *link, const char *password, char *err, size_t errn);
 
+/* The same for a raw .torrent file. Returns 0 with err set. */
+int tb_keep_torrent_file(const char *name, const unsigned char *data, size_t len, char *err, size_t errn);
+
 /* Asks TorBox whether key works. Returns 0 with err set. */
 int tb_check_key(const char *key, char *err, size_t errn);
 

@@ -283,7 +283,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `POST /api/catch` | `{download}`: open the page of a failed download on the PS5 again and look for the link |
 | `POST /api/catch/pick`, `/cancel` | `{file}`: take one of the files found; stop looking |
 | `POST /api/torbox` | `{link, dir, connections?}`: send a magnet link, or any other link, to TorBox. `400` without a key. |
-| `POST /api/torbox/keep` | `{link, password?}`: TorBox downloads the link and it stays in the account; nothing goes to the PS5 until it is picked in the library. `400` without a key. |
+| `POST /api/torbox/keep` | `{link, password?}`, or `{name, data}` with a `.torrent` in base64: TorBox downloads it and it stays in the account; nothing goes to the PS5 until it is picked in the library. `400` without a key. |
 | `POST /api/torbox/key` | `{key}`: check the key with TorBox and save it; `""` removes it |
 | `POST /api/torbox/pick` | `{id, files: [file ids]}`: download these files of a torrent that asks |
 | `DELETE /api/torbox/<id>` | Take a magnet link off the list. It stays in the TorBox account. |

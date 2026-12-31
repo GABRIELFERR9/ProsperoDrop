@@ -222,6 +222,19 @@ static void test_tb_keep_refuses_what_torbox_cannot_take(void)
     check(!c && strstr(no_key, "key"), "keep: without a key nothing is sent");
 }
 
+static void test_tb_keep_torrent_file_refuses_what_torbox_cannot_take(void)
+{
+    /* arrange */
+    const unsigned char page[] = "<html>this is not a torrent</html>", good[] = "d8:announce20:http://example.org/ae";
+    char bad[192] = "", no_key[192] = "";
+    /* act */
+    int a = tb_keep_torrent_file("a.torrent", page, sizeof(page) - 1, bad, sizeof(bad));
+    int b = tb_keep_torrent_file("a.torrent", good, sizeof(good) - 1, no_key, sizeof(no_key));
+    /* assert */
+    check(!a && strstr(bad, "invalid"), "keep file: what is not a .torrent is refused");
+    check(!b && strstr(no_key, "key"), "keep file: without a key nothing is sent");
+}
+
 int main(void)
 {
     test_tb_parse_created_cached_and_queued_give_id_or_hash();
@@ -237,6 +250,7 @@ int main(void)
     test_tb_normalize_web_link_rewrites_vikingfile_mirror();
     test_tb_is_not_cached_detects_cache_race();
     test_tb_keep_refuses_what_torbox_cannot_take();
+    test_tb_keep_torrent_file_refuses_what_torbox_cannot_take();
     printf("test_torbox: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures != 0;
 }

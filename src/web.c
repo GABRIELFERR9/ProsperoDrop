@@ -407,13 +407,14 @@ static void api_downloads(int fd, const char *method, const char *rest, const ch
 
 #define OPEN_MAX_SIZE (32 * 1024 * 1024)
 
-/* A document or a picture, for the browser to show. Nothing that a browser would run as a page */
+/* A document or a picture, for the browser to show, or a .torrent for the page to hand to TorBox. Nothing that a browser would run as a page */
 static __attribute__((noinline)) void send_file(int fd, const char *query)
 {
     static const char *const k_types[][2] = {
         { ".pdf", "application/pdf" }, { ".txt", "text/plain; charset=utf-8" }, { ".nfo", "text/plain; charset=utf-8" },
         { ".md", "text/plain; charset=utf-8" }, { ".log", "text/plain; charset=utf-8" }, { ".ini", "text/plain; charset=utf-8" },
         { ".json", "text/plain; charset=utf-8" }, { ".png", "image/png" }, { ".jpg", "image/jpeg" }, { ".jpeg", "image/jpeg" },
+        { ".torrent", "application/x-bittorrent" },
     };
     char path[FS_PATH_MAX], real[FS_PATH_MAX];
     const char *type = NULL;
@@ -632,7 +633,17 @@ static void api_torbox(int fd, const char *method, const char *rest, const char 
         char pw[256] = "";
         int ok = json_str(body, "link", magnet, sizeof(magnet));
         json_str(body, "password", pw, sizeof(pw));
-        respond_result(fd, ok && tb_keep(magnet, pw, err, sizeof(err)), err[0] ? err : "link is required");
+        if (ok) {
+            ok = tb_keep(magnet, pw, err, sizeof(err));
+        } else {
+            char name[256] = "";
+            unsigned char *raw = NULL;
+            size_t raw_len = 0;
+            json_str(body, "name", name, sizeof(name));
+            ok = b64_decode_json_str(body, "data", &raw, &raw_len) && tb_keep_torrent_file(name, raw, raw_len, err, sizeof(err));
+            free(raw);
+        }
+        respond_result(fd, ok, err[0] ? err : "link or data is required");
         memset(magnet, 0, sizeof(magnet));
         memset(pw, 0, sizeof(pw));
     } else if (!strcmp(rest, "/torrent") && !strcmp(method, "POST")) {

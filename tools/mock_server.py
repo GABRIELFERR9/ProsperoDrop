@@ -454,8 +454,9 @@ class H(BaseHTTPRequestHandler):
                 NEXT_ID += 1
                 return self.send(200, {"ok": True})
             if u.path == "/api/torbox/keep":
-                name = parse_qs(urlparse(b["link"]).query).get("dn", [""])[0] or b["link"].rsplit("/", 1)[-1]
-                TB_LIBRARY.insert(0, {"id": NEXT_ID, "kind": "torrent" if b["link"].startswith("magnet:") else "webdl", "name": name, "state": "downloading", "size": 3 * GB,
+                link = b.get("link") or ""
+                name = b.get("name") or parse_qs(urlparse(link).query).get("dn", [""])[0] or link.rsplit("/", 1)[-1]
+                TB_LIBRARY.insert(0, {"id": NEXT_ID, "kind": "torrent" if b.get("data") or link.startswith("magnet:") else "webdl", "name": name, "state": "downloading", "size": 3 * GB,
                                       "progress": 0.1, "seeds": 0, "peers": 0, "ready": False, "files": [{"id": 1, "size": 3 * GB, "name": name}]})
                 NEXT_ID += 1
                 return self.send(200, {"ok": True})
