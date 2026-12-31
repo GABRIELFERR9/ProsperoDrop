@@ -159,7 +159,9 @@ Downloads, the history and "My games" are shown by their cover (maintainer, 30 D
 
 The TorBox, Real-Debrid and AllDebrid accounts that are connected, as one shelf of covers (`/api/<account>/library`), on the phone and on the TV, where the controller alone picks a game and downloads it. What TorBox is still downloading shows how much is ready and is asked for again every 10 s. Deleting from the account asks first.
 
-Films and series in the account are hidden (an item is video when most of its bytes are); a button shows them. A badge says when a game is installed (by Title ID, or by the same name) or when all its files were downloaded. Updates and DLC never get "Installed" from the game itself.
+Films and series in the account are hidden (an item is video when most of its bytes are); a button shows them. A line under the name says when a game is installed (by Title ID, or by the same name) or when all its files were downloaded. Updates and DLC never get "Installed" from the game itself.
+
+The page holds only the games: search, order, films, refresh, homebrew and night mode are behind the `⋯` button, and on the TV the bar with the controller's buttons is not shown here, because the PS5's browser gives the page a low window (about 1500 × 680, maintainer, 30 Dec). A game without a picture shows its first letter.
 
 Updates and DLC in the account go under the cover of their game, found by Title ID or, when one of them has none in its name, by the same name before "Update" or "DLC". One button downloads them all and `auto.c` installs them in order. Two different Title IDs are never joined: an update of another region does not install.
 
@@ -289,7 +291,7 @@ A phone or PC must be paired (`pair.c`): without the cookie of a paired device e
 | `DELETE /api/torbox/<id>` | Take a magnet link off the list. It stays in the TorBox account. |
 | `GET /api/fs/roots` | Mounted roots with free and total space |
 | `GET /api/fs/list?path=` | Entries: name, type, size, modified time |
-| `GET /api/fs/file/<name>?path=` | A document or picture up to 32 MB, for the browser to show: `pdf`, plain text (`txt`, `nfo`, `md`, `log`, `ini`, `json`), `png`, `jpg`. Never a page |
+| `GET /api/fs/file/<name>?path=` | A document or picture up to 32 MB, for the browser to show: `pdf`, plain text (`txt`, `nfo`, `md`, `log`, `ini`, `json`), `png`, `jpg`; and a `.torrent`, for the page to hand to TorBox. Never a page |
 | `POST /api/fs/mkdir` | `{path}` |
 | `POST /api/fs/rename` | `{path, name}` |
 | `POST /api/fs/paste` | `{op: "copy"|"move", from: [paths], to}`. Starts a job. |
